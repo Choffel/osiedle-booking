@@ -20,6 +20,8 @@ public class Employee : AggregateRoot<EmployeeId>
     public string Email { get; private set; }
 
     public BusinessId? BusinessId { get; private set; } = null;
+
+    public UserId? UserId { get; private set; }
     
     public EmploymentStatus Status { get; private set; } = EmploymentStatus.Active;
     
@@ -30,7 +32,7 @@ public class Employee : AggregateRoot<EmployeeId>
     
     
     private Employee(
-        EmployeeId id, BusinessId? businessId,
+        EmployeeId id, BusinessId? businessId, UserId? userId,
         string firstName, 
         string lastName, 
         string position, 
@@ -39,6 +41,7 @@ public class Employee : AggregateRoot<EmployeeId>
         ) : base(id)
     {
         BusinessId = businessId;
+        UserId = userId;
         ValidateAndAssign(firstName, lastName, position, review, email);
     }
     
@@ -46,6 +49,23 @@ public class Employee : AggregateRoot<EmployeeId>
     {
         ValidateAndAssign(firstName, lastName, position, review, email);
         UpdatedAt = DateTime.UtcNow; 
+    }
+
+    public void AddBookableService(BookableService service)
+    {
+        ArgumentNullException.ThrowIfNull(service);
+
+        if (Status != EmploymentStatus.Active)
+            throw new InvalidOperationException("Only active employees can be assigned services.");
+
+        if (service.EmployeeId != Id)
+            throw new InvalidOperationException("Service is assigned to another employee.");
+
+        if (_bookableServices.Any(existing => existing.Id == service.Id))
+            return;
+
+        _bookableServices.Add(service);
+        UpdatedAt = DateTime.UtcNow;
     }
     
     public void ChangeStatus(EmploymentStatus newStatus)
@@ -81,10 +101,14 @@ public class Employee : AggregateRoot<EmployeeId>
         return email.Trim().ToLowerInvariant();
     }
     
-    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string? review, string email)
+    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string? review, string email, UserId? userId = null)
     {
         var employeeId = EmployeeId.New();
-        return new Employee(employeeId, businessId, firstName, lastName, position, review, email);
+        return new Employee(employeeId, businessId, userId, firstName, lastName, position, review, email);
     }
+
+    public static Employee Create(EmployeeId id, BusinessId? businessId, string firstName, string lastName,
+        string position, string? review, string email)
+        => new(id, businessId, null, firstName, lastName, position, review, email);
 
 }

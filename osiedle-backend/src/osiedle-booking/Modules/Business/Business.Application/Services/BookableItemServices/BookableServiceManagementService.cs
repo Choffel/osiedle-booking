@@ -11,7 +11,7 @@ using Business.Domain.ValueObjects;
 using osiedle_booking.BuildingBlocks;
 
 namespace Business.Application.Services.BookableItemServices;
-
+//business id 
 public class BookableServiceManagementService : IBookableServiceManagementService
 {
     private readonly IBookableServiceRepository _bookableServiceRepository;
@@ -30,19 +30,35 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
     {
         var employeeId = EmployeeId.From(bookableServiceDto.EmployeeId);
 
+        if (!CategoryExtensions.TryFromSlug(bookableServiceDto.Category, out var category))
+        {
+            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.InvalidCategory);
+        }
+
+        var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
+        if (employee is null)
+        {
+            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotFound);
+        }
+
+        if (employee.Status != Business.Domain.Enums.EmploymentStatus.Active)
+        {
+            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotActive);
+        }
+
+        if (employee.BusinessId is not null)
+        {
+            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.BusinessRequired);
+        }
+
         var bookableService = BookableService.Create(
             employeeId,
+            category,
             bookableServiceDto.ServiceName,
             bookableServiceDto.ServiceDescription,
             bookableServiceDto.ServicePrice,
             bookableServiceDto.ServiceDuration
         );
-
-        bool employeeExists = await _employeeRepository.ExistsEmployeeAsync(employeeId, ct);
-        if (!employeeExists)
-        {
-            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotFound);
-        }
 
         bool isNameTaken = await _bookableServiceRepository.ExistsByNameForEmployeeAsync(bookableService.ServiceName, employeeId, ct);
         if (isNameTaken)
@@ -50,6 +66,7 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
             return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.NameAlreadyTaken);
         }
 
+        employee.AddBookableService(bookableService);
         _bookableServiceRepository.Add(bookableService, ct);
         await _unitOfWork.SaveChangesAsync(ct);
         
@@ -89,7 +106,13 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
         }
     }
     
+    if (!CategoryExtensions.TryFromSlug(dto.Category, out var category))
+    {
+        return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.InvalidCategory);
+    }
+    
     bookableService.UpdateInfo(
+        category,
         dto.ServiceName,
         dto.ServiceDescription,
         dto.ServicePrice,
