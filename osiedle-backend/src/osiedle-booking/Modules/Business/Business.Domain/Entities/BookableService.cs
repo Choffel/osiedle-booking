@@ -11,8 +11,6 @@ public class BookableService : Entity<BookableServiceId>
 
     public BusinessId? BusinessId { get; private set; }
     
-    public Category Category { get; private set; }
-    
     public string ServiceName { get; private set; }
     
     public string Description { get; private set; }
@@ -25,33 +23,59 @@ public class BookableService : Entity<BookableServiceId>
     
     private BookableService() { }
     
-    private BookableService(BookableServiceId id, EmployeeId employeeId, Category category, string serviceName, string description, decimal price, TimeSpan duration) : base(id)   
+    private BookableService(BookableServiceId id, EmployeeId employeeId, string serviceName,
+        string description, decimal price, TimeSpan duration) : base(id)   
     {
-        ValidateAndAssign(employeeId, category, serviceName, description, price, duration);
+        ValidateAndAssign(employeeId,serviceName, description, price, duration);
         Status = ServiceStatus.Active;
     }
     
-    public static BookableService Create(EmployeeId employeeId, Category category, string serviceName, string description, decimal price, TimeSpan duration)
+    public static BookableService Create(EmployeeId employeeId,  string serviceName, string description, decimal price, TimeSpan duration)
     {
         var id = BookableServiceId.New();
-        return new BookableService(id, employeeId, category, serviceName, description, price, duration);
+        return new BookableService(id, employeeId, serviceName, description, price, duration);
     }
-
-    public static BookableService Create(BookableServiceId id, EmployeeId employeeId, Category category,
-        string serviceName, string description, decimal price, TimeSpan duration)
-        => new(id, employeeId, category, serviceName, description, price, duration);
     
-    public void UpdateInfo(Category category, string serviceName, string description, decimal price, TimeSpan duration)
+    public void ChangeServiceName(string newServiceName)
     {
-        ValidateAndAssign(EmployeeId, category, serviceName, description, price, duration);
+        if (string.IsNullOrWhiteSpace(newServiceName))
+            throw new ArgumentException("Service name cannot be null or whitespace.", nameof(newServiceName));
+
+        ServiceName = newServiceName;
         UpdatedAt = DateTime.UtcNow;
     }
-
-    private void ValidateAndAssign(EmployeeId employeeId, Category category, string serviceName, string description, decimal price, TimeSpan duration)
+    
+    public void ChangeDescription(string newDescription)
     {
-        if (!Enum.IsDefined(category))
-            throw new ArgumentException("Invalid service category.", nameof(category));
+        if (string.IsNullOrWhiteSpace(newDescription))
+            throw new ArgumentException("Service description cannot be null or whitespace.", nameof(newDescription));
 
+        Description = newDescription;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void ChangePrice(decimal newPrice)
+    {
+        if (newPrice <= 0)
+            throw new ArgumentException("Service price must be greater than zero.", nameof(newPrice));
+
+        Price = newPrice;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void ChangeDuration(TimeSpan newDuration)
+    {
+        if (newDuration <= TimeSpan.Zero)
+            throw new ArgumentException("Service duration must be greater than zero.", nameof(newDuration));
+
+        Duration = newDuration;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    
+    //ownerId
+    private void ValidateAndAssign(EmployeeId employeeId,string serviceName, string description, decimal price, TimeSpan duration)
+    {
         ArgumentException.ThrowIfNullOrWhiteSpace(serviceName);
 
         if (price <= 0)
@@ -61,7 +85,6 @@ public class BookableService : Entity<BookableServiceId>
             throw new ArgumentException("Service duration must be greater than zero.", nameof(duration));
 
         EmployeeId = employeeId;
-        Category = category;
         ServiceName = serviceName;
         Description = description;
         Price = price;
@@ -95,12 +118,6 @@ public class BookableService : Entity<BookableServiceId>
             return;
 
         Status = ServiceStatus.Active;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    public void ArchiveService()
-    {
-        Status = ServiceStatus.Archived;
         UpdatedAt = DateTime.UtcNow;
     }
 }
