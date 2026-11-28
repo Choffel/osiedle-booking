@@ -5,7 +5,6 @@ public record BusinessShortInfoDto(
     Guid OwnerId,
     string Name,        
     string PhotoUrl,
-    int Raiting,
     string Description,     
     LocationDto Location
 );

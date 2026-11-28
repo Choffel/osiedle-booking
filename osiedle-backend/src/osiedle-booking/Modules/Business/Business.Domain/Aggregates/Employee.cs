@@ -104,5 +104,9 @@ public class Employee : AggregateRoot<EmployeeId>
         var employeeId = EmployeeId.New();
         return new Employee(employeeId, businessId, userId, firstName, lastName, position, email);
     }
+
+    public static Employee Create(EmployeeId id, BusinessId? businessId, string firstName, string lastName,
+        string position, string email, UserId? userId = null)
+        => new(id, businessId, userId, firstName, lastName, position, email);
     
 }

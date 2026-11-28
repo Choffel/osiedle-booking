@@ -54,18 +54,6 @@ public class BusinessesController : ControllerBase
             ownerId, BusinessId.From(businessId), dto, ct)).ToActionResult();
     }
     
-    [HttpGet]
-    [AllowAnonymous]
-    public async Task<ActionResult<PagedResult<BusinessShortInfoDto>>> GetBusinesses(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 3,
-        [FromQuery] string? city = null,
-        CancellationToken cancellationToken = default)
-    {
-        return (await _businessManagementService.GetBusinessesAsync(page, pageSize, city, cancellationToken))
-            .ToActionResult();
-    }
-
     [HttpPut("{businessId:guid}")]
     public async Task<ActionResult<BusinessResponseDto>> UpdateBusinessInfoAsync(
         Guid businessId,

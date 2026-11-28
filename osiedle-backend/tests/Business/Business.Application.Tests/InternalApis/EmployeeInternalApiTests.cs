@@ -124,7 +124,7 @@ public class EmployeeInternalApiTests
     {
         var date = new DateOnly(2026, 10, 23);
         var employee = Business.Domain.Aggregates.Employee.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+            null, "Jan", "Kowalski", "Barber", "jan@example.com");
         var workingHours = WorkingHours.Create(employee.Id, date, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         _employeeRepository

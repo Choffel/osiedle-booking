@@ -83,7 +83,7 @@ public class BusinessServiceTests
     public async Task GetBusinessByIdAsync_WhenBusinessExists_ReturnsMappedBusiness()
     {
         var userId = UserId.New();
-        var business = BusinessAggregate.Create("Beauty Salon", userId, "Description", ValidLocation, Category.Haircut);
+        var business = BusinessAggregate.Create("Beauty Salon", userId, "Description", ValidLocation);
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(business);
@@ -114,10 +114,10 @@ public class BusinessServiceTests
     [Fact]
     public async Task AddBookableServiceToBusinessAsync_AddsServiceToBusinessAndEmployee()
     {
-        var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation, Category.Haircut);
-        var employee = Employee.Create(business.Id, "Jan", "Kowalski", "Barber", null, "jan@example.com");
+        var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation);
+        var employee = Employee.Create(business.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
-            employee.Id.Value, Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
 
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
@@ -144,10 +144,10 @@ public class BusinessServiceTests
     public async Task AddBookableServiceToBusinessAsync_AllowsSelfEmployedBusinessOwner()
     {
         var ownerId = UserId.New();
-        var business = BusinessAggregate.Create("Salon", ownerId, "Description", ValidLocation, Category.Haircut);
-        var employee = Employee.Create(null, "Jan", "Kowalski", "Barber", null, "jan@example.com", ownerId);
+        var business = BusinessAggregate.Create("Salon", ownerId, "Description", ValidLocation);
+        var employee = Employee.Create(null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
         var dto = new CreateBookableServiceDto(
-            employee.Id.Value, Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(business);
@@ -169,11 +169,11 @@ public class BusinessServiceTests
     [Fact]
     public async Task AddBookableServiceToBusinessAsync_WhenEmployeeBelongsElsewhere_ReturnsForbidden()
     {
-        var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation, Category.Haircut);
-        var otherBusiness = BusinessAggregate.Create("Other Salon", UserId.New(), "Description", ValidLocation, Category.Haircut);
-        var employee = Employee.Create(otherBusiness.Id, "Jan", "Kowalski", "Barber", null, "jan@example.com");
+        var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation);
+        var otherBusiness = BusinessAggregate.Create("Other Salon", UserId.New(), "Description", ValidLocation);
+        var employee = Employee.Create(otherBusiness.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
-            employee.Id.Value, Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(business);
@@ -191,25 +191,10 @@ public class BusinessServiceTests
     }
 
     [Fact]
-    public async Task GetBusinessesAsync_PassesCityFilterToRepository()
-    {
-        var pagedResult = new PagedResult<BusinessShortInfoDto>([], 0, 1, 10);
-        _businessRepository
-            .Setup(r => r.GetBusinessesAsync(1, 10, "Warsaw", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(pagedResult);
-
-        var result = await _sut.GetBusinessesAsync(1, 10, "Warsaw");
-
-        Assert.True(result.IsSuccess);
-        Assert.Same(pagedResult, result.Value);
-        _businessRepository.Verify(r => r.GetBusinessesAsync(1, 10, "Warsaw", It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
     public async Task UpdateBusinessInfoAsync_WhenBusinessExists_UpdatesFieldsAndSaves()
     {
         var userId = UserId.New();
-        var business = BusinessAggregate.Create("Old name", userId, "Old description", ValidLocation, Category.Haircut);
+        var business = BusinessAggregate.Create("Old name", userId, "Old description", ValidLocation);
         var newLocationDto = new LocationDto("Krakow", "New Street 2");
         var dto = new UpdateBusinessInfoDto(
             "New name", "New description", newLocationDto, Category.BeardTrim.ToSlug());
@@ -228,7 +213,6 @@ public class BusinessServiceTests
         Assert.Equal(dto.NewDescription, business.Description);
         Assert.Equal("Krakow", business.Location.City);
         Assert.Equal("New Street 2", business.Location.Street);
-        Assert.Equal(Category.BeardTrim, business.Category);
         Assert.Equal(dto.NewName, result.Value.Name);
         Assert.Equal(newLocationDto, result.Value.Location);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -256,7 +240,7 @@ public class BusinessServiceTests
     public async Task ArchiveBusinessAsync_WhenBusinessExists_ArchivesAndSaves()
     {
         var userId = UserId.New();
-        var business = BusinessAggregate.Create("Name", userId, "Description", ValidLocation, Category.Haircut);
+        var business = BusinessAggregate.Create("Name", userId, "Description", ValidLocation);
 
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))

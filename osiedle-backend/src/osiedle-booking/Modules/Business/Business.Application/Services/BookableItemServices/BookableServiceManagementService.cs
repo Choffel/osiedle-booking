@@ -29,12 +29,7 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
     public async Task<Result<BookableServiceResponseDto>> CreateBookableServiceAsync(CreateBookableServiceDto bookableServiceDto, CancellationToken ct)
     {
         var employeeId = EmployeeId.From(bookableServiceDto.EmployeeId);
-
-        if (!CategoryExtensions.TryFromSlug(bookableServiceDto.Category, out var category))
-        {
-            return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.InvalidCategory);
-        }
-
+        
         var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
         if (employee is null)
         {
@@ -53,7 +48,6 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
 
         var bookableService = BookableService.Create(
             employeeId,
-            category,
             bookableServiceDto.ServiceName,
             bookableServiceDto.ServiceDescription,
             bookableServiceDto.ServicePrice,
@@ -106,18 +100,14 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
         }
     }
     
-    if (!CategoryExtensions.TryFromSlug(dto.Category, out var category))
-    {
-        return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.InvalidCategory);
-    }
     
-    bookableService.UpdateInfo(
-        category,
-        dto.ServiceName,
-        dto.ServiceDescription,
-        dto.ServicePrice,
-        dto.ServiceDuration
-    );
+    bookableService.ChangeServiceName(dto.ServiceName);
+    
+    bookableService.ChangeDescription(dto.ServiceDescription);
+    
+    bookableService.ChangePrice(dto.ServicePrice);
+    
+    bookableService.ChangeDuration(dto.ServiceDuration);
     
     await _unitOfWork.SaveChangesAsync(ct);
     
@@ -127,24 +117,22 @@ public class BookableServiceManagementService : IBookableServiceManagementServic
 
     public async Task<Result<BookableServiceResponseDto>> DeleteBookableServiceAsync(BookableServiceId bookableServiceId, CancellationToken ct)
     {
-        
         var bookableService = await _bookableServiceRepository.GetByIdAsync(bookableServiceId, ct);
-    
-     
+        
         if (bookableService is null)
         {
             return Result.Failure<BookableServiceResponseDto>(
                 BookableServiceErrors.NotFound);
         }
         
+        //добавить статусы для сервисов
         if (bookableService.Status == ServiceStatus.Archived)
         {
             return Result.Failure<BookableServiceResponseDto>(
                 BookableServiceErrors.AlreadyArchived);
         }
         
-        bookableService.ArchiveService(); 
-
+        bookableService.ArchiveService();
         
         await _unitOfWork.SaveChangesAsync(ct);
         

@@ -132,15 +132,13 @@ public sealed class DevelopmentDataSeeder
                 "Pracownia Urody",
                 UserId.From(OwnerId),
                 "Kameralne studio stylizacji i pielęgnacji.",
-                Location.Create("Warszawa", "ul. Główna 10"),
-                Category.FacialCare),
+                Location.Create("Warszawa", "ul. Główna 10")),
             DomainBusiness.Create(
                 BusinessIdValue.From(SecondBusinessId),
                 "Studio Harmonia",
                 UserId.From(AdminId),
                 "Gabinet masażu i usług wellness.",
-                Location.Create("Kraków", "ul. Parkowa 5"),
-                Category.Waxing)
+                Location.Create("Kraków", "ul. Parkowa 5"))
         };
 
         foreach (var business in businessesToSeed)
@@ -153,12 +151,12 @@ public sealed class DevelopmentDataSeeder
 
         var employeesToSeed = new[]
         {
-            Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid), "Katarzyna", "Nowak",
-                "Stylistka", "Doświadczona stylistka paznokci.", "kasia@pracownia.local"),
-            Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid), "Tomasz", "Lis",
-                "Barber", "Specjalista od klasycznych cięć.", "tomasz@pracownia.local"),
-            Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId), "Ewa", "Mazur",
-                "Masażystka", "Certyfikowana terapeutka.", "ewa@harmonia.local")
+            Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid),
+                "Katarzyna", "Nowak", "Stylistka", "kasia@pracownia.local"),
+            Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid),
+                "Tomasz", "Lis", "Barber", "tomasz@pracownia.local"),
+            Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId),
+                "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local")
         };
 
         foreach (var employee in employeesToSeed)
@@ -173,11 +171,11 @@ public sealed class DevelopmentDataSeeder
 
         var servicesToSeed = new[]
         {
-            CreateSeedService(ServiceGuid, EmployeeGuid, BusinessGuid, Category.FacialCare,
+            CreateSeedService(ServiceGuid, EmployeeGuid, BusinessGuid,
                 "Manicure hybrydowy", "Trwały manicure z opracowaniem skórek.", 120m, 60),
-            CreateSeedService(SecondServiceId, SecondEmployeeId, BusinessGuid, Category.Haircut,
+            CreateSeedService(SecondServiceId, SecondEmployeeId, BusinessGuid,
                 "Strzyżenie męskie", "Klasyczne strzyżenie i stylizacja.", 90m, 45),
-            CreateSeedService(ThirdServiceId, SecondBusinessEmployeeId, SecondBusinessId, Category.Waxing,
+            CreateSeedService(ThirdServiceId, SecondBusinessEmployeeId, SecondBusinessId,
                 "Masaż relaksacyjny", "Masaż całego ciała.", 180m, 90)
         };
 
@@ -222,7 +220,6 @@ public sealed class DevelopmentDataSeeder
         Guid serviceId,
         Guid employeeId,
         Guid businessId,
-        Category category,
         string name,
         string description,
         decimal price,
@@ -231,7 +228,6 @@ public sealed class DevelopmentDataSeeder
         var service = BookableService.Create(
             BookableServiceIdValue.From(serviceId),
             EmployeeIdValue.From(employeeId),
-            category,
             name,
             description,
             price,

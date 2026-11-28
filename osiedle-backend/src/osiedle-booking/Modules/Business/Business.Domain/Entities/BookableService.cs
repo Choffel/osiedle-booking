@@ -35,6 +35,10 @@ public class BookableService : Entity<BookableServiceId>
         var id = BookableServiceId.New();
         return new BookableService(id, employeeId, serviceName, description, price, duration);
     }
+
+    public static BookableService Create(BookableServiceId id, EmployeeId employeeId, string serviceName,
+        string description, decimal price, TimeSpan duration)
+        => new(id, employeeId, serviceName, description, price, duration);
     
     public void ChangeServiceName(string newServiceName)
     {
@@ -118,6 +122,15 @@ public class BookableService : Entity<BookableServiceId>
             return;
 
         Status = ServiceStatus.Active;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void ArchiveService()
+    {
+        if (Status == ServiceStatus.Archived)
+            return;
+
+        Status = ServiceStatus.Archived;
         UpdatedAt = DateTime.UtcNow;
     }
 }

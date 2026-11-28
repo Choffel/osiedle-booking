@@ -41,9 +41,6 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         builder.Property(e => e.Position)
             .HasMaxLength(100)
             .IsRequired();
-
-        builder.Property(e => e.Review)
-            .HasMaxLength(1000);
         
         builder.Property(e => e.Email)
             .IsRequired()

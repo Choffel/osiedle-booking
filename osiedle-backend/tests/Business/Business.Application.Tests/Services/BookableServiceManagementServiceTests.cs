@@ -29,22 +29,9 @@ public class BookableServiceManagementServiceTests
     }
 
     [Fact]
-    public async Task CreateBookableServiceAsync_WhenCategoryInvalid_ReturnsInvalidCategory()
-    {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "999", "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-
-        var result = await _sut.CreateBookableServiceAsync(dto, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.Equal(BookableServiceErrors.InvalidCategory, result.Error);
-        _bookableServiceRepository.Verify(r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
     public async Task CreateBookableServiceAsync_WhenEmployeeMissing_ReturnsEmployeeNotFound()
     {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), nameof(Category.Haircut), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Employee?)null);
@@ -61,9 +48,9 @@ public class BookableServiceManagementServiceTests
     public async Task CreateBookableServiceAsync_WhenEmployeeBelongsToBusiness_RequiresBusinessCreationFlow()
     {
         var employee = Employee.Create(
-            BusinessId.New(), "Jan", "Kowalski", "Barber", null, "jan@example.com");
+            BusinessId.New(), "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
-            employee.Id.Value, Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(employee);
@@ -80,10 +67,10 @@ public class BookableServiceManagementServiceTests
     [Fact]
     public async Task CreateBookableServiceAsync_WhenNameAlreadyTaken_ReturnsConflict()
     {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), nameof(Category.Haircut), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Employee.Create(null, "Jan", "Kowalski", "Barber", null, "jan@example.com"));
+            .ReturnsAsync(Employee.Create(null, "Jan", "Kowalski", "Barber", "jan@example.com"));
         _bookableServiceRepository
             .Setup(r => r.ExistsByNameForEmployeeAsync(
                 dto.ServiceName, It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
@@ -100,8 +87,8 @@ public class BookableServiceManagementServiceTests
     [Fact]
     public async Task CreateBookableServiceAsync_WithValidData_AddsServiceAndSaves()
     {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), nameof(Category.Haircut), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        var employee = Employee.Create(null, "Jan", "Kowalski", "Barber", null, "jan@example.com");
+        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        var employee = Employee.Create(null, "Jan", "Kowalski", "Barber", "jan@example.com");
         dto = dto with { EmployeeId = employee.Id.Value };
         BookableService? added = null;
 
@@ -124,7 +111,6 @@ public class BookableServiceManagementServiceTests
         Assert.True(result.IsSuccess);
         Assert.NotNull(added);
         Assert.Equal(dto.ServiceName, added!.ServiceName);
-        Assert.Equal(Category.Haircut, added.Category);
         Assert.Equal(dto.ServicePrice, added.Price);
         Assert.Equal(dto.ServiceDuration, added.Duration);
         Assert.Same(added, Assert.Single(employee.BookableServices));
@@ -133,30 +119,12 @@ public class BookableServiceManagementServiceTests
     }
 
     [Fact]
-    public async Task UpdateBookableServiceAsync_WhenCategoryInvalid_ReturnsInvalidCategory()
-    {
-        var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        var dto = new UpdateBookableServiceDto(
-            service.EmployeeId, "invalid-category", "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        _bookableServiceRepository
-            .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(service);
-
-        var result = await _sut.UpdateBookableServiceAsync(service.Id, dto, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.Equal(BookableServiceErrors.InvalidCategory, result.Error);
-        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
     public async Task UpdateBookableServiceAsync_WhenServiceDoesNotBelongToEmployee_ReturnsAccessDenied()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         var dto = new UpdateBookableServiceDto(
-            EmployeeId.New(), Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(service);
@@ -172,7 +140,7 @@ public class BookableServiceManagementServiceTests
     public async Task UpdateBookableServiceAsync_WhenServiceMissing_ReturnsNotFound()
     {
         var dto = new UpdateBookableServiceDto(
-            EmployeeId.New(), Category.Haircut.ToSlug(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _bookableServiceRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
@@ -192,9 +160,9 @@ public class BookableServiceManagementServiceTests
     public async Task UpdateBookableServiceAsync_WhenNewNameIsTaken_ReturnsConflict()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         var dto = new UpdateBookableServiceDto(
-            service.EmployeeId, Category.BeardTrim.ToSlug(), "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
+            service.EmployeeId, "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
 
         _bookableServiceRepository
             .Setup(r => r.BelongsToEmployeeAsync(
@@ -220,9 +188,9 @@ public class BookableServiceManagementServiceTests
     public async Task UpdateBookableServiceAsync_WithNewAvailableName_UpdatesServiceAndSaves()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         var dto = new UpdateBookableServiceDto(
-            service.EmployeeId, Category.BeardTrim.ToSlug(), "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
+            service.EmployeeId, "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
 
         _bookableServiceRepository
             .Setup(r => r.BelongsToEmployeeAsync(
@@ -243,7 +211,6 @@ public class BookableServiceManagementServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Equal(dto.ServiceName, service.ServiceName);
-        Assert.Equal(Category.BeardTrim, service.Category);
         Assert.Equal(dto.ServiceDescription, service.Description);
         Assert.Equal(dto.ServicePrice, service.Price);
         Assert.Equal(dto.ServiceDuration, service.Duration);
@@ -254,9 +221,9 @@ public class BookableServiceManagementServiceTests
     public async Task UpdateBookableServiceAsync_WhenNameIsUnchanged_DoesNotCheckNameAvailability()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         var dto = new UpdateBookableServiceDto(
-            service.EmployeeId, Category.Haircut.ToSlug(), "Haircut", "New description", 60m, TimeSpan.FromMinutes(30));
+            service.EmployeeId, "Haircut", "New description", 60m, TimeSpan.FromMinutes(30));
 
         _bookableServiceRepository
             .Setup(r => r.BelongsToEmployeeAsync(
@@ -296,7 +263,7 @@ public class BookableServiceManagementServiceTests
     public async Task DeleteBookableServiceAsync_WhenAlreadyArchived_ReturnsConflict()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         service.ArchiveService();
 
         _bookableServiceRepository
@@ -314,7 +281,7 @@ public class BookableServiceManagementServiceTests
     public async Task DeleteBookableServiceAsync_WithActiveService_ArchivesAndSaves()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
 
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
@@ -334,7 +301,7 @@ public class BookableServiceManagementServiceTests
     public async Task ActivateBookableServiceAsync_WhenServiceDoesNotBelongToEmployee_ReturnsAccessDenied()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(service);
@@ -350,7 +317,7 @@ public class BookableServiceManagementServiceTests
     public async Task ActivateBookableServiceAsync_WhenServiceInactive_ActivatesAndSaves()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         service.DeactivateService();
 
         _bookableServiceRepository
@@ -376,7 +343,7 @@ public class BookableServiceManagementServiceTests
     public async Task DeactivateBookableServiceAsync_WhenServiceDoesNotBelongToEmployee_ReturnsAccessDenied()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(service);
@@ -392,7 +359,7 @@ public class BookableServiceManagementServiceTests
     public async Task DeactivateBookableServiceAsync_WhenServiceActive_DeactivatesAndSaves()
     {
         var service = BookableService.Create(
-            EmployeeId.New(), Category.Haircut, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
 
         _bookableServiceRepository
             .Setup(r => r.BelongsToEmployeeAsync(
