@@ -21,16 +21,17 @@ public class IdentityAccountService : IIdentityAccountService
     public async Task<Result<RegisterResponse>> CreateIdentityAsync(
         string email,
         string userName,
+        string password,
         CancellationToken ct = default)
     {
         var identityUser = new ApplicationUser
         {
             Id = Guid.NewGuid(),
             Email = email,
-            UserName = userName
+            UserName = userName,
         };
 
-        var result = await _userManager.CreateAsync(identityUser);
+        var result = await _userManager.CreateAsync(identityUser, password);
 
         if (!result.Succeeded)
         {
