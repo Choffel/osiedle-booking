@@ -2,19 +2,14 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
-using osiedle_booking.BuildingBlocks.Interfaces;
 using osiedle_booking.BuildingBlocks.Roles;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 using Users.Application.Abstractions;
-using Users.Application.Abstractions.Repositories;
 using Users.Application.Abstractions.Repositories.Users;
-using Users.Application.Abstractions.Services;
 using Users.Application.Abstractions.Services.Identity;
 using Users.Application.Abstractions.Services.Tokens;
 using Users.Application.Errors;
 using Users.Application.DTOs;
-using Users.Domain.Entity.RefreshToken;
-using Users.Domain.Entity.RefreshToken.ValueObjects;
 using Users.Domain.Entity.User;
 using Users.Domain.Entity.User.ValueObjects;
 using Users.Domain.Errors;
@@ -29,17 +24,15 @@ public class AuthService : IAuthService
     private readonly ILogger<AuthService> _logger;
     private readonly IRoleService _roleManager;
     private readonly ITokenService _tokenService;
-    private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly INotificationInternalApi _notificationInternalApi;
     private readonly IConfiguration _configuration;
 
     public AuthService( IIdentityCredentialsService identityCredentialsService,
         IIdentityAccountService identityAccountService, IIdentityEmailService identityEmailService,
-        ILogger<AuthService> logger, IRoleService roleManager, ITokenService tokenService, IUserContext userContext,
-        IUnitOfWork unitOfWork, IUserRepository userRepository, IJwtTokenGenerator jwtTokenGenerator,
+        ILogger<AuthService> logger, IRoleService roleManager, ITokenService tokenService,
+        IUnitOfWork unitOfWork, IUserRepository userRepository,
         INotificationInternalApi notificationInternalApi, IConfiguration configuration)
     {
         _identityCredentialsService = identityCredentialsService; 
@@ -48,10 +41,8 @@ public class AuthService : IAuthService
         _logger = logger;
         _roleManager = roleManager;
         _tokenService = tokenService;
-        _userContext = userContext;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
-        _jwtTokenGenerator = jwtTokenGenerator;
         _notificationInternalApi = notificationInternalApi;
         _configuration = configuration;
     }
