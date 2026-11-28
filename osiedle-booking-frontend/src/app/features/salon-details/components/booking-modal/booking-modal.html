@@ -108,16 +108,24 @@
             </button>
           }
 
-          <label class="day-card day-card--picker" title="Wybierz inną datę">
+          <button
+            type="button"
+            class="day-card day-card--picker"
+            [class.day-card--selected]="isCustomDate()"
+            title="Wybierz inną datę"
+            (click)="openDatePicker(datePicker)"
+          >
             <span class="day-card__short">Inna</span>
             <span class="day-card__num">📅</span>
-            <input
-              type="date"
-              class="day-card__native-input"
-              [value]="selectedDate()"
-              (change)="onDatePickerChange($event)"
-            />
-          </label>
+          </button>
+          <input
+            #datePicker
+            type="date"
+            class="day-card__native-input"
+            [min]="days[0].isoDate"
+            [value]="selectedDate()"
+            (change)="onDatePickerChange($event)"
+          />
         </div>
 
         @if (isLoadingSlots()) {

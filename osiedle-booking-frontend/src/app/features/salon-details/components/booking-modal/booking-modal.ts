@@ -139,6 +139,10 @@ export class BookingModalComponent {
 
   readonly hasAnySlots = computed(() => this.rawSlots().length > 0);
 
+  readonly isCustomDate = computed(
+    () => !this.days.some((day) => day.isoDate === this.selectedDate()),
+  );
+
   readonly selectedTimeLabel = computed(() => {
     const slot = this.selectedSlot();
     if (!slot) return null;
@@ -164,6 +168,21 @@ export class BookingModalComponent {
     const value = (event.target as HTMLInputElement).value;
     if (value) {
       this.selectedDate.set(value);
+    }
+  }
+
+  openDatePicker(input: HTMLInputElement): void {
+    const picker = input as HTMLInputElement & { showPicker?: () => void };
+
+    try {
+      if (picker.showPicker) {
+        picker.showPicker();
+      } else {
+        input.click();
+      }
+    } catch {
+      input.focus();
+      input.click();
     }
   }
 
