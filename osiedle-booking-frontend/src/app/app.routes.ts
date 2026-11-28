@@ -7,6 +7,7 @@ import {AuthLayoutComponent} from './core/layouts/auth-layout/auth-layout';
 import { UserFlowPageComponent } from './features/auth/pages/user-flow/user-flow';
 import { LoginPageComponent } from './features/auth/pages/login-page/login-page';
 import {ProfilePageComponent} from "./features/profile/pages/profile-page/profile-page";
+import { LegalPageComponent } from './features/legal/pages/legal-page/legal-page';
 
 export const routes: Routes = [
   {
@@ -15,6 +16,8 @@ export const routes: Routes = [
     children: [
       { path: '', component: HomePageComponent },
       { path: 'profile', component: ProfilePageComponent },
+      { path: 'terms', component: LegalPageComponent, data: { document: 'terms' } },
+      { path: 'privacy', component: LegalPageComponent, data: { document: 'privacy' } },
       { path: 'salons/:id', component: SalonDetailsPageComponent },
     ],
   },
