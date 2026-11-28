@@ -277,12 +277,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // BookableServices.EmployeeId is a foreign key to Employees (configured from
         // the Employee aggregate), so the employee row must exist first.
         var employee = Employee.Create(
-            businessId: null, "Test", "Employee", "Barber", null, $"emp-{Guid.NewGuid():N}@example.com");
+            businessId: null, "Test", "Employee", "Barber", $"emp-{Guid.NewGuid():N}@example.com");
         db.Employees.Add(employee);
         await db.SaveChangesAsync();
 
         var service = BookableService.Create(
-            employee.Id, Category.Haircut, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
+            employee.Id, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
         db.BookableServices.Add(service);
         await db.SaveChangesAsync();
 

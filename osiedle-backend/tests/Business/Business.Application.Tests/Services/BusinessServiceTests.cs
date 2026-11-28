@@ -36,7 +36,7 @@ public class BusinessServiceTests
     [Fact]
     public async Task CreateBusinessAsync_WithFreeOwner_AddsBusinessAndSaves()
     {
-        var dto = new CreateBusinessDto("Beauty Salon", Guid.NewGuid(), "Haircuts and more", ValidLocationDto, Category.Haircut.ToSlug());
+        var dto = new CreateBusinessDto("Beauty Salon", Guid.NewGuid(), "Haircuts and more", ValidLocationDto);
         BusinessAggregate? added = null;
 
         _businessRepository
@@ -65,7 +65,7 @@ public class BusinessServiceTests
     [Fact]
     public async Task CreateBusinessAsync_WhenOwnerAlreadyHasBusiness_ReturnsConflict()
     {
-        var dto = new CreateBusinessDto("Beauty Salon", Guid.NewGuid(), "Description", ValidLocationDto, Category.Haircut.ToSlug());
+        var dto = new CreateBusinessDto("Beauty Salon", Guid.NewGuid(), "Description", ValidLocationDto);
 
         _businessRepository
             .Setup(r => r.ExistsByOwnerIdAsync(UserId.From(dto.OwnerId), It.IsAny<CancellationToken>()))
@@ -197,7 +197,7 @@ public class BusinessServiceTests
         var business = BusinessAggregate.Create("Old name", userId, "Old description", ValidLocation);
         var newLocationDto = new LocationDto("Krakow", "New Street 2");
         var dto = new UpdateBusinessInfoDto(
-            "New name", "New description", newLocationDto, Category.BeardTrim.ToSlug());
+            "New name", "New description", newLocationDto);
 
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
@@ -229,7 +229,7 @@ public class BusinessServiceTests
 
         var result = await _sut.UpdateBusinessInfoAsync(
             userId, businessId,
-            new UpdateBusinessInfoDto("New name", "New description", ValidLocationDto, Category.BeardTrim.ToSlug()));
+            new UpdateBusinessInfoDto("New name", "New description", ValidLocationDto));
 
         Assert.True(result.IsFailure);
         Assert.Equal(BusinessErrors.NotFound, result.Error);

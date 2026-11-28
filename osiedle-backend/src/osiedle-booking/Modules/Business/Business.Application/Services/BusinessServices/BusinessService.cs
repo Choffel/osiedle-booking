@@ -140,11 +140,6 @@ public class BusinessService : IBusinessManagementService
         var newLocation = Location.Create(updateBusinessInfoDto.NewLocation.City, updateBusinessInfoDto.NewLocation.Street);
         business.UpdateInfo(updateBusinessInfoDto.NewName, updateBusinessInfoDto.NewDescription, newLocation);
         
-        if (!CategoryExtensions.TryFromSlug(updateBusinessInfoDto.NewCategory, out var category))
-        {
-            return Result<BusinessResponseDto>.Failure(BusinessErrors.InvalidCategory);
-        }
-
         business.ChangeName(updateBusinessInfoDto.NewName);
         
         business.ChangeDescription(updateBusinessInfoDto.NewDescription);
