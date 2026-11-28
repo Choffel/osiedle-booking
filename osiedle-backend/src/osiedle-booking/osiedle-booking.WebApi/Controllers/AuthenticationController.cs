@@ -19,7 +19,7 @@ public class AuthenticationController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<ActionResult<Guid>> Register([FromBody] RegisterUserRequest createUserDto, CancellationToken cancellationToken)
+    public async Task<ActionResult> Register([FromBody] RegisterUserRequest createUserDto, CancellationToken cancellationToken)
     {
         var result = await _authService.RegisterAsync(createUserDto, cancellationToken);
         return result.ToActionResult();
@@ -29,7 +29,7 @@ public class AuthenticationController : ControllerBase
     [AllowAnonymous]
     public async Task<ActionResult<TokenResponseDto>> VerifyOtp([FromBody] VerifyOtpRequest request, CancellationToken ct)
     {
-        var result =  await _authService.ConfirmAccountByOtpCode(request, ct);
+        var result =  await _authService.ConfirmReservationByOtpCode(request, ct);
         return result.ToActionResult();
     }
 
@@ -40,10 +40,10 @@ public class AuthenticationController : ControllerBase
         return result.ToActionResult();
     }
     
-    [HttpPost("booking-otp")]
-    public async Task<ActionResult<Guid>> SendBookingOtp([FromBody] SendBookingOtpRequest request, CancellationToken ct)
+    [HttpPost("confirm-client-account")]
+    public async Task<ActionResult> ConfirmClientAccount([FromBody] SendBookingOtpRequest request, CancellationToken ct)
     {
-        var result = await _authService.SendBookingOtpAsync(request, ct);
+        var result = await _authService.ConfirmClientAccount(request, ct);
         return result.ToActionResult();
     }
 
