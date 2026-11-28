@@ -44,44 +44,6 @@ public class AuthService : IAuthService
         _notificationInternalApi = notificationInternalApi;
     }
     
-     /*private async Task<Result<Guid>> RegisterAsync(RegisterUserRequest request, CancellationToken ct = default)
-    {
-        var identityResult = await _identityAccountService.CreateIdentityAsync(
-            request.Email,  request.Email, request.Password, ct);
-
-        if (identityResult.IsFailure)
-            return Result<Guid>.Failure(identityResult.Error);
-        
-        var user = User.Create(UserId.From(identityResult.Value.UserId),
-            Name.Create(request.FirstName, request.LastName),  request.Email);
-
-        _userRepository.Add(user);
-        
-        var code = await _identityEmailService.GenerateEmailConfirmationTokenAsync(user.Id, ct);
-
-        if (code.IsFailure)
-            return Result<Guid>.Failure(code.Error);
-        
-        await _notificationInternalApi.SendVerificationLinkAsync(request.Email, code.Value, ct);
-
-        _logger.LogInformation($"User confirm code: {code.Value}"); // TODO: delete this logging
-
-        await _unitOfWork.SaveChangesAsync(ct);
-        
-        return Result<Guid>.Success(user.Id);
-    }
-
-    public async Task<Result> RegisterBusinessAccountAsync(RegisterUserRequest request, CancellationToken ct = default)
-    {
-        var registedAccount = await RegisterAsync(request, ct);
-
-        var registedAccountValue = registedAccount.Value;
-        var roleResponse = await _roleManager.AddToRoleAsync(UserId.From(registedAccountValue),UserRoles.User, ct);
-        if(roleResponse.IsFailure)
-            return Result<string>.Failure(roleResponse.Error);
-    }*/
-
-
      #region Registration
      public Task<Result<Guid>> RegisterBusinessAccountAsync(
          RegisterUserRequest request,
