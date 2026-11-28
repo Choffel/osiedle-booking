@@ -6,7 +6,6 @@ namespace Users.Application.Abstractions.Services.Identity;
 public interface IAuthService
 {
     //Task<Result> RegisterAsync(RegisterUserRequest request, CancellationToken ct);
-
     Task<Result<Guid>> RegisterBusinessAccountAsync(RegisterUserRequest request, CancellationToken ct = default);
     Task<Result<Guid>> RegisterClientAccountAsync(RegisterUserRequest request, CancellationToken ct = default);
     Task<Result<TokenResponseDto>> AuthenticateAsync(AuthRequest request, CancellationToken cancellationToken = default);
