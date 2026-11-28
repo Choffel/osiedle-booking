@@ -16,10 +16,15 @@
             </svg>
             <span>Wstecz</span>
           </button>
-        } @else {
+        } @else if (step() === 1) {
           <div>
             <span class="booking-modal__eyebrow">Krok 1 z 2</span>
             <h3 class="booking-modal__title">Wybierz termin wizyty</h3>
+          </div>
+        } @else {
+          <div>
+            <span class="booking-modal__eyebrow">Potwierdzenie</span>
+            <h3 class="booking-modal__title">Wizyta zarezerwowana</h3>
           </div>
         }
       </div>
@@ -37,47 +42,49 @@
       </button>
     </div>
 
-    <!-- Прогресс-бар шагов -->
-    <div class="booking-steps">
-      <div class="booking-steps__item booking-steps__item--active">
-        <span class="booking-steps__label">
-          @if (step() === 2) { ✓ } 1. Termin
-        </span>
-        <div class="booking-steps__bar"></div>
-      </div>
-
-      <div class="booking-steps__item" [class.booking-steps__item--active]="step() === 2">
-        <span class="booking-steps__label booking-steps__label--right">
-          Krok 2 z 2: Twoje dane
-        </span>
-        <div class="booking-steps__bar"></div>
-      </div>
-    </div>
-
-    <!-- Карточка выбранной услуги -->
-    <div class="service-summary">
-      <div class="service-summary__info">
-        <div class="service-summary__name">
-          {{ service().serviceName }} • {{ service().price }} PLN
+    <!-- Прогресс-бар шагов (скрываем на финальном экране успеха) -->
+    @if (step() !== 3) {
+      <div class="booking-steps">
+        <div class="booking-steps__item booking-steps__item--active">
+          <span class="booking-steps__label">
+            @if (step() === 2) { ✓ } 1. Termin
+          </span>
+          <div class="booking-steps__bar"></div>
         </div>
-        <div class="service-summary__meta">
-          <span>{{ summaryDateText() }}</span>
-          @if (selectedTimeLabel(); as timeLabel) {
-            <span>, {{ timeLabel }}</span>
-          }
-          @if (employee(); as specialist) {
-            <span>• {{ specialist.firstName }} {{ specialist.lastName }}</span>
-          }
-          <span>• {{ formatDuration(service().duration) }}</span>
+
+        <div class="booking-steps__item" [class.booking-steps__item--active]="step() === 2">
+          <span class="booking-steps__label booking-steps__label--right">
+            Krok 2 z 2: Twoje dane
+          </span>
+          <div class="booking-steps__bar"></div>
         </div>
       </div>
 
-      @if (step() === 2) {
-        <button type="button" class="service-summary__change" (click)="goBackToSlotStep()">
-          Zmień
-        </button>
-      }
-    </div>
+      <!-- Карточка выбранной услуги -->
+      <div class="service-summary">
+        <div class="service-summary__info">
+          <div class="service-summary__name">
+            {{ service().serviceName }} • {{ service().price }} PLN
+          </div>
+          <div class="service-summary__meta">
+            <span>{{ summaryDateText() }}</span>
+            @if (selectedTimeLabel(); as timeLabel) {
+              <span>, {{ timeLabel }}</span>
+            }
+            @if (employee(); as specialist) {
+              <span>• {{ specialist.firstName }} {{ specialist.lastName }}</span>
+            }
+            <span>• {{ formatDuration(service().duration) }}</span>
+          </div>
+        </div>
+
+        @if (step() === 2) {
+          <button type="button" class="service-summary__change" (click)="goBackToSlotStep()">
+            Zmień
+          </button>
+        }
+      </div>
+    }
 
     <!-- КОНТЕНТ ПО ШАГАМ -->
     <div class="booking-modal__body">
@@ -189,7 +196,7 @@
             Dalej
           }
         </button>
-      } @else {
+      } @else if (step() === 2) {
         <!-- ШАГ 2: Подтверждение по 6-значному OTP-коду с почты -->
         @if (errorMessage(); as error) {
           <div class="login-step__error">{{ error }}</div>
@@ -205,6 +212,56 @@
             (verified)="onOtpVerified()"
           />
         }
+      } @else {
+        <!-- ШАГ 3: Уведомление об успешной записи -->
+        <div class="booking-success">
+          <div class="booking-success__icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+
+          <h4 class="booking-success__title">Twoja wizyta została pomyślnie zarezerwowana!</h4>
+          <p class="booking-success__subtitle">
+            Potwierdzenie rezerwacji oraz wszystkie szczegóły znajdziesz w zakładce „Moje wizyty”.
+          </p>
+
+          <div class="booking-success__card">
+            <div class="booking-success__row">
+              <span class="booking-success__key">Usługa</span>
+              <span class="booking-success__val">{{ service().serviceName }}</span>
+            </div>
+            <div class="booking-success__row">
+              <span class="booking-success__key">Termin</span>
+              <span class="booking-success__val">
+                {{ summaryDateText() }}
+                @if (selectedTimeLabel(); as timeLabel) {
+                  , godz. {{ timeLabel }}
+                }
+              </span>
+            </div>
+            @if (employee(); as specialist) {
+              <div class="booking-success__row">
+                <span class="booking-success__key">Specjalista</span>
+                <span class="booking-success__val">{{ specialist.firstName }} {{ specialist.lastName }}</span>
+              </div>
+            }
+            <div class="booking-success__row">
+              <span class="booking-success__key">Czas i cena</span>
+              <span class="booking-success__val booking-success__val--accent">
+                {{ formatDuration(service().duration) }} • {{ service().price }} PLN
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="booking-modal__primary-btn"
+            (click)="closeModal.emit()"
+          >
+            Gotowe
+          </button>
+        </div>
       }
     </div>
   </div>

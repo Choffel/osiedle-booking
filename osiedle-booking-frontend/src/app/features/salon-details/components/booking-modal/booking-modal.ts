@@ -78,7 +78,8 @@ export class BookingModalComponent {
 
   readonly isAuthenticated = this.authService.isAuthenticated;
 
-  readonly step = signal<1 | 2>(1);
+  // 1 — выбор слота, 2 — OTP-подтверждение, 3 — экран успешной записи
+  readonly step = signal<1 | 2 | 3>(1);
 
   readonly days: readonly DayOption[] = this.buildNextDays(5);
   readonly selectedDate = signal<string>(this.days[0].isoDate);
@@ -213,6 +214,7 @@ export class BookingModalComponent {
       .subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.step.set(3);
           this.confirmSelection.emit({
             service: this.service(),
             slot,
@@ -220,6 +222,13 @@ export class BookingModalComponent {
         },
         error: (err) => {
           this.isSubmitting.set(false);
+
+          if (err?.status === 401) {
+            this.authService.logout();
+            this.step.set(2);
+            return;
+          }
+
           this.errorMessage.set(
             err?.error?.detail ?? 'Nie udało się zarezerwować wizyty. Wybierz inny termin.',
           );

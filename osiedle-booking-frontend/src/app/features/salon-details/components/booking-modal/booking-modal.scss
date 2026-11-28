@@ -373,3 +373,78 @@
   font-weight: 600;
   color: #007d67;
 }
+
+/* Экран успешного бронирования (Шаг 3) */
+.booking-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 8px 0 4px;
+}
+
+.booking-success__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #ecfdf5;
+  border: 2px solid #a7f3d0;
+  color: #007d67;
+}
+
+.booking-success__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.3;
+}
+
+.booking-success__subtitle {
+  margin: 0;
+  max-width: 440px;
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+.booking-success__card {
+  width: 100%;
+  margin: 6px 0 8px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.booking-success__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.booking-success__key {
+  color: #64748b;
+  font-weight: 500;
+}
+
+.booking-success__val {
+  color: #111827;
+  font-weight: 600;
+  text-align: right;
+
+  &--accent {
+    color: #007d67;
+    font-weight: 700;
+  }
+}
