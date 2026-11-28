@@ -18,10 +18,17 @@ public class AuthenticationController : ControllerBase
         _authService = authService;
     }
 
-    [HttpPost("register")]
-    public async Task<ActionResult> Register([FromBody] RegisterUserRequest createUserDto, CancellationToken cancellationToken)
+    [HttpPost("register-business")]
+    public async Task<ActionResult<Guid>> Register([FromBody] RegisterUserRequest createUserDto, CancellationToken cancellationToken)
     {
-        var result = await _authService.RegisterAsync(createUserDto, cancellationToken);
+        var result = await _authService.RegisterBusinessAccountAsync(createUserDto, cancellationToken);
+        return result.ToActionResult();
+    }
+
+    [HttpPost("register-client")]
+    public async Task<ActionResult<Guid>> RegisterClient([FromBody] RegisterUserRequest createUserDto, CancellationToken cancellationToken)
+    {
+        var result = await _authService.RegisterClientAccountAsync(createUserDto, cancellationToken);
         return result.ToActionResult();
     }
 
