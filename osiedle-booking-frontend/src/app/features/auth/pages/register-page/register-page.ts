@@ -15,6 +15,7 @@ export class RegisterPageComponent {
   private readonly authService = inject(AuthService);
 
   readonly embedded = input<boolean>(false);
+  readonly business = input<boolean>(false);
   readonly submitLabel = input<string>('Dalej');
   readonly registered = output<string>();
 
@@ -67,7 +68,11 @@ export class RegisterPageComponent {
       password: raw.password,
     };
 
-    this.authService.register(payload).subscribe({
+    const register$ = this.business()
+      ? this.authService.registerBusiness(payload)
+      : this.authService.register(payload);
+
+    register$.subscribe({
       next: () => {
         this.isLoading.set(false);
         this.registeredEmail.set(payload.email);

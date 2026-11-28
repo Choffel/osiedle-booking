@@ -27,6 +27,12 @@ export class AuthService {
     });
   }
 
+  registerBusiness(payload: RegisterRequest): Observable<string> {
+    return this.http.post('/api/Authentication/register-business', payload, {
+      responseType: 'text',
+    });
+  }
+
   logout(): void {
     this.tokenService.clearTokens();
   }

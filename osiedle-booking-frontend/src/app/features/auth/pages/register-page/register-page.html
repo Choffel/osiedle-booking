@@ -5,12 +5,16 @@
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
         <path d="m9 12 2 2 4-4" />
       </svg>
-      <span>Rejestracja klienta</span>
+      <span>{{ business() ? 'Rejestracja biznesu' : 'Rejestracja klienta' }}</span>
     </div>
 
     <div class="register-card__header">
-      <h1 class="register-card__title">Utwórz konto w Barberio</h1>
-      <p class="register-card__subtitle">Podaj swoje dane, aby utworzyć konto</p>
+      <h1 class="register-card__title">
+        {{ business() ? 'Utwórz konto biznesowe w Barberio' : 'Utwórz konto w Barberio' }}
+      </h1>
+      <p class="register-card__subtitle">
+        {{ business() ? 'Podaj dane firmy, aby utworzyć konto biznesowe' : 'Podaj swoje dane, aby utworzyć konto' }}
+      </p>
     </div>
 
     @if (isRegistered()) {
@@ -51,7 +55,7 @@
           id="email"
           type="email"
           class="input-wrapper__control"
-          placeholder="klient@barberio.pl"
+          [placeholder]="business() ? 'firma@barberio.pl' : 'klient@barberio.pl'"
           autocomplete="email"
         />
       </div>
