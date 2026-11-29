@@ -1,6 +1,7 @@
 using Business.Application.DTOs;
 using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.ExtensionMethods;
 using Business.Application.Interfaces;
 using Business.Application.Interfaces.Business;
 using Business.Application.Interfaces.Employee;
@@ -85,8 +86,8 @@ public class BusinessServiceTests
         var userId = UserId.New();
         var business = BusinessAggregate.Create("Beauty Salon", userId, "Description", ValidLocation);
         _businessRepository
-            .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(business);
+            .Setup(r => r.GetBusinessByIdForReadAsync(business.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(business.ToResponseDto());
 
         var result = await _sut.GetBusinessByIdAsync(business.Id);
 
@@ -102,8 +103,8 @@ public class BusinessServiceTests
     {
         var businessId = BusinessId.New();
         _businessRepository
-            .Setup(r => r.GetBusinessByIdAsync(businessId, It.IsAny<CancellationToken>()))
-            .ReturnsAsync((BusinessAggregate?)null);
+            .Setup(r => r.GetBusinessByIdForReadAsync(businessId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((BusinessResponseDto?)null);
 
         var result = await _sut.GetBusinessByIdAsync(businessId);
 
