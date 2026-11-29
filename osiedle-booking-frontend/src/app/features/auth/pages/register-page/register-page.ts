@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { ApiErrorResponse, AuthService } from '../../services/auth.service';
 import { PasswordInputComponent } from '../../../../shared/components/password-input/password-input';
 import { BookingOtpAuthComponent } from '../../components/booking-otp-auth/booking-otp-auth';
@@ -14,7 +14,6 @@ import { BookingOtpAuthComponent } from '../../components/booking-otp-auth/booki
 })
 export class RegisterPageComponent {
   private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
 
   readonly embedded = input<boolean>(false);
   readonly business = input<boolean>(false);
@@ -24,6 +23,7 @@ export class RegisterPageComponent {
   readonly isLoading = signal(false);
   readonly serverError = signal<string | null>(null);
   readonly isRegistered = signal(false);
+  readonly isEmailConfirmed = signal(false);
   readonly registeredEmail = signal('');
 
   readonly registerForm = new FormGroup({
@@ -94,9 +94,7 @@ export class RegisterPageComponent {
   }
 
   onBusinessEmailConfirmed(): void {
-    this.router.navigate(['/login'], {
-      queryParams: { confirmed: 'true' },
-    });
+    this.isEmailConfirmed.set(true);
   }
 
   private mapError(err: HttpErrorResponse): string {

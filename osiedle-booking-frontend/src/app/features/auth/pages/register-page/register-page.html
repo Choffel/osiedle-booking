@@ -31,13 +31,31 @@
   }
 
   @if (isRegistered() && business()) {
-    <app-booking-otp-auth
-      mode="email-confirmation"
-      [initialEmail]="registeredEmail()"
-      submitCodeLabel="Potwierdź konto biznesowe"
-      (editEmail)="isRegistered.set(false)"
-      (verified)="onBusinessEmailConfirmed()"
-    />
+    @if (isEmailConfirmed()) {
+      <div class="email-confirmed-card">
+        <div class="email-confirmed-card__icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <h2 class="email-confirmed-card__title">Adres e-mail został potwierdzony!</h2>
+        <p class="email-confirmed-card__text">
+          Twoje konto biznesowe (<strong>{{ registeredEmail() }}</strong>) jest już aktywne.
+          Możesz teraz przejść do logowania i skonfigurować swój salon.
+        </p>
+        <a routerLink="/login" class="btn btn--primary email-confirmed-card__btn">
+          Przejdź do logowania
+        </a>
+      </div>
+    } @else {
+      <app-booking-otp-auth
+        mode="email-confirmation"
+        [initialEmail]="registeredEmail()"
+        submitCodeLabel="Potwierdź konto biznesowe"
+        (editEmail)="isRegistered.set(false)"
+        (verified)="onBusinessEmailConfirmed()"
+      />
+    }
   } @else {
     @if (isRegistered() && !embedded()) {
       <div class="modal-backdrop">

@@ -51,8 +51,12 @@ export class AuthService {
     );
   }
 
-  confirmEmail(email: string, token: string): Observable<unknown> {
-    return this.http.post(`/api/Authentication/confirm-email`, { email, token });
+  confirmEmail(email: string, token: string): Observable<string> {
+    return this.http.post(
+      `/api/Authentication/confirm-email`, // оставь свой текущий URL
+      { email, token },
+      { responseType: 'text' },
+    );
   }
 }
 

@@ -3,6 +3,7 @@ import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@a
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiErrorResponse, AuthService } from '../../services/auth.service';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-booking-otp-auth',
@@ -119,7 +120,7 @@ export class BookingOtpAuthComponent implements OnInit {
     const email = this.sentToEmail();
     const code = this.codeForm.controls.code.value.trim();
 
-    const verify$ =
+    const verify$: Observable<unknown> =
       this.mode() === 'email-confirmation'
         ? this.authService.confirmEmail(email, code)
         : this.authService.verifyBookingOtp({ email, code });
