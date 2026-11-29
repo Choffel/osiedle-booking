@@ -1,11 +1,9 @@
 using Business.Application.Interfaces;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Interfaces.Business;
-using Business.Application.Interfaces.Categories.Services;
 using Business.Application.Interfaces.Employee;
 using Business.Application.Services.BookableItemServices;
 using Business.Application.Services.BusinessServices;
-using Business.Application.Services.CategoryServices;
 using Business.Application.Services.EmployeeServices;
 using Business.Infrastructure.Persistence;
 using Business.Infrastructure.Repositories;
@@ -52,7 +50,6 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeManagementService, EmployeeService>();
         services.AddScoped<IEmployeeWorkingHoursService, EmployeeWorkingHoursService>();
         services.AddScoped<IBusinessManagementService, BusinessService>();
-        services.AddScoped<ICategoryService, CategoryService>();
         return services;
         
         #endregion

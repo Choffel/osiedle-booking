@@ -9,7 +9,6 @@ public record BusinessResponseDto(
     string Description,
     LocationDto Location,
     string Status,
-    string Category,
     DateTime CreatedAt,
     DateTime? UpdatedAt
 );

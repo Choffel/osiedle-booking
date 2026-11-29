@@ -18,6 +18,8 @@ public readonly record struct Location
     }
 
     public static Location Create(string city, string street) => new(city, street);
+    
+    public string From() => $"{Street}, {City}";
 
     public override string ToString() => $"{Street}, {City}";
 }

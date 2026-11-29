@@ -47,7 +47,6 @@ public class EmployeeService : IEmployeeManagementService
             dto.FirstName,
             dto.LastName,
             dto.Position,
-            dto.Review,
             dto.Email,
             businessId is null ? currentUserId : null);
 

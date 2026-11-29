@@ -16,7 +16,6 @@ public static class BusinessMappingExtensions
             business.Description,
             new LocationDto(business.Location.City, business.Location.Street),
             business.Status.ToString(),
-            business.Category.ToSlug(),
             business.CreatedAt,
             business.UpdatedAt
         );

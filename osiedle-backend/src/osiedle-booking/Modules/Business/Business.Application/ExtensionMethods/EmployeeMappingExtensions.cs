@@ -14,7 +14,6 @@
              employee.FirstName,
              employee.LastName,
              employee.Position,
-             employee.Review,
              employee.Email
          );
      }

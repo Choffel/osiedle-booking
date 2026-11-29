@@ -34,13 +34,7 @@ public class BookableServiceConfiguration : IEntityTypeConfiguration<Business.Do
         builder.HasIndex(s => s.BusinessId);
         
         builder.HasIndex(s => s.EmployeeId);
-
-        builder.Property(x => x.Category)
-            .IsRequired()
-            .HasConversion<string>()
-            .HasMaxLength(50);
-
-        builder.HasIndex(x => x.Category);
+        
         
         builder.Property(x => x.ServiceName).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Price).IsRequired().HasColumnType("numeric(18,2)");
