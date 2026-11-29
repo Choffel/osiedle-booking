@@ -198,7 +198,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // so an explicit name is only safe when the test asserts on it.
         firstName ??= "u" + Guid.NewGuid().ToString("N")[..8];
 
-        var response = await client.PostAsJsonAsync("/api/Authentication/register-client", new
+        var response = await client.PostAsJsonAsync("/api/Authentication/register", new
         {
             firstName,
             lastName,
@@ -276,21 +276,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
 
         // BookableServices.EmployeeId is a foreign key to Employees (configured from
         // the Employee aggregate), so the employee row must exist first.
-        var business = Business.Domain.Aggregates.Business.Create(
-            "Test Business",
-            UserId.New(),
-            "Test business for service seeding",
-            Location.Create("Warsaw", "Test Street 1"),
-            Category.Haircut);
-        db.Businesses.Add(business);
-
         var employee = Employee.Create(
-            business.Id, "Test", "Employee", "Barber", null, $"emp-{Guid.NewGuid():N}@example.com");
+            businessId: null, "Test", "Employee", "Barber", $"emp-{Guid.NewGuid():N}@example.com");
         db.Employees.Add(employee);
         await db.SaveChangesAsync();
 
         var service = BookableService.Create(
-            business.Id, employee.Id, Category.Haircut, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
+            employee.Id, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
         db.BookableServices.Add(service);
         await db.SaveChangesAsync();
 

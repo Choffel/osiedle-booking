@@ -51,7 +51,7 @@ public class EmployeeWorkingHoursServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new SetWorkingHoursDto(Date, new TimeOnly(9, 0), new TimeOnly(17, 0));
         WorkingHours? added = null;
 
@@ -84,7 +84,7 @@ public class EmployeeWorkingHoursServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var existing = WorkingHours.Create(employee.Id, Date, new TimeOnly(8, 0), new TimeOnly(16, 0));
         var dto = new SetWorkingHoursDto(Date, new TimeOnly(10, 0), new TimeOnly(18, 0));
 
@@ -112,7 +112,7 @@ public class EmployeeWorkingHoursServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var existing = WorkingHours.Create(employee.Id, Date, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         _employeeRepository
@@ -140,7 +140,7 @@ public class EmployeeWorkingHoursServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(employee);

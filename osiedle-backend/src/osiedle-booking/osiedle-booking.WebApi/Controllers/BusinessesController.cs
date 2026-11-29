@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Business.Application.DTOs;
+using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.DTOs.BusinessDTOs;
 using Business.Application.Interfaces.Business;
 using Business.Domain.ValueObjects;
@@ -41,19 +42,18 @@ public class BusinessesController : ControllerBase
         var business = BusinessId.From(businessId);
         return (await _businessManagementService.GetBusinessByIdAsync(business, ct)).ToActionResult();
     }
-    
-    [HttpGet]
-    [AllowAnonymous]
-    public async Task<ActionResult<PagedResult<BusinessShortInfoDto>>> GetBusinesses(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 3,
-        [FromQuery] string? city = null,
-        CancellationToken cancellationToken = default)
-    {
-        return (await _businessManagementService.GetBusinessesAsync(page, pageSize, city, cancellationToken))
-            .ToActionResult();
-    }
 
+    [HttpPost("{businessId:guid}/services")]
+    public async Task<ActionResult<BookableServiceResponseDto>> AddBookableServiceToBusinessAsync(
+        [FromRoute] Guid businessId,
+        [FromBody] CreateBookableServiceDto dto,
+        CancellationToken ct = default)
+    {
+        var ownerId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+        return (await _businessManagementService.AddBookableServiceToBusinessAsync(
+            ownerId, BusinessId.From(businessId), dto, ct)).ToActionResult();
+    }
+    
     [HttpPut("{businessId:guid}")]
     public async Task<ActionResult<BusinessResponseDto>> UpdateBusinessInfoAsync(
         Guid businessId,

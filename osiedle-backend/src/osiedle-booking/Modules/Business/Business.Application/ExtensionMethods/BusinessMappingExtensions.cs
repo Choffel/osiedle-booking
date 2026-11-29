@@ -28,7 +28,6 @@ public static class BusinessMappingExtensions
                 .ToList(),
             new List<EmployeeShortInfoDto>(),
             business.Status.ToString(),
-            business.Category.ToSlug(),
             business.CreatedAt,
             business.UpdatedAt
         );

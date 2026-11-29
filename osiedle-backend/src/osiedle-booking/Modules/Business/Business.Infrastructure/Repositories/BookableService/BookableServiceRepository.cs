@@ -32,7 +32,6 @@ public class BookableServiceRepository : IBookableServiceRepository
             .Select(s => new ServiceShortInfoDto(
                 s.Id.Value,         
                 s.EmployeeId.Value,
-                s.Category,  
                 s.ServiceName,
                 s.Price,
                 s.Duration
@@ -48,7 +47,6 @@ public class BookableServiceRepository : IBookableServiceRepository
             .Select(s => new ServiceShortInfoDto(
                 s.Id.Value,
                 s.EmployeeId.Value,
-                s.Category,
                 s.ServiceName,
                 s.Price,
                 s.Duration

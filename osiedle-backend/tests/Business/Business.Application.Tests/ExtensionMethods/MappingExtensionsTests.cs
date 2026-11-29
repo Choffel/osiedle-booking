@@ -17,7 +17,7 @@ public class MappingExtensionsTests
     {
         var ownerId = UserId.New();
         var location = Location.Create("Warsaw", "Main Street 1");
-        var business = BusinessAggregate.Create("Beauty Salon", ownerId, "Description", location, Category.Haircut);
+        var business = BusinessAggregate.Create("Beauty Salon", ownerId, "Description", location);
 
         var dto = business.ToResponseDto();
 
@@ -36,7 +36,7 @@ public class MappingExtensionsTests
     {
         var businessId = BusinessId.New();
         var employee = EmployeeAggregate.Create(
-            businessId, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+            businessId, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         var dto = employee.ToResponseDto();
 
@@ -45,22 +45,19 @@ public class MappingExtensionsTests
         Assert.Equal(employee.FirstName, dto.FirstName);
         Assert.Equal(employee.LastName, dto.LastName);
         Assert.Equal(employee.Position, dto.Position);
-        Assert.Equal(employee.Review, dto.Review);
     }
 
     [Fact]
     public void ToDto_MapsBookableServiceFields()
     {
-        var businessId = BusinessId.New();
         var employeeId = EmployeeId.New();
         var service = BusinessServiceEntity.Create(
-            businessId, employeeId, Category.Haircut, "Haircut", "Classic haircut", 50m, TimeSpan.FromMinutes(45));
+            employeeId, "Haircut", "Classic haircut", 50m, TimeSpan.FromMinutes(45));
 
         var dto = service.ToDto();
 
         Assert.Equal(service.EmployeeId.Value, dto.EmployeeId);
         Assert.Equal(service.Id.Value, dto.BookableServiceId);
-        Assert.Equal(Category.Haircut, dto.Category);
         Assert.Equal(service.ServiceName, dto.ServiceName);
         Assert.Equal(service.Description, dto.ServiceDescription);
         Assert.Equal(service.Price, dto.ServicePrice);

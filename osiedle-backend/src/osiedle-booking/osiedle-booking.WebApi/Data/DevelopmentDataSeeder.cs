@@ -43,12 +43,6 @@ public sealed class DevelopmentDataSeeder
     private static readonly Guid ServiceGuid = Guid.Parse("50000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondServiceId = Guid.Parse("50000000-0000-0000-0000-000000000002");
     private static readonly Guid ThirdServiceId = Guid.Parse("50000000-0000-0000-0000-000000000003");
-    private static readonly Guid FourthServiceId = Guid.Parse("50000000-0000-0000-0000-000000000004");
-    private static readonly Guid FifthServiceId = Guid.Parse("50000000-0000-0000-0000-000000000005");
-    private static readonly Guid SixthServiceId = Guid.Parse("50000000-0000-0000-0000-000000000006");
-    private static readonly Guid SeventhServiceId = Guid.Parse("50000000-0000-0000-0000-000000000007");
-    private static readonly Guid EighthServiceId = Guid.Parse("50000000-0000-0000-0000-000000000008");
-    private static readonly Guid NinthServiceId = Guid.Parse("50000000-0000-0000-0000-000000000009");
     private static readonly Guid BookingGuid = Guid.Parse("60000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondBookingId = Guid.Parse("60000000-0000-0000-0000-000000000002");
 
@@ -138,15 +132,13 @@ public sealed class DevelopmentDataSeeder
                 "Pracownia Urody",
                 UserId.From(OwnerId),
                 "Kameralne studio stylizacji i pielęgnacji.",
-                Location.Create("Warszawa", "ul. Główna 10"),
-                Category.FacialCare),
+                Location.Create("Warszawa", "ul. Główna 10")),
             DomainBusiness.Create(
                 BusinessIdValue.From(SecondBusinessId),
                 "Studio Harmonia",
                 UserId.From(AdminId),
                 "Gabinet masażu i usług wellness.",
-                Location.Create("Kraków", "ul. Parkowa 5"),
-                Category.Waxing)
+                Location.Create("Kraków", "ul. Parkowa 5"))
         };
 
         foreach (var business in businessesToSeed)
@@ -159,12 +151,12 @@ public sealed class DevelopmentDataSeeder
 
         var employeesToSeed = new[]
         {
-            Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid), "Katarzyna", "Nowak",
-                "Stylistka", "Doświadczona stylistka paznokci.", "kasia@pracownia.local"),
-            Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid), "Tomasz", "Lis",
-                "Barber", "Specjalista od klasycznych cięć.", "tomasz@pracownia.local"),
-            Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId), "Ewa", "Mazur",
-                "Masażystka", "Certyfikowana terapeutka.", "ewa@harmonia.local")
+            Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid),
+                "Katarzyna", "Nowak", "Stylistka", "kasia@pracownia.local"),
+            Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid),
+                "Tomasz", "Lis", "Barber", "tomasz@pracownia.local"),
+            Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId),
+                "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local")
         };
 
         foreach (var employee in employeesToSeed)
@@ -179,31 +171,25 @@ public sealed class DevelopmentDataSeeder
 
         var servicesToSeed = new[]
         {
-            BookableService.Create(BookableServiceIdValue.From(ServiceGuid), BusinessIdValue.From(BusinessGuid), EmployeeIdValue.From(EmployeeGuid), Category.FacialCare,
-                "Manicure hybrydowy", "Trwały manicure z opracowaniem skórek.", 120m, TimeSpan.FromMinutes(60)),
-            BookableService.Create(BookableServiceIdValue.From(SecondServiceId), BusinessIdValue.From(BusinessGuid), EmployeeIdValue.From(SecondEmployeeId), Category.Haircut,
-                "Strzyżenie męskie", "Klasyczne strzyżenie i stylizacja.", 90m, TimeSpan.FromMinutes(45)),
-            BookableService.Create(BookableServiceIdValue.From(FourthServiceId), BusinessIdValue.From(BusinessGuid), EmployeeIdValue.From(EmployeeGuid), Category.FacialCare,
-                "Oczyszczanie twarzy", "Manualne i ultradźwiękowe oczyszczanie skóry.", 150m, TimeSpan.FromMinutes(75)),
-            BookableService.Create(BookableServiceIdValue.From(FifthServiceId), BusinessIdValue.From(BusinessGuid), EmployeeIdValue.From(SecondEmployeeId), Category.Haircut,
-                "Strzyżenie + broda", "Kompleksowe strzyżenie z modelowaniem brody.", 130m, TimeSpan.FromMinutes(60)),
-            BookableService.Create(BookableServiceIdValue.From(SixthServiceId), BusinessIdValue.From(BusinessGuid), EmployeeIdValue.From(EmployeeGuid), Category.FacialCare,
-                "Regeneracja dłoni", "Pielęgnacja dłoni z maską regenerującą.", 80m, TimeSpan.FromMinutes(40)),
-            BookableService.Create(BookableServiceIdValue.From(ThirdServiceId), BusinessIdValue.From(SecondBusinessId), EmployeeIdValue.From(SecondBusinessEmployeeId), Category.Waxing,
-                "Masaż relaksacyjny", "Masaż całego ciała.", 180m, TimeSpan.FromMinutes(90)),
-            BookableService.Create(BookableServiceIdValue.From(SeventhServiceId), BusinessIdValue.From(SecondBusinessId), EmployeeIdValue.From(SecondBusinessEmployeeId), Category.Waxing,
-                "Depilacja łydek", "Depilacja woskiem łydek.", 90m, TimeSpan.FromMinutes(35)),
-            BookableService.Create(BookableServiceIdValue.From(EighthServiceId), BusinessIdValue.From(SecondBusinessId), EmployeeIdValue.From(SecondBusinessEmployeeId), Category.Waxing,
-                "Depilacja pach", "Szybki zabieg depilacji pach.", 60m, TimeSpan.FromMinutes(20)),
-            BookableService.Create(BookableServiceIdValue.From(NinthServiceId), BusinessIdValue.From(SecondBusinessId), EmployeeIdValue.From(SecondBusinessEmployeeId), Category.Waxing,
-                "Masaż pleców", "Rozluźniający masaż pleców.", 130m, TimeSpan.FromMinutes(50))
+            CreateSeedService(ServiceGuid, EmployeeGuid, BusinessGuid,
+                "Manicure hybrydowy", "Trwały manicure z opracowaniem skórek.", 120m, 60),
+            CreateSeedService(SecondServiceId, SecondEmployeeId, BusinessGuid,
+                "Strzyżenie męskie", "Klasyczne strzyżenie i stylizacja.", 90m, 45),
+            CreateSeedService(ThirdServiceId, SecondBusinessEmployeeId, SecondBusinessId,
+                "Masaż relaksacyjny", "Masaż całego ciała.", 180m, 90)
         };
 
         foreach (var service in servicesToSeed)
         {
-            if (!await db.BookableServices.AnyAsync(existing => existing.Id == service.Id, cancellationToken))
+            var existing = await db.BookableServices
+                .FirstOrDefaultAsync(candidate => candidate.Id == service.Id, cancellationToken);
+            if (existing is null)
             {
                 db.BookableServices.Add(service);
+            }
+            else
+            {
+                existing.AddToBusiness(service.BusinessId!.Value);
             }
         }
 
@@ -228,6 +214,26 @@ public sealed class DevelopmentDataSeeder
         }
 
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static BookableService CreateSeedService(
+        Guid serviceId,
+        Guid employeeId,
+        Guid businessId,
+        string name,
+        string description,
+        decimal price,
+        int durationMinutes)
+    {
+        var service = BookableService.Create(
+            BookableServiceIdValue.From(serviceId),
+            EmployeeIdValue.From(employeeId),
+            name,
+            description,
+            price,
+            TimeSpan.FromMinutes(durationMinutes));
+        service.AddToBusiness(BusinessIdValue.From(businessId));
+        return service;
     }
 
     private static async Task SeedBookingsAsync(BookingDbContext db, CancellationToken cancellationToken)

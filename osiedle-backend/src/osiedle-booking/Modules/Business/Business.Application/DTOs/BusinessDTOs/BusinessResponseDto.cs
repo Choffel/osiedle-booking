@@ -13,7 +13,6 @@ public record BusinessResponseDto(
     IReadOnlyList<ServiceShortInfoDto> Sevices,
     IReadOnlyList<EmployeeShortInfoDto> Employees,
     string Status,
-    string Category,
     DateTime CreatedAt,
     DateTime? UpdatedAt
 );
