@@ -1,18 +1,20 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ApiErrorResponse, AuthService } from '../../services/auth.service';
 import { PasswordInputComponent } from '../../../../shared/components/password-input/password-input';
+import { BookingOtpAuthComponent } from '../../components/booking-otp-auth/booking-otp-auth';
 
 @Component({
-  imports: [RouterLink, PasswordInputComponent, ReactiveFormsModule],
+  imports: [RouterLink, PasswordInputComponent, ReactiveFormsModule, BookingOtpAuthComponent],
   selector: 'app-register-page',
   styleUrl: './register-page.scss',
   templateUrl: './register-page.html',
 })
 export class RegisterPageComponent {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly embedded = input<boolean>(false);
   readonly business = input<boolean>(false);
@@ -88,6 +90,12 @@ export class RegisterPageComponent {
         this.isLoading.set(false);
         this.serverError.set(this.mapError(err));
       },
+    });
+  }
+
+  onBusinessEmailConfirmed(): void {
+    this.router.navigate(['/login'], {
+      queryParams: { confirmed: 'true' },
     });
   }
 

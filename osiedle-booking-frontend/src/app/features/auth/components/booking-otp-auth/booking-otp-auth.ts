@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApiErrorResponse, AuthService } from '../../services/auth.service';
@@ -11,12 +11,16 @@ import { ApiErrorResponse, AuthService } from '../../services/auth.service';
   templateUrl: './booking-otp-auth.html',
   styleUrl: './booking-otp-auth.scss',
 })
-export class BookingOtpAuthComponent {
+export class BookingOtpAuthComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
+  readonly mode = input<'booking-otp' | 'email-confirmation'>('booking-otp');
+  readonly initialEmail = input<string>('');
   readonly submitCodeLabel = input<string>('Potwierdź i zarezerwuj wizytę');
+
   readonly verified = output<void>();
+  readonly editEmail = output<void>();
 
   readonly stage = signal<'details' | 'code'>('details');
   readonly isLoading = signal<boolean>(false);
@@ -56,6 +60,15 @@ export class BookingOtpAuthComponent {
     this.destroyRef.onDestroy(() => this.clearCooldownTimer());
   }
 
+  ngOnInit(): void {
+    const email = this.initialEmail().trim();
+    if (email) {
+      this.sentToEmail.set(email);
+      this.stage.set('code');
+      this.startCooldown(45);
+    }
+  }
+
   onRequestOtp(): void {
     if (this.detailsForm.invalid) {
       this.detailsForm.markAllAsTouched();
@@ -66,7 +79,7 @@ export class BookingOtpAuthComponent {
   }
 
   onResendOtp(): void {
-    if (this.resendCooldown() > 0 || this.isLoading()) {
+    if (this.resendCooldown() > 0 || this.isLoading() || this.mode() === 'email-confirmation') {
       return;
     }
 
@@ -76,6 +89,12 @@ export class BookingOtpAuthComponent {
   onEditDetails(): void {
     this.errorMessage.set(null);
     this.codeForm.reset();
+
+    if (this.mode() === 'email-confirmation') {
+      this.editEmail.emit();
+      return;
+    }
+
     this.stage.set('details');
   }
 
@@ -97,23 +116,26 @@ export class BookingOtpAuthComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    this.authService
-      .verifyBookingOtp({
-        email: this.sentToEmail(),
-        code: this.codeForm.controls.code.value.trim(),
-      })
-      .subscribe({
-        next: () => {
-          this.isLoading.set(false);
-          this.verified.emit();
-        },
-        error: (err: HttpErrorResponse) => {
-          this.isLoading.set(false);
-          this.errorMessage.set(
-            this.extractError(err, 'Nieprawidłowy lub wygasły kod. Spróbuj ponownie.'),
-          );
-        },
-      });
+    const email = this.sentToEmail();
+    const code = this.codeForm.controls.code.value.trim();
+
+    const verify$ =
+      this.mode() === 'email-confirmation'
+        ? this.authService.confirmEmail(email, code)
+        : this.authService.verifyBookingOtp({ email, code });
+
+    verify$.subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        this.verified.emit();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(
+          this.extractError(err, 'Nieprawidłowy lub wygasły kod. Spróbuj ponownie.'),
+        );
+      },
+    });
   }
 
   private sendOtpRequest(switchStage: boolean): void {

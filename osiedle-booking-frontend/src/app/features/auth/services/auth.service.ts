@@ -37,14 +37,6 @@ export class AuthService {
     this.tokenService.clearTokens();
   }
 
-  confirmEmail(email: string, token: string): Observable<string> {
-    return this.http.post(
-      '/api/Authentication/confirm-email',
-      { email, token },
-      { responseType: 'text' },
-    );
-  }
-
   requestBookingOtp(payload: BookingOtpRequestDto): Observable<string> {
     return this.http.post('/api/Authentication/booking-otp', payload, {
       responseType: 'text',
@@ -52,10 +44,15 @@ export class AuthService {
   }
 
   verifyBookingOtp(payload: VerifyOtpRequestDto): Observable<LoginResponse> {
-     return this.http.post<LoginResponse>('/api/Authentication/verify-otp', payload).pipe(      tap((response) => {
+    return this.http.post<LoginResponse>('/api/Authentication/verify-otp', payload).pipe(
+      tap((response) => {
         this.tokenService.saveTokens(response);
       }),
     );
+  }
+
+  confirmEmail(email: string, token: string): Observable<unknown> {
+    return this.http.post(`/api/Authentication/confirm-email`, { email, token });
   }
 }
 
@@ -75,4 +72,9 @@ export interface BookingOtpRequestDto {
 export interface VerifyOtpRequestDto {
   readonly email: string;
   readonly code: string;
+}
+
+export interface ConfirmEmailPayload {
+  readonly email: string;
+  readonly token: string;
 }

@@ -151,21 +151,23 @@
         }
       </button>
 
-      <div class="otp-auth__resend">
-        <span>Nie dotarła wiadomość?</span>
-        @if (resendCooldown() > 0) {
-          <span class="otp-auth__cooldown">Wyślij ponownie za {{ resendCooldown() }} s</span>
-        } @else {
-          <button
-            type="button"
-            class="otp-auth__resend-btn"
-            [disabled]="isLoading()"
-            (click)="onResendOtp()"
-          >
-            Wyślij kod ponownie
-          </button>
-        }
-      </div>
+      @if (mode() === 'booking-otp') {
+        <div class="otp-auth__resend">
+          <span>Nie dotarła wiadomość?</span>
+          @if (resendCooldown() > 0) {
+            <span class="otp-auth__cooldown">Wyślij ponownie za {{ resendCooldown() }} s</span>
+          } @else {
+            <button
+              type="button"
+              class="otp-auth__resend-btn"
+              [disabled]="isLoading()"
+              (click)="onResendOtp()"
+            >
+              Wyślij kod ponownie
+            </button>
+          }
+        </div>
+      }
     </form>
   }
 </div>
