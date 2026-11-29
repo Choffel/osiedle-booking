@@ -45,7 +45,7 @@ public class RegistrationFlowTests : IntegrationTestBase
         var authService = scope.ServiceProvider.GetRequiredService<IAuthService>();
         await RegisterUserAsync(authService, email, ValidPassword);
 
-        var duplicate = await authService.RegisterAsync(
+        var duplicate = await authService.RegisterClientAccountAsync(
             new RegisterUserRequest("Jan", "Kowalski", email, ValidPassword), CancellationToken.None);
 
         // DuplicateEmail is a dedicated conflict returned by IdentityAccountService.
@@ -65,11 +65,11 @@ public class RegistrationFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var authService = scope.ServiceProvider.GetRequiredService<IAuthService>();
 
-        var result = await authService.RegisterAsync(
+        var result = await authService.RegisterClientAccountAsync(
             new RegisterUserRequest("Jan", "Kowalski", email, "abc"), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
-        result.Error.Code.Should().Be("IdentityError");
+        result.Error.Code.Should().Be("Identity.CreateFailed");
 
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         (await userManager.FindByEmailAsync(email)).Should().BeNull();

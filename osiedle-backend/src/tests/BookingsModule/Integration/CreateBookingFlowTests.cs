@@ -1,5 +1,6 @@
 using Bookings.Application.Abstractions.Services;
 using Bookings.Domain.Entities.Booking.Enum;
+using Bookings.Domain.Entities.Booking.Value_objects;
 using Bookings.Infrastructure.Data;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(10, 0), At(10, 30)), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(10, 0), At(10, 30)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -42,7 +43,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 15), At(10, 45)), CancellationToken.None);
+            Request(At(10, 15), At(10, 45)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -60,7 +61,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 30), At(11, 0)), CancellationToken.None);
+            Request(At(10, 30), At(11, 0)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -77,7 +78,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 0), At(10, 30), staff: OtherStaff), CancellationToken.None);
+            Request(At(10, 0), At(10, 30), staff: OtherStaff), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -92,7 +93,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(8, 0), At(8, 30)), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(8, 0), At(8, 30)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -108,7 +109,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(17, 45), At(18, 15)), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(17, 45), At(18, 15)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -128,7 +129,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         var past = DateTime.UtcNow.Date.AddDays(-1).AddHours(10);
 
         var result = await bookingService.CreateBookingAsync(
-            Request(past, past.AddMinutes(30)), CancellationToken.None);
+            Request(past, past.AddMinutes(30)), ClientId.From(Client), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -144,7 +145,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
         var act = () => bookingService.CreateBookingAsync(
-            Request(At(10, 30), At(10, 0)), CancellationToken.None);
+            Request(At(10, 30), At(10, 0)), ClientId.From(Client), CancellationToken.None);
 
         await act.Should().ThrowAsync<ArgumentException>();
 

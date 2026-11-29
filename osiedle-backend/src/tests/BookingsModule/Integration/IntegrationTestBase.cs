@@ -3,6 +3,7 @@ using Bookings.Application.Abstractions.Repositories;
 using Bookings.Application.Abstractions.Services;
 using Bookings.Application.DTOs;
 using Bookings.Application.Services;
+using Bookings.Domain.Entities.Booking.Value_objects;
 using Bookings.Domain.Services;
 using Bookings.Infrastructure.Data;
 using Bookings.Infrastructure.Repositories;
@@ -121,8 +122,8 @@ public abstract class IntegrationTestBase : IDisposable
     protected static DateTime At(int hour, int minute) =>
         TestDate.ToDateTime(new TimeOnly(hour, minute));
 
-    protected static CreateBookingRequest Request(DateTime start, DateTime end, Guid? staff = null, Guid? client = null) =>
-        new(Business, client ?? Client, staff ?? Staff, Service, start, end);
+    protected static CreateBookingRequest Request(DateTime start, DateTime end, Guid? staff = null) =>
+        new(Business, staff ?? Staff, Service, start, end);
 
     protected static GetAvailableSlotsRequest SlotsRequest(Guid? staff = null) =>
         new(staff ?? Staff, Service, TestDate);
@@ -130,7 +131,8 @@ public abstract class IntegrationTestBase : IDisposable
     protected async Task<Guid> CreateBookingAsync(
         IBookingService bookingService, DateTime start, DateTime end, Guid? staff = null, Guid? client = null)
     {
-        var result = await bookingService.CreateBookingAsync(Request(start, end, staff, client), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(
+            Request(start, end, staff), ClientId.From(client ?? Client), CancellationToken.None);
         result.IsSuccess.Should().BeTrue("booking creation must succeed, error: {0}", result.Error.Description);
 
         using var scope = CreateScope();

@@ -86,7 +86,7 @@ public class CancelBookingFlowTests : IntegrationTestBase
         slotsResult.Value.Should().Contain(s => s.Start == At(10, 0));
 
         var rebookResult = await bookingService.CreateBookingAsync(
-            Request(At(10, 0), At(10, 30)), CancellationToken.None);
+            Request(At(10, 0), At(10, 30)), ClientId.From(Client), CancellationToken.None);
         rebookResult.IsSuccess.Should().BeTrue(rebookResult.Error.Description);
 
         using var verifyScope = CreateScope();

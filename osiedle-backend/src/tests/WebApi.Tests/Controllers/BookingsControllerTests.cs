@@ -32,12 +32,16 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
 
     private DateTime Dt(int hour, int minute) => _date.ToDateTime(new TimeOnly(hour, minute));
 
-    private string BookingUrl(string start, string end, Guid? client = null) =>
-        $"/api/Bookings/booking?businessId={Business}&clientId={client ?? ClientA}" +
+    private string BookingUrl(string start, string end) =>
+        $"/api/Bookings/booking?businessId={Business}" +
         $"&staffId={Staff}&serviceId={_serviceId}&startTime={start}&endTime={end}";
 
-    private Task<HttpResponseMessage> CreateBookingAsync(string start, string end, Guid? client = null) =>
-        _client.PostAsync(BookingUrl(start, end, client), null);
+    private Task<HttpResponseMessage> CreateBookingAsync(string start, string end, Guid? client = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, BookingUrl(start, end));
+        request.Headers.Authorization = new("Bearer", Bearer(client ?? ClientA));
+        return _client.SendAsync(request);
+    }
 
     private string Bearer(Guid clientId) => _factory.CreateAccessToken(clientId, $"client-{clientId:N}@example.com");
 
@@ -103,9 +107,11 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task CreateBooking_UnknownService_Returns404()
     {
-        var response = await _client.PostAsync(
-            $"/api/Bookings/booking?businessId={Business}&clientId={ClientA}&staffId={Staff}" +
-            $"&serviceId={Guid.NewGuid()}&startTime={At(17, 0)}&endTime={At(17, 30)}", null);
+        var request = new HttpRequestMessage(HttpMethod.Post,
+            $"/api/Bookings/booking?businessId={Business}&staffId={Staff}" +
+            $"&serviceId={Guid.NewGuid()}&startTime={At(17, 0)}&endTime={At(17, 30)}");
+        request.Headers.Authorization = new("Bearer", Bearer(ClientA));
+        var response = await _client.SendAsync(request);
 
         await response.ShouldFailWithAsync(HttpStatusCode.NotFound, "BookableService.NotFound");
     }
