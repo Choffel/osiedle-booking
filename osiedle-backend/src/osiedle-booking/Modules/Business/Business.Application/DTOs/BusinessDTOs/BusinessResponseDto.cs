@@ -10,8 +10,6 @@ public record BusinessResponseDto(
     string Name,
     string Description,
     LocationDto Location,
-    IReadOnlyList<ServiceShortInfoDto> Sevices,
-    IReadOnlyList<EmployeeShortInfoDto> Employees,
     string Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt
