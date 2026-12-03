@@ -75,6 +75,24 @@ public class EmployeeService : IEmployeeManagementService
         return Result.Success(employeeDtos);
     }
 
+    public async Task<Result<IReadOnlyCollection<EmployeePublicDto>>> GetPublicEmployeesByBusinessIdAsync(
+        BusinessId businessId, CancellationToken ct = default)
+    {
+        var employees = await _employeeRepository.GetAllEmployeesByBusinessIdAsync(businessId, ct);
+        if (employees is null || employees.Count == 0)
+            return Result.Failure<IReadOnlyCollection<EmployeePublicDto>>(EmployeeErrors.NotFound);
+
+        IReadOnlyCollection<EmployeePublicDto> publicEmployees = employees
+            .Where(e => e.Status == EmploymentStatus.Active)
+            .Select(e => e.ToPublicDto())
+            .ToList();
+
+        if (publicEmployees.Count == 0)
+            return Result.Failure<IReadOnlyCollection<EmployeePublicDto>>(EmployeeErrors.NotFound);
+
+        return Result.Success(publicEmployees);
+    }
+
     public async Task<Result> UpdateProfileAsync(UserId currentUserId, EmployeeId employeeId, UpdateEmployeeProfileDto dto, CancellationToken ct = default)
     {
         var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
