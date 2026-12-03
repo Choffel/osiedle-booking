@@ -33,14 +33,25 @@ public class BusinessesController : ControllerBase
         return (await _businessManagementService.CreateBusinessAsync(dto with { OwnerId = userId }, ct)).ToActionResult();
     }
 
-    [HttpGet("{businessId:guid}")]
+    /*[HttpGet("{businessId:guid}")] 
     [AllowAnonymous]
-    public async Task<ActionResult<BusinessResponseDto>> GetBusinessByIdAsync(
+    public async Task<ActionResult<BusinessResponseDto>> GetBusinessByIdAsync( 
         [FromRoute] Guid businessId,
         CancellationToken ct = default)
     {
         var business = BusinessId.From(businessId);
         return (await _businessManagementService.GetBusinessByIdAsync(business, ct)).ToActionResult();
+    }
+    */
+    
+    [HttpGet("{businessId:guid}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<BusinessShortInfoDto>> GetBusinessByIdAsync(
+        [FromRoute] Guid businessId,
+        CancellationToken ct = default)
+    {
+        var business = BusinessId.From(businessId);
+        return (await _businessManagementService.GetBusinessPage(business, ct)).ToActionResult();
     }
 
     [HttpPost("{businessId:guid}/services")]
