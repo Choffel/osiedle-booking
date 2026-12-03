@@ -9,8 +9,7 @@ namespace Business.Application.Interfaces.Business;
 
 public interface IBusinessRepository
 {
-    Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct);
-    Task<BusinessResponseDto?> GetBusinessByIdForReadAsync(BusinessId businessId, CancellationToken ct = default);
+    //Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct);
     
     Task<bool> ExistsByOwnerIdAsync(UserId userId, CancellationToken ct);
     

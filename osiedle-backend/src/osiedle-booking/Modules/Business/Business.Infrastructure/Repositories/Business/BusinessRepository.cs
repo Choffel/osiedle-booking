@@ -51,67 +51,10 @@ public class BusinessRepository : IBusinessRepository
             .AnyAsync(e => e.Id == employeeId && e.BusinessId == businessId, ct);
     }
     
-    public async Task<BusinessResponseDto?> GetBusinessByIdForReadAsync(BusinessId businessId, CancellationToken ct = default)
-    {
-        var business = await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(b => new BusinessResponseDto(
-                b.Id.Value,
-                b.OwnerId.Value,
-                b.Name,
-                b.Description,
-                new LocationDto(b.Location.City, b.Location.Street),
-                b.Services
-                    .Select(s => new ServiceShortInfoDto(
-                        s.Id.Value,
-                        s.EmployeeId.Value,
-                        s.ServiceName,
-                        s.Price,
-                        s.Duration
-                    ))
-                    .ToList(),
-                _context.Employees
-                    .Where(e => e.BusinessId == b.Id)
-                    .Select(e => new EmployeeShortInfoDto(
-                        e.Id.Value,
-                        e.FirstName,
-                        e.LastName,
-                        e.Position,
-                        "test"
-                    ))
-                    .ToList(),
-                b.Status.ToString(),
-                b.CreatedAt,
-                b.UpdatedAt
-            ))
-            .FirstOrDefaultAsync(ct);
-
-        return business;
-    }
-    
     public Task<bool> BookableServiceBelongsToBusinessAsync(BookableServiceId serviceId, BusinessId businessId, CancellationToken ct)
     {
         return _context.Businesses
             .AnyAsync(b => b.Id == businessId && b.Services.Any(s => s.Id == serviceId), ct);
-    }
-    
-    public async Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct)
-    {
-        var businessDto = await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(s => new BusinessShortInfoDto(
-                s.Id.Value,
-                s.OwnerId.Value,
-                s.Name,
-                "https://d375139ucebi94.cloudfront.net/region2/pl/150097/biz_photo/9ce3b7f3d76445d4a52769cba5d256-tommy-barbershop-biz-photo-6582403c3ded446184d893e5a2777a-booksy.jpeg?size=640x427",
-                s.Description,
-                new LocationDto(s.Location.City, s.Location.Street)
-            ))
-            .FirstOrDefaultAsync(ct);
-
-        return businessDto;
     }
 
     public void Add(BusinessAggregate business, CancellationToken ct)
