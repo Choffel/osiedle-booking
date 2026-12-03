@@ -50,10 +50,10 @@ public class BookableServicesController : ControllerBase
             .ToActionResult();
     }
 
-    [HttpGet("services/{serviceId:guid}")]
-    public async Task<ActionResult<IReadOnlyCollection<ServiceShortInfoDto>>> GetBusinessServices(BusinessId businessId, CancellationToken ct)
+    [HttpGet("services")]
+    public async Task<ActionResult<IReadOnlyCollection<ServiceShortInfoDto>>> GetBusinessServices(Guid businessId, CancellationToken ct)
     {
-        return (await _bookableServiceManagementService.GetBusinessServices(businessId, ct)).ToActionResult();
+        return (await _bookableServiceManagementService.GetBusinessServices(BusinessId.From(businessId), ct)).ToActionResult();
     }
 
     [HttpPost("{bookableServiceId:guid}/activate")]
