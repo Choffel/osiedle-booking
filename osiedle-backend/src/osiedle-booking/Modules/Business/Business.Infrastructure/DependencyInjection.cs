@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IEmployeeWorkingHoursRepository, EmployeeWorkingHoursRepository>();
         services.AddScoped<IBusinessRepository, BusinessRepository>();
+        services.AddScoped<IBusinessReadRepository, BusinessReadRepository>();
         #endregion
         
         #region Unit of Work
