@@ -10,6 +10,9 @@ public interface IEmployeeManagementService
     Task<Result<EmployeeId>> CreateEmployeeAsync(UserId currentUserId, EmployeeCreateDto dto, CancellationToken ct = default);
     
     Task<Result<IReadOnlyCollection<EmployeeResponseDto>>> GetAllEmployeesByBusinessIdAsync(BusinessId businessId, CancellationToken ct);
+
+    Task<Result<IReadOnlyCollection<EmployeePublicDto>>> GetPublicEmployeesByBusinessIdAsync(
+        BusinessId businessId, CancellationToken ct = default);
     
     
     //подумать над правильным айди(сотрудник или владелец)
