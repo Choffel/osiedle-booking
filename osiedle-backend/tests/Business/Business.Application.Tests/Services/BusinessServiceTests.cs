@@ -22,6 +22,7 @@ public class BusinessServiceTests
     private static readonly LocationDto ValidLocationDto = new("Warsaw", "Main Street 1");
 
     private readonly Mock<IBusinessRepository> _businessRepository = new();
+    private readonly Mock<IBusinessReadRepository> _businessReadRepository = new();
     private readonly Mock<IEmployeeRepository> _employeeRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly BusinessService _sut;
@@ -30,6 +31,7 @@ public class BusinessServiceTests
     {
         _sut = new BusinessService(
             _businessRepository.Object,
+            _businessReadRepository.Object,
             _employeeRepository.Object,
             _unitOfWork.Object);
     }
@@ -85,7 +87,7 @@ public class BusinessServiceTests
     {
         var userId = UserId.New();
         var business = BusinessAggregate.Create("Beauty Salon", userId, "Description", ValidLocation);
-        _businessRepository
+        _businessReadRepository
             .Setup(r => r.GetBusinessByIdForReadAsync(business.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(business.ToResponseDto());
 
@@ -102,7 +104,7 @@ public class BusinessServiceTests
     public async Task GetBusinessByIdAsync_WhenBusinessMissing_ReturnsNotFound()
     {
         var businessId = BusinessId.New();
-        _businessRepository
+        _businessReadRepository
             .Setup(r => r.GetBusinessByIdForReadAsync(businessId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((BusinessResponseDto?)null);
 
