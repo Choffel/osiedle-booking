@@ -16,16 +16,6 @@ public static class BusinessMappingExtensions
             business.Name,
             business.Description,
             new LocationDto(business.Location.City, business.Location.Street),
-            business.Services
-                .Select(s => new ServiceShortInfoDto(
-                    s.Id.Value,
-                    s.EmployeeId.Value,
-                    s.ServiceName,
-                    s.Price,
-                    s.Duration
-                ))
-                .ToList(),
-            new List<EmployeeShortInfoDto>(),
             business.Status.ToString(),
             business.CreatedAt,
             business.UpdatedAt

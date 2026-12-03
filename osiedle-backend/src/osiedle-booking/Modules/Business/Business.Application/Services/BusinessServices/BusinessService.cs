@@ -17,6 +17,7 @@ namespace Business.Application.Services.BusinessServices;
 public class BusinessService : IBusinessManagementService
 {
     private readonly IBusinessRepository _businessRepository;
+    private readonly IBusinessReadRepository _businessReadRepositoryRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
     private const int DefaultPageSize = 3;
@@ -24,10 +25,12 @@ public class BusinessService : IBusinessManagementService
 
     public BusinessService(
         IBusinessRepository businessRepository,
+        IBusinessReadRepository businessReadRepositoryRepository,
         IEmployeeRepository employeeRepository,
         IUnitOfWork unitOfWork)
     {
         _businessRepository = businessRepository;
+        _businessReadRepositoryRepository = businessReadRepositoryRepository;
         _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
     }
@@ -63,7 +66,17 @@ public class BusinessService : IBusinessManagementService
     
     public async Task<Result<BusinessResponseDto>> GetBusinessByIdAsync(BusinessId businessId, CancellationToken cancellationToken = default)
     {
-        var business = await _businessRepository.GetBusinessByIdForReadAsync(businessId, cancellationToken);
+        var business = await _businessReadRepositoryRepository.GetBusinessByIdForReadAsync(businessId, cancellationToken);
+        if (business is null)
+            return BusinessErrors.NotFound;
+
+        return Result.Success(business);
+    }
+
+    public async Task<Result<BusinessShortInfoDto>> GetBusinessPage(BusinessId businessId,
+        CancellationToken ct = default)
+    {
+        var business = await _businessReadRepositoryRepository.GetBusinessPage(businessId, ct);
         if (business is null)
             return BusinessErrors.NotFound;
 
