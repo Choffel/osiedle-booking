@@ -19,7 +19,6 @@ namespace Business.Infrastructure.Migrations
                     Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     OwnerId = table.Column<Guid>(type: "uuid", nullable: false),
                     Description = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: false),
-                    Category = table.Column<string>(type: "text", nullable: false),
                     Status = table.Column<string>(type: "text", nullable: false),
                     location_city = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     location_street = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
@@ -40,7 +39,6 @@ namespace Business.Infrastructure.Migrations
                     FirstName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     LastName = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     Position = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Review = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
                     BusinessId = table.Column<Guid>(type: "uuid", nullable: true),
                     UserId = table.Column<Guid>(type: "uuid", nullable: true),
@@ -78,8 +76,7 @@ namespace Business.Infrastructure.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     EmployeeId = table.Column<Guid>(type: "uuid", nullable: false),
-                    BusinessId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Category = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    BusinessId = table.Column<Guid>(type: "uuid", nullable: true),
                     ServiceName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
                     Price = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
@@ -96,8 +93,7 @@ namespace Business.Infrastructure.Migrations
                         name: "FK_BookableServices_Businesses_BusinessId",
                         column: x => x.BusinessId,
                         principalTable: "Businesses",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_BookableServices_Employees_EmployeeId",
                         column: x => x.EmployeeId,
@@ -110,11 +106,6 @@ namespace Business.Infrastructure.Migrations
                 name: "IX_BookableServices_BusinessId",
                 table: "BookableServices",
                 column: "BusinessId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_BookableServices_Category",
-                table: "BookableServices",
-                column: "Category");
 
             migrationBuilder.CreateIndex(
                 name: "IX_BookableServices_EmployeeId",
