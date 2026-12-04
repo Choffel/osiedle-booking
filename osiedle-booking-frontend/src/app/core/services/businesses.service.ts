@@ -16,4 +16,5 @@ export class BusinessesService {
   getBusinessById(id: string): Observable<BusinessDetailsDto> {
     return this.http.get<BusinessDetailsDto>(`/api/Businesses/${id}`);
   }
-}
+
+  }
