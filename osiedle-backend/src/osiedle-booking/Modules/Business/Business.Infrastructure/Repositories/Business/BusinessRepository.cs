@@ -1,5 +1,7 @@
 ﻿using Business.Application.DTOs;
+using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.Business;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
@@ -53,24 +55,6 @@ public class BusinessRepository : IBusinessRepository
     {
         return _context.Businesses
             .AnyAsync(b => b.Id == businessId && b.Services.Any(s => s.Id == serviceId), ct);
-    }
-    
-    public async Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct)
-    {
-        var businessDto = await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(s => new BusinessShortInfoDto(
-                s.Id.Value,
-                s.OwnerId.Value,
-                s.Name,
-                "https://d375139ucebi94.cloudfront.net/region2/pl/150097/biz_photo/9ce3b7f3d76445d4a52769cba5d256-tommy-barbershop-biz-photo-6582403c3ded446184d893e5a2777a-booksy.jpeg?size=640x427",
-                s.Description,
-                new LocationDto(s.Location.City, s.Location.Street)
-            ))
-            .FirstOrDefaultAsync(ct);
-
-        return businessDto;
     }
 
     public void Add(BusinessAggregate business, CancellationToken ct)

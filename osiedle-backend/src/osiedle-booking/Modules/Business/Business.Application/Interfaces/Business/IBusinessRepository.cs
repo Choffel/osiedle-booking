@@ -1,4 +1,5 @@
-﻿using Business.Application.DTOs.BusinessDTOs;
+﻿using Business.Application.DTOs;
+using Business.Application.DTOs.BusinessDTOs;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
 using osiedle_booking.BuildingBlocks;
@@ -8,7 +9,7 @@ namespace Business.Application.Interfaces.Business;
 
 public interface IBusinessRepository
 {
-    Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct);
+    //Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct);
     
     Task<bool> ExistsByOwnerIdAsync(UserId userId, CancellationToken ct);
     

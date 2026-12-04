@@ -198,7 +198,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         // so an explicit name is only safe when the test asserts on it.
         firstName ??= "u" + Guid.NewGuid().ToString("N")[..8];
 
-        var response = await client.PostAsJsonAsync("/api/Authentication/register", new
+        var response = await client.PostAsJsonAsync("/api/Authentication/register-client", new
         {
             firstName,
             lastName,

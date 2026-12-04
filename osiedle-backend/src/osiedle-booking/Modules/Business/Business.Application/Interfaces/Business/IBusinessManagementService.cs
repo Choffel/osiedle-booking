@@ -11,6 +11,7 @@ public interface IBusinessManagementService
 {
     Task<Result<BusinessResponseDto>> CreateBusinessAsync(CreateBusinessDto createBusinessDto, CancellationToken cancellationToken);
     Task<Result<BusinessResponseDto>> GetBusinessByIdAsync(BusinessId businessId, CancellationToken cancellationToken);
+    Task<Result<BusinessShortInfoDto>> GetBusinessPage(BusinessId businessId, CancellationToken ct = default);
     Task<Result<BookableServiceResponseDto>> AddBookableServiceToBusinessAsync(
         UserId userId,
         BusinessId businessId,

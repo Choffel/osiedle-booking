@@ -8,6 +8,7 @@ namespace Business.Application.Interfaces.BookableService;
 public interface IBookableServiceManagementService
 {
     Task<Result<BookableServiceResponseDto>>CreateBookableServiceAsync(CreateBookableServiceDto bookableServiceDto, CancellationToken ct);
+    Task<Result<IReadOnlyCollection<ServiceShortInfoDto>>> GetBusinessServices(BusinessId businessId, CancellationToken ct = default);
     
     Task<Result<BookableServiceResponseDto>> UpdateBookableServiceAsync(BookableServiceId serviceId, UpdateBookableServiceDto bookableServiceDto,
         CancellationToken ct);

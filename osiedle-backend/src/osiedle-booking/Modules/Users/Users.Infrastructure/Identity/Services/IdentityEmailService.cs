@@ -31,6 +31,7 @@ public class IdentityEmailService : IIdentityEmailService
         if (user is null)
             return Result.Failure(IdentityErrors.NotFound);
 
+        
         var result = await _userManager.ConfirmEmailAsync(user, token);
         if (result.Succeeded)
             return Result.Success();

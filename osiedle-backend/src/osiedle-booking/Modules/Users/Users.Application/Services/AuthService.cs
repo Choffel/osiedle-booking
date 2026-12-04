@@ -1,20 +1,14 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
-using osiedle_booking.BuildingBlocks.Interfaces;
 using osiedle_booking.BuildingBlocks.Roles;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 using Users.Application.Abstractions;
-using Users.Application.Abstractions.Repositories;
 using Users.Application.Abstractions.Repositories.Users;
-using Users.Application.Abstractions.Services;
 using Users.Application.Abstractions.Services.Identity;
 using Users.Application.Abstractions.Services.Tokens;
 using Users.Application.Errors;
 using Users.Application.DTOs;
-using Users.Domain.Entity.RefreshToken;
-using Users.Domain.Entity.RefreshToken.ValueObjects;
 using Users.Domain.Entity.User;
 using Users.Domain.Entity.User.ValueObjects;
 using Users.Domain.Errors;
@@ -29,18 +23,15 @@ public class AuthService : IAuthService
     private readonly ILogger<AuthService> _logger;
     private readonly IRoleService _roleManager;
     private readonly ITokenService _tokenService;
-    private readonly IUserContext _userContext;
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly INotificationInternalApi _notificationInternalApi;
-    private readonly IConfiguration _configuration;
 
     public AuthService( IIdentityCredentialsService identityCredentialsService,
         IIdentityAccountService identityAccountService, IIdentityEmailService identityEmailService,
-        ILogger<AuthService> logger, IRoleService roleManager, ITokenService tokenService, IUserContext userContext,
-        IUnitOfWork unitOfWork, IUserRepository userRepository, IJwtTokenGenerator jwtTokenGenerator,
-        INotificationInternalApi notificationInternalApi, IConfiguration configuration)
+        ILogger<AuthService> logger, IRoleService roleManager, ITokenService tokenService,
+        IUnitOfWork unitOfWork, IUserRepository userRepository,
+        INotificationInternalApi notificationInternalApi)
     {
         _identityCredentialsService = identityCredentialsService; 
         _identityAccountService = identityAccountService;
@@ -48,47 +39,96 @@ public class AuthService : IAuthService
         _logger = logger;
         _roleManager = roleManager;
         _tokenService = tokenService;
-        _userContext = userContext;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
-        _jwtTokenGenerator = jwtTokenGenerator;
         _notificationInternalApi = notificationInternalApi;
-        _configuration = configuration;
     }
     
-     public async Task<Result<Guid>> RegisterAsync(RegisterUserRequest request, CancellationToken ct = default)
+     #region Registration
+     public Task<Result<Guid>> RegisterBusinessAccountAsync(
+         RegisterUserRequest request,
+         CancellationToken ct = default)
+         => RegisterWithRoleAsync(request, UserRoles.BusinessOwner, ct);
+
+     public Task<Result<Guid>> RegisterClientAccountAsync(
+         RegisterUserRequest request,
+         CancellationToken ct = default)
+         => RegisterWithRoleAsync(request, UserRoles.User, ct);
+
+     private async Task<Result<Guid>> RegisterWithRoleAsync(
+         RegisterUserRequest request,
+         string role,
+         CancellationToken ct)
+     {
+         var identityResult = await _identityAccountService.CreateIdentityAsync(
+             request.Email, request.Email, request.Password, ct);
+
+         if (identityResult.IsFailure)
+             return Result<Guid>.Failure(identityResult.Error);
+
+         var userId = UserId.From(identityResult.Value.UserId);
+         
+         var roleResponse = await _roleManager.AddToRoleAsync(userId, role, ct);
+         if (roleResponse.IsFailure)
+             return Result<Guid>.Failure(roleResponse.Error);
+         
+         var user = User.Create(
+             userId,
+             Name.Create(request.FirstName, request.LastName),
+             request.Email);
+
+         _userRepository.Add(user);
+         await _unitOfWork.SaveChangesAsync(ct);
+         
+         var codeResult = await _identityEmailService.GenerateEmailConfirmationTokenAsync(userId, ct);
+         if (codeResult.IsFailure)
+             return Result<Guid>.Failure(codeResult.Error);
+
+         await _notificationInternalApi.SendVerificationLinkAsync(request.Email, codeResult.Value, ct);
+
+         return Result<Guid>.Success(userId.Value);
+     }
+     #endregion
+    public async Task<Result> ConfirmClientAccount(
+        SendBookingOtpRequest request,
+        CancellationToken ct = default)
     {
-        var identityResult = await _identityAccountService.CreateIdentityAsync(
-            request.Email,  request.Email, request.Password, ct);
-
-        if (identityResult.IsFailure)
-            return Result<Guid>.Failure(identityResult.Error); // TODO: обратить внимание на возвращаемый текст
+        var otpResult = await _identityAccountService.GetOrCreateAndGenerateOtpAsync(request.Email, ct);
+        if (otpResult.IsFailure)
+            return Result.Failure(otpResult.Error);
         
-        var user = User.Create(UserId.From(identityResult.Value.Value), Name.Create(request.FirstName, request.LastName),  request.Email);
+        if (otpResult.Value.IsNewUser)
+        {
+            var user = User.Create(
+                otpResult.Value.UserId,
+                Name.Create(request.FirstName.Trim(), request.LastName.Trim()),
+                request.Email.Trim());
 
-        _userRepository.Add(user);
+            _userRepository.Add(user);
+            await _unitOfWork.SaveChangesAsync(ct);
+        }
         
-        var token = await _identityEmailService.GenerateEmailConfirmationTokenAsync(user.Id, ct);
+        await _notificationInternalApi.SendVerificationLinkAsync(request.Email, otpResult.Value.Code, ct);
 
-        if (token.IsFailure)
-            return Result<Guid>.Failure(token.Error);
+        _logger.LogInformation("Booking OTP code for {Email}: {Code}", request.Email, otpResult.Value.Code); // TODO: delete this logging
 
-        var confirmationLink = CreateEmailConfirmationLink(request.Email, token.Value);
-        await _notificationInternalApi.SendVerificationLinkAsync(request.Email, confirmationLink, ct);
-
-        _logger.LogInformation("Email confirmation link for user {UserId}: {Link}", user.Id, confirmationLink);
-
-        await _unitOfWork.SaveChangesAsync(ct);
-        
-        return Result<Guid>.Success(user.Id.Value);
+        return Result.Success();
     }
-
-    private string CreateEmailConfirmationLink(string email, string token)
+     
+    public async Task<Result<TokenResponseDto>> ConfirmReservationByOtpCode(VerifyOtpRequest request, CancellationToken ct = default)
     {
-        var frontendDomain = _configuration["Frontend:Domain"]?.TrimEnd('/')
-                             ?? throw new InvalidOperationException("Frontend:Domain is missing in configuration.");
+        var isOtpValid = await _identityAccountService.VerifyEmailConfirmationTokenAsync(request.Email, request.Code, ct);
+        if (isOtpValid.IsFailure)
+            return Result<TokenResponseDto>.Failure(IdentityErrors.InvalidOtp);
+        
+        var user = await _identityAccountService.FindByEmailAsync(request.Email, ct);
+        if (user.IsFailure)
+            return Result<TokenResponseDto>.Failure(IdentityErrors.NotFound);
 
-        return $"{frontendDomain}/Authentication/confirm-email?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
+        var tokens = await _tokenService.GenerateTokensAsync(UserId.From(user.Value.Id),
+            user.Value.Email, user.Value.Roles, ct);
+        
+        return Result<TokenResponseDto>.Success(tokens.Value);
     }
     
     public async Task<Result<TokenResponseDto>> AuthenticateAsync(AuthRequest request, CancellationToken ct = default)
@@ -152,10 +192,6 @@ public class AuthService : IAuthService
         var result = await _identityEmailService.ConfirmEmailAsync(UserId.From(user.Value.Id), request.Token, ct);
         if (result.IsFailure)
             return Result<string>.Failure(UserErrors.EmailConfirmationFailed);
-
-        var roleResponse = await _roleManager.AddToRoleAsync(UserId.From(user.Value.Id),UserRoles.User, ct);
-        if(roleResponse.IsFailure)
-            return Result<string>.Failure(roleResponse.Error);
 
         return Result<string>.Success("Email confirmed successfully.");
     }

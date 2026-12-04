@@ -7,6 +7,7 @@ using Business.Application.Services.BusinessServices;
 using Business.Application.Services.EmployeeServices;
 using Business.Infrastructure.Persistence;
 using Business.Infrastructure.Repositories;
+using Business.Infrastructure.Repositories.BookableService;
 using Business.Infrastructure.Repositories.Business;
 using Business.Infrastructure.Repositories.Employee;
 using Business.Infrastructure.UnitOtWork;
@@ -36,9 +37,11 @@ public static class DependencyInjection
 
         #region Repositories
         services.AddScoped<IBookableServiceRepository, BookableServiceRepository>();
+        services.AddScoped<IBookableServiceReadRepository, BookableServiceReadRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
         services.AddScoped<IEmployeeWorkingHoursRepository, EmployeeWorkingHoursRepository>();
         services.AddScoped<IBusinessRepository, BusinessRepository>();
+        services.AddScoped<IBusinessReadRepository, BusinessReadRepository>();
         #endregion
         
         #region Unit of Work

@@ -15,26 +15,32 @@ namespace Business.Application.Services.BusinessServices;
 public class BusinessInternalApi : IBusinessInternalApi
 {
     private readonly IBusinessRepository _businessRepository;
+    private readonly IBusinessReadRepository _businessReadRepository;
     private readonly IEmployeeWorkingHoursRepository _workingHoursRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IBookableServiceRepository _bookableServiceRepository;
+    private readonly IBookableServiceReadRepository _bookableServiceReadRepository;
 
     public BusinessInternalApi(
         IBusinessRepository businessRepository,
+        IBusinessReadRepository businessReadRepository,
         IEmployeeWorkingHoursRepository workingHoursRepository,
         IEmployeeRepository employeeRepository,
-        IBookableServiceRepository bookableServiceRepository)
+        IBookableServiceRepository bookableServiceRepository,
+        IBookableServiceReadRepository bookableServiceReadRepository)
     {
         _businessRepository = businessRepository;
+        _businessReadRepository = businessReadRepository;
         _workingHoursRepository = workingHoursRepository;
         _employeeRepository = employeeRepository;
         _bookableServiceRepository = bookableServiceRepository;
+        _bookableServiceReadRepository = bookableServiceReadRepository;
     }
 
 
     public async Task<Result<BusinessShortInfoDto>> GetBusinessInfoAsync(BusinessId businessId, CancellationToken ct = default)
     {
-        var businessInfo = await _businessRepository.GetShortInfoAsync(businessId, ct);
+        var businessInfo = await _businessReadRepository.GetBusinessPage(businessId, ct);
         
         if (businessInfo is null)
         {
@@ -56,7 +62,7 @@ public class BusinessInternalApi : IBusinessInternalApi
 
     public Task<bool> ServiceBelongsToEmployeeAsync(BookableServiceId serviceId, EmployeeId employeeId, CancellationToken ct = default)
     {
-        return _bookableServiceRepository.BelongsToEmployeeAsync(serviceId, employeeId, ct);
+        return _bookableServiceReadRepository.BelongsToEmployeeAsync(serviceId, employeeId, ct);
     }
 
     public async Task<Result<IReadOnlyCollection<WorkingHoursDto>>> GetWorkingHoursForRangeAsync(EmployeeId employeeId, DateOnly startDate, DateOnly endDate,
