@@ -84,7 +84,7 @@ public class RegisterTests
         _identityEmailMock.Verify(
             s => s.GenerateEmailConfirmationTokenAsync(UserId.From(identityId), It.IsAny<CancellationToken>()), Times.Once);
         _notificationInternalApiMock.Verify(
-            n => n.SendVerificationLinkAsync(
+            n => n.SendVerificationCodeAsync(
                 request.Email,
                 "confirm-token",
                 It.IsAny<CancellationToken>()),
