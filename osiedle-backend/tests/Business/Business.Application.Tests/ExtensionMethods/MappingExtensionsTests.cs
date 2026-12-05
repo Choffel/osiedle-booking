@@ -26,7 +26,7 @@ public class MappingExtensionsTests
         Assert.Equal(business.Name, dto.Name);
         Assert.Equal(business.Description, dto.Description);
         Assert.Equal(new LocationDto("Warsaw", "Main Street 1"), dto.Location);
-        Assert.Equal(nameof(BusinessStatus.Active), dto.Status);
+        Assert.Equal(nameof(BusinessStatus.Pending), dto.Status);
         Assert.Equal(business.CreatedAt, dto.CreatedAt);
         Assert.Equal(business.UpdatedAt, dto.UpdatedAt);
     }

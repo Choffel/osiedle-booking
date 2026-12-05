@@ -13,7 +13,7 @@ public class BusinessTests
     private static readonly Location ValidLocation = Location.Create("Warsaw", "Main Street 1");
 
     [Fact]
-    public void Create_WithValidData_InitializesActiveAggregate()
+    public void Create_WithValidData_InitializesPendingAggregate()
     {
         var before = DateTime.UtcNow;
 
@@ -26,7 +26,7 @@ public class BusinessTests
         Assert.Equal(ValidLocation, business.Location);
         Assert.Equal("Warsaw", business.Location.City);
         Assert.Equal("Main Street 1", business.Location.Street);
-        Assert.Equal(BusinessStatus.Active, business.Status);
+        Assert.Equal(BusinessStatus.Pending, business.Status);
         Assert.InRange(business.CreatedAt, before, DateTime.UtcNow);
         Assert.Null(business.UpdatedAt);
         Assert.Null(business.DeletedAt);

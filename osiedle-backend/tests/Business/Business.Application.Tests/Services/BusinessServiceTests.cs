@@ -57,7 +57,7 @@ public class BusinessServiceTests
         Assert.Equal(dto.OwnerId, added.OwnerId);
         Assert.Equal(dto.Description, added.Description);
         Assert.Equal(ValidLocation, added.Location);
-        Assert.Equal(BusinessStatus.Active, added.Status);
+        Assert.Equal(BusinessStatus.Pending, added.Status);
         Assert.Equal(added.Id.Value, result.Value.Id);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
