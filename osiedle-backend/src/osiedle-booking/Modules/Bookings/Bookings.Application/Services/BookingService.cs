@@ -7,9 +7,13 @@ using Bookings.Domain.Entities.Booking;
 using Bookings.Domain.Entities.Booking.Enum;
 using Bookings.Domain.Errors;
 using Bookings.Domain.Services;
+using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObject;
+using Business.Domain.ValueObjects;
+using Notifications.Application.DTOs.Booking;
+using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using BusinessId = Bookings.Domain.Entities.Booking.Value_objects.BusinessId;
 
@@ -22,17 +26,20 @@ public class BookingService : IBookingService
     private readonly ISlotCalculator _slotCalculator;
     private readonly IEmployeeInternalApi _employeeInternalApi;
     private readonly IBookableServiceInternalApi _bookableServiceInternalApi;
+    private readonly INotificationInternalApi _notificationInternalApi;
     private readonly IUnitOfWork _unitOfWork;
     
     public BookingService(IBookingRepository bookingRepository, IBookingReadRepository bookingReadRepository,
         ISlotCalculator slotCalculator, IEmployeeInternalApi employeeInternalApi,
-        IBookableServiceInternalApi bookableServiceInternalApi, IUnitOfWork unitOfWork)
+        IBookableServiceInternalApi bookableServiceInternalApi, INotificationInternalApi notificationInternalApi,
+        IUnitOfWork unitOfWork)
     {
         _bookingRepository = bookingRepository;
         _bookingReadRepository = bookingReadRepository;
         _slotCalculator = slotCalculator;
         _employeeInternalApi = employeeInternalApi;
         _bookableServiceInternalApi = bookableServiceInternalApi;
+        _notificationInternalApi = notificationInternalApi;
         _unitOfWork = unitOfWork;
     }
 
@@ -69,7 +76,11 @@ public class BookingService : IBookingService
         return result;
     }
 
-    public async Task<Result> CreateBookingAsync(CreateBookingRequest request, ClientId clientId, CancellationToken ct)
+    public async Task<Result> CreateBookingAsync(
+        CreateBookingRequest request,
+        ClientId clientId,
+        CancellationToken ct,
+        string? clientEmail = null)
     {
             var slot = TimeSlot.Create(request.StartTime, request.EndTime);
 
@@ -106,7 +117,41 @@ public class BookingService : IBookingService
             _bookingRepository.Add(booking);
             
             await _unitOfWork.SaveChangesAsync(ct);
+
+            if (!string.IsNullOrWhiteSpace(clientEmail))
+            {
+                await SendBookingConfirmationAsync(clientEmail, request.StaffId, slot, serviceInfo.Value, ct);
+            }
+
             return Result.Success();
+    }
+
+    private async Task SendBookingConfirmationAsync(
+        string clientEmail,
+        Guid staffId,
+        TimeSlot slot,
+        ServiceShortInfoDto serviceInfo,
+        CancellationToken ct)
+    {
+        var employeeName = "Specjalista";
+
+        var employeeInfo = await _employeeInternalApi.GetShortInfoAsync(EmployeeId.From(staffId), ct);
+        if (employeeInfo.IsSuccess)
+        {
+            var fullName = $"{employeeInfo.Value.FirstName} {employeeInfo.Value.LastName}".Trim();
+            if (!string.IsNullOrWhiteSpace(fullName))
+                employeeName = fullName;
+        }
+
+        await _notificationInternalApi.SendBookingConfirmationAsync(
+            clientEmail,
+            new BookingConfirmationDto(
+                serviceInfo.ServiceName,
+                employeeName,
+                slot.Start,
+                slot.End,
+                serviceInfo.Price),
+            ct);
     }
 
     public async Task<Result<IReadOnlyCollection<MyReservationDTO>>> GetMyReservationsAsync(ClientId clientId, CancellationToken ct)
