@@ -13,18 +13,18 @@ public class NotificationService : INotificationModule
         _dispatcher = dispatcher;
     }
 
-    public async Task SendVerificationLinkAsync(string email, string confirmationLink, CancellationToken ct = default)
+    public async Task SendVerificationCodeAsync(string email, string code, CancellationToken ct = default)
     {
         var model = new Dictionary<string, string>
         {
-            ["link"] = confirmationLink
+            ["code"] = code
         };
         
         await _dispatcher.DispatchAsync(
             channel: NotificationChannel.Email,
             recipient: email,
-            subject: "Link potwierdzenia konta",
-            templateName: "VerificationLink", 
+            subject: "Kod potwierdzenia konta",
+            templateName: "VerificationCode", 
             model: model,
             ct: ct
         );   
