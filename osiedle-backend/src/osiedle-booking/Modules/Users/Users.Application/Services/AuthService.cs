@@ -84,7 +84,7 @@ public class AuthService : IAuthService
          if (codeResult.IsFailure)
              return Result<Guid>.Failure(codeResult.Error);
 
-         await _notificationInternalApi.SendVerificationLinkAsync(request.Email, codeResult.Value, ct);
+         await _notificationInternalApi.SendVerificationCodeAsync(request.Email, codeResult.Value, ct);
 
          return Result<Guid>.Success(userId.Value);
      }
@@ -108,7 +108,7 @@ public class AuthService : IAuthService
             await _unitOfWork.SaveChangesAsync(ct);
         }
         
-        await _notificationInternalApi.SendVerificationLinkAsync(request.Email, otpResult.Value.Code, ct);
+        await _notificationInternalApi.SendVerificationCodeAsync(request.Email, otpResult.Value.Code, ct);
 
         _logger.LogInformation("Booking OTP code for {Email}: {Code}", request.Email, otpResult.Value.Code); // TODO: delete this logging
 
