@@ -58,6 +58,26 @@ export interface BusinessEmployeeDto {
   readonly photoUrl: string;
 }
 
+/** Тело POST /api/Businesses */
+export interface CreateBusinessRequest {
+  readonly name: string;
+  readonly ownerId: string;
+  readonly description: string;
+  readonly location: BusinessLocationDto;
+}
+
+/** Ответ POST /api/Businesses */
+export interface CreatedBusinessDto {
+  readonly id: string;
+  readonly ownerId: string;
+  readonly name: string;
+  readonly description: string;
+  readonly location: BusinessLocationDto;
+  readonly status: string;
+  readonly createdAt: string;
+  readonly updatedAt: string | null;
+}
+
 /** Склеенные данные страницы салона (3 запроса). */
 export interface SalonDetailsDto extends BusinessDetailsDto {
   readonly id: string;
