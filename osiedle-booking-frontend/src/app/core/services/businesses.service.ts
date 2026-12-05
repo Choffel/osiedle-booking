@@ -6,6 +6,8 @@ import {
   BusinessDto,
   BusinessEmployeeDto,
   BusinessServiceItemDto,
+  CreateBusinessRequest,
+  CreatedBusinessDto,
   PagedBusinessesResponse,
   PublicEmployeeDto,
   SalonDetailsDto,
@@ -25,6 +27,10 @@ export class BusinessesService {
         items: response.items.map((business, index) => this.withPhoto(business, index)),
       })),
     );
+  }
+
+  createBusiness(payload: CreateBusinessRequest): Observable<CreatedBusinessDto> {
+    return this.http.post<CreatedBusinessDto>('/api/Businesses', payload);
   }
 
   getBusinessById(id: string): Observable<BusinessDetailsDto> {
