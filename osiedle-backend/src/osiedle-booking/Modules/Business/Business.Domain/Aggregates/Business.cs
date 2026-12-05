@@ -42,7 +42,7 @@ public class Business : AggregateRoot<BusinessId>
         OwnerId = ownerId;
         Description = description;
         Location = location;
-        Status = BusinessStatus.Active;
+        Status = BusinessStatus.Pending;
         CreatedAt = DateTime.UtcNow;
     }
     
