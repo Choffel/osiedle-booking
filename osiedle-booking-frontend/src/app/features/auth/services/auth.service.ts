@@ -38,7 +38,7 @@ export class AuthService {
   }
 
   requestBookingOtp(payload: BookingOtpRequestDto): Observable<string> {
-    return this.http.post('/api/Authentication/booking-otp', payload, {
+    return this.http.post('/api/Authentication/confirm-client-account', payload, {
       responseType: 'text',
     });
   }
