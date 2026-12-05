@@ -106,6 +106,20 @@
     font-weight: 500;
     color: #dc2626;
   }
+
+  &__textarea {
+    height: auto;
+    min-height: 110px;
+    padding: 0.75rem 0.95rem;
+    font-family: inherit;
+    line-height: 1.5;
+    resize: vertical;
+  }
+}
+
+.business-form__submit {
+  width: 100%;
+  margin-top: 0.25rem;
 }
 
 .input-wrapper {
