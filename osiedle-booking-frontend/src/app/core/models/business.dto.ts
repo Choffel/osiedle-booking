@@ -22,15 +22,34 @@ export interface PagedBusinessesResponse {
   readonly hasNextPage: boolean;
 }
 
+/** Ответ GET /api/Businesses/{businessId} */
+export interface BusinessDetailsDto {
+  readonly businessId: string;
+  readonly ownerId: string;
+  readonly name: string;
+  readonly photoUrl: string;
+  readonly description: string;
+  readonly location: BusinessLocationDto;
+}
+
+/** Ответ GET /api/BookableServices/services?businessId=... */
 export interface BusinessServiceItemDto {
   readonly bookableServiceId: string;
   readonly employeeId: string;
-  readonly category: string;
   readonly serviceName: string;
   readonly price: number;
   readonly duration: string;
 }
 
+/** Ответ GET /api/Employees/public/{businessId} */
+export interface PublicEmployeeDto {
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly position: string;
+}
+
+/** Сотрудник в том виде, в котором его ждёт UI (id + фото для аватарки). */
 export interface BusinessEmployeeDto {
   readonly employeeId: string;
   readonly firstName: string;
@@ -39,16 +58,9 @@ export interface BusinessEmployeeDto {
   readonly photoUrl: string;
 }
 
-export interface BusinessDetailsDto {
+/** Склеенные данные страницы салона (3 запроса). */
+export interface SalonDetailsDto extends BusinessDetailsDto {
   readonly id: string;
-  readonly ownerId: string;
-  readonly name: string;
-  readonly description: string;
-  readonly location: BusinessLocationDto;
-  readonly sevices: readonly BusinessServiceItemDto[];
+  readonly services: readonly BusinessServiceItemDto[];
   readonly employees: readonly BusinessEmployeeDto[];
-  readonly status: string;
-  readonly category: string;
-  readonly createdAt: string;
-  readonly updatedAt: string | null;
 }
