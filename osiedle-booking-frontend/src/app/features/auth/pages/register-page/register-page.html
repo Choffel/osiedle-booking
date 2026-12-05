@@ -11,42 +11,150 @@
     <div class="register-card__header">
       <h1 class="register-card__title">
         {{
-          isRegistered() && business()
-            ? 'Potwierdź adres e-mail'
-            : business()
-              ? 'Utwórz konto biznesowe w Barberio'
-              : 'Utwórz konto w Barberio'
+          createdBusiness()
+            ? 'Biznes utworzony'
+            : isEmailConfirmed() && business()
+              ? 'Dane Twojego biznesu'
+              : isRegistered() && business()
+                ? 'Potwierdź adres e-mail'
+                : business()
+                  ? 'Utwórz konto biznesowe w Barberio'
+                  : 'Utwórz konto w Barberio'
         }}
       </h1>
       <p class="register-card__subtitle">
         {{
-          isRegistered() && business()
-            ? 'Wpisz kod weryfikacyjny wysłany na Twoją skrzynkę'
-            : business()
-              ? 'Podaj dane firmy, aby utworzyć konto biznesowe'
-              : 'Podaj swoje dane, aby utworzyć konto'
+          createdBusiness()
+            ? 'Możesz już korzystać z panelu biznesowego'
+            : isEmailConfirmed() && business()
+              ? 'Uzupełnij podstawowe informacje o salonie'
+              : isRegistered() && business()
+                ? 'Wpisz kod weryfikacyjny wysłany na Twoją skrzynkę'
+                : business()
+                  ? 'Podaj dane firmy, aby utworzyć konto biznesowe'
+                  : 'Podaj swoje dane, aby utworzyć konto'
         }}
       </p>
     </div>
   }
 
   @if (isRegistered() && business()) {
-    @if (isEmailConfirmed()) {
+    @if (createdBusiness(); as created) {
       <div class="email-confirmed-card">
         <div class="email-confirmed-card__icon" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
-        <h2 class="email-confirmed-card__title">Adres e-mail został potwierdzony!</h2>
+        <h2 class="email-confirmed-card__title">Biznes „{{ created.name }}” został utworzony!</h2>
         <p class="email-confirmed-card__text">
-          Twoje konto biznesowe (<strong>{{ registeredEmail() }}</strong>) jest już aktywne.
-          Możesz teraz przejść do logowania i skonfigurować swój salon.
+          Konto biznesowe (<strong>{{ registeredEmail() }}</strong>) jest aktywne.
+          Możesz teraz dodawać usługi i pracowników.
         </p>
-        <a routerLink="/login" class="btn btn--primary email-confirmed-card__btn">
-          Przejdź do logowania
+        <a routerLink="/" class="btn btn--primary email-confirmed-card__btn">
+          Przejdź do strony głównej
         </a>
       </div>
+    } @else if (isEmailConfirmed()) {
+      <form class="register-form" [formGroup]="businessForm" (ngSubmit)="onBusinessFormSubmit()">
+        <!-- Nazwa biznesu -->
+        <div class="form-field">
+          <label for="businessName" class="form-field__label">
+            Nazwa biznesu <span class="form-field__required">*</span>
+          </label>
+          <div class="input-wrapper">
+            <input
+              formControlName="name"
+              id="businessName"
+              type="text"
+              class="input-wrapper__control"
+              placeholder="np. Pracownia Urody"
+              autocomplete="organization"
+            />
+          </div>
+
+          @if (businessForm.controls.name.invalid && businessForm.controls.name.touched) {
+            <span class="form-field__error">Nazwa biznesu jest wymagana</span>
+          }
+        </div>
+
+        <!-- Adres -->
+        <div class="form-row">
+          <div class="form-field">
+            <label for="businessCity" class="form-field__label">
+              Miasto <span class="form-field__required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                formControlName="city"
+                id="businessCity"
+                type="text"
+                class="input-wrapper__control"
+                placeholder="np. Warszawa"
+                autocomplete="address-level2"
+              />
+            </div>
+
+            @if (businessForm.controls.city.invalid && businessForm.controls.city.touched) {
+              <span class="form-field__error">Miasto jest wymagane</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="businessStreet" class="form-field__label">
+              Ulica i numer <span class="form-field__required">*</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                formControlName="street"
+                id="businessStreet"
+                type="text"
+                class="input-wrapper__control"
+                placeholder="np. ul. Główna 10"
+                autocomplete="street-address"
+              />
+            </div>
+
+            @if (businessForm.controls.street.invalid && businessForm.controls.street.touched) {
+              <span class="form-field__error">Adres jest wymagany</span>
+            }
+          </div>
+        </div>
+
+        <!-- Opis -->
+        <div class="form-field">
+          <label for="businessDescription" class="form-field__label">
+            Opis biznesu <span class="form-field__required">*</span>
+          </label>
+          <textarea
+            formControlName="description"
+            id="businessDescription"
+            rows="4"
+            class="input-wrapper__control form-field__textarea"
+            placeholder="Opowiedz klientom o swoim salonie"
+          ></textarea>
+
+          @if (businessForm.controls.description.invalid && businessForm.controls.description.touched) {
+            <span class="form-field__error">
+              Opis jest wymagany (minimum 10 znaków)
+            </span>
+          }
+        </div>
+
+        @if (businessError()) {
+          <div class="form-field__error">{{ businessError() }}</div>
+        }
+
+        <button type="submit" class="btn btn--primary business-form__submit" [disabled]="isCreatingBusiness()">
+          <span>{{ isCreatingBusiness() ? 'Tworzenie biznesu...' : 'Utwórz biznes' }}</span>
+          @if (!isCreatingBusiness()) {
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          }
+        </button>
+      </form>
     } @else {
       <app-booking-otp-auth
         mode="email-confirmation"
@@ -55,6 +163,14 @@
         (editEmail)="isRegistered.set(false)"
         (verified)="onBusinessEmailConfirmed()"
       />
+
+      @if (isAuthenticating()) {
+        <p class="form-field__hint form-field__hint--plain">Logowanie do konta biznesowego...</p>
+      }
+
+      @if (serverError()) {
+        <div class="form-field__error">{{ serverError() }}</div>
+      }
     }
   } @else {
     @if (isRegistered() && !embedded()) {
