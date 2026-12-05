@@ -18,6 +18,8 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Notifications.Application.DTOs.Booking;
+using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.Interfaces;
 
@@ -70,11 +72,30 @@ public sealed class FakeEmployeeInternalApi : IEmployeeInternalApi
         throw new NotSupportedException("Not used by the booking flows under test.");
 
     public Task<Result<EmployeeShortInfoDto>> GetShortInfoAsync(EmployeeId employeeId, CancellationToken ct = default) =>
-        throw new NotSupportedException("Not used by the booking flows under test.");
+        Task.FromResult(Result<EmployeeShortInfoDto>.Success(
+            new EmployeeShortInfoDto(employeeId.Value, "Test", "Employee", "Barber", string.Empty)));
 
     public Task<Result<IReadOnlyCollection<WorkingHoursDto>>> GetWorkingHoursAsync(
         EmployeeId employeeId, DateOnly date, CancellationToken ct) =>
         throw new NotSupportedException("Not used by the booking flows under test.");
+}
+
+/// <summary>
+/// Captures outbound notifications so flows can assert on what would have been emailed
+/// without touching SMTP.
+/// </summary>
+public sealed class FakeNotificationInternalApi : INotificationInternalApi
+{
+    public List<(string Email, BookingConfirmationDto Booking)> BookingConfirmations { get; } = [];
+
+    public Task SendVerificationCodeAsync(string email, string code, CancellationToken ct) =>
+        Task.CompletedTask;
+
+    public Task SendBookingConfirmationAsync(string email, BookingConfirmationDto booking, CancellationToken ct)
+    {
+        BookingConfirmations.Add((email, booking));
+        return Task.CompletedTask;
+    }
 }
 
 public abstract class IntegrationTestBase : IDisposable
@@ -109,6 +130,8 @@ public abstract class IntegrationTestBase : IDisposable
         services.AddScoped<FakeBookableServiceApi>();
         services.AddScoped<IBookableServiceInternalApi>(sp => sp.GetRequiredService<FakeBookableServiceApi>());
         services.AddSingleton<IEmployeeInternalApi, FakeEmployeeInternalApi>();
+        services.AddSingleton<FakeNotificationInternalApi>();
+        services.AddSingleton<INotificationInternalApi>(sp => sp.GetRequiredService<FakeNotificationInternalApi>());
         services.AddScoped<IBookingService, BookingService>();
 
         Provider = services.BuildServiceProvider();
@@ -118,6 +141,9 @@ public abstract class IntegrationTestBase : IDisposable
     }
 
     protected IServiceScope CreateScope() => Provider.CreateScope();
+
+    protected FakeNotificationInternalApi Notifications =>
+        Provider.GetRequiredService<FakeNotificationInternalApi>();
 
     protected static DateTime At(int hour, int minute) =>
         TestDate.ToDateTime(new TimeOnly(hour, minute));

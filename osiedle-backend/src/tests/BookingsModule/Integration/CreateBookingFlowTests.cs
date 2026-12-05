@@ -36,6 +36,44 @@ public class CreateBookingFlowTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task CreateBooking_WithClientEmail_SendsConfirmationWithBookingDetails()
+    {
+        using var scope = CreateScope();
+        var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
+
+        var result = await bookingService.CreateBookingAsync(
+            Request(At(11, 0), At(11, 30)),
+            ClientId.From(Client),
+            CancellationToken.None,
+            "client@example.com");
+
+        result.IsSuccess.Should().BeTrue(result.Error.Description);
+
+        var sent = Notifications.BookingConfirmations.Should().ContainSingle().Subject;
+        sent.Email.Should().Be("client@example.com");
+        sent.Booking.ServiceName.Should().Be("Test service");
+        sent.Booking.EmployeeName.Should().Be("Test Employee");
+        sent.Booking.StartTime.Should().Be(At(11, 0));
+        sent.Booking.EndTime.Should().Be(At(11, 30));
+        sent.Booking.Price.Should().Be(100m);
+    }
+
+    [Fact]
+    public async Task CreateBooking_WithoutClientEmail_DoesNotSendConfirmation()
+    {
+        using var scope = CreateScope();
+        var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
+
+        var result = await bookingService.CreateBookingAsync(
+            Request(At(11, 30), At(12, 0)),
+            ClientId.From(Client),
+            CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue(result.Error.Description);
+        Notifications.BookingConfirmations.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task CreateBooking_OverlappingSlot_FailsAndNothingIsPersisted()
     {
         using var scope = CreateScope();
