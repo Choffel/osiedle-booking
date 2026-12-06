@@ -20,6 +20,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'admin/services',
+    loadComponent: () =>
+      import('./features/admin-panel/pages/services-page/services-page').then(
+        (module) => module.ServicesPageComponent,
+      ),
+  },
+  {
     path: '',
     component: MainLayoutComponent,
     children: [
