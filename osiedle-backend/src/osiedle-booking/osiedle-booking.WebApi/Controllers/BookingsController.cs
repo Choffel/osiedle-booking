@@ -1,12 +1,10 @@
-using System.Collections.ObjectModel;
 using System.Security.Claims;
 using Bookings.Application.Abstractions.Services;
 using Bookings.Application.DTOs;
 using Bookings.Domain.Entities.Booking.Value_objects;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using osiedle_booking.BuildingBlocks;
-using osiedle_booking.BuildingBlocks.ValueObjects;
+using osiedle_booking.BuildingBlocks.Roles;
 using osiedle_booking.WebApi.Extensions;
 
 
@@ -14,6 +12,7 @@ namespace osiedle_booking.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = UserRoles.BusinessOwner)]
 public class BookingsController : ControllerBase
 {
     private readonly IBookingService _bookingService;
@@ -56,6 +55,7 @@ public class BookingsController : ControllerBase
         Guid businessId,
         CancellationToken ct)
     {
+        
         return (await _bookingService.GetBusinessBookingsAsync(BusinessId.From(businessId), ct)).ToActionResult();
     }
 

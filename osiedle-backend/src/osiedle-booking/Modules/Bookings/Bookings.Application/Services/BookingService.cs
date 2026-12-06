@@ -134,6 +134,11 @@ public class BookingService : IBookingService
             .Select(booking => booking.ToBusinessBookingDto())
             .ToList();
 
+        if (response is null)
+        {
+            return Result.Failure<IReadOnlyCollection<BusinessBookingDto>>(BookingError.NotFound);
+        }
+
         return Result<IReadOnlyCollection<BusinessBookingDto>>.Success(response);
     }
 
