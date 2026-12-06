@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using osiedle_booking.BuildingBlocks.Roles;
 using WebApi.Tests.Support;
 
 namespace WebApi.Tests.Controllers;
@@ -43,7 +44,8 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
         return _client.SendAsync(request);
     }
 
-    private string Bearer(Guid clientId) => _factory.CreateAccessToken(clientId, $"client-{clientId:N}@example.com");
+    private string Bearer(Guid clientId, params string[] roles) =>
+        _factory.CreateAccessToken(clientId, $"client-{clientId:N}@example.com", roles);
 
     private HttpRequestMessage DeleteReservation(Guid bookingId, Guid clientId)
     {
@@ -141,6 +143,34 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
         var reservations = body.RootElement.EnumerateArray().ToList();
         reservations.Should().HaveCount(1, "bookings of other clients must not be visible");
         reservations[0].GetProperty("date").GetDateTime().TimeOfDay.Should().Be(new TimeSpan(13, 0, 0));
+    }
+
+    // ---------- GET business bookings ----------
+
+    [Fact]
+    public async Task BusinessBookings_ClientRole_Returns403()
+    {
+        var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"/api/Bookings/business/{Business}?startDay={_date:yyyy-MM-dd}&endDay={_date:yyyy-MM-dd}");
+        request.Headers.Authorization = new("Bearer", Bearer(ClientA, UserRoles.User));
+
+        var response = await _client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task BusinessBookings_BusinessOwnerRole_Returns200()
+    {
+        var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"/api/Bookings/business/{Business}?startDay={_date:yyyy-MM-dd}&endDay={_date:yyyy-MM-dd}");
+        request.Headers.Authorization = new("Bearer", Bearer(ClientA, UserRoles.BusinessOwner));
+
+        var response = await _client.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
     // ---------- DELETE reservations ----------

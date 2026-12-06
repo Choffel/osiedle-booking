@@ -12,7 +12,6 @@ namespace osiedle_booking.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = UserRoles.BusinessOwner)]
 public class BookingsController : ControllerBase
 {
     private readonly IBookingService _bookingService;
@@ -49,7 +48,7 @@ public class BookingsController : ControllerBase
         return (await _bookingService.GetMyReservationsAsync(ClientId.From(clientId), ct)).ToActionResult();
     }
 
-    [Authorize]
+    [Authorize(Roles = UserRoles.BusinessOwner)]
     [HttpGet("business/{businessId:guid}")]
     public async Task<ActionResult<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
         Guid businessId,
