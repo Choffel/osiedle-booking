@@ -83,19 +83,21 @@ public class BookingService : IBookingService
         string clientEmail)
     {
             var slot = TimeSlot.Create(request.StartTime, request.EndTime);
-
-            var day = request.StartTime.Date;
-
-            var barberWorkHours = TimeSlot.Create(  // TODO: Change this when methods from the Business service become available
-                day.AddHours(9),
-                day.AddHours(18)
-            );
-            /*var barberWorkHours = await _employeeInternalApi
-            .GetWorkingHoursAsync(EmployeeId.From(request.StaffId),
-                new DateOnly(request.Date.Year, request.Date.Month, request.Date.Day), ct);*/
-
+            
+            var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
+                EmployeeId.From(request.StaffId),
+                DateOnly.FromDateTime(request.StartTime),
+                ct);
+            
+            if (barberWorkHours.IsFailure)
+                return Result.Failure(barberWorkHours.Error);
+            
+            var timeSlot = TimeSlot.Create(
+                request.StartTime.Date.Add(barberWorkHours.Value.StartTime.ToTimeSpan()),
+                request.StartTime.Date.Add(barberWorkHours.Value.EndTime.ToTimeSpan()));
+            
             if(await _bookingRepository.HasOverlappingAsync(StaffId.From(request.StaffId), slot, ct) ||
-               !await _slotCalculator.RelevantSlot(slot, barberWorkHours, ct))
+               !await _slotCalculator.RelevantSlot(slot, timeSlot, ct))
                 return Result.Failure(BookingError.Overlapping);
             
             var serviceInfo = await _bookableServiceInternalApi
