@@ -16,7 +16,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(10, 0), At(10, 30)), ClientId.From(Client), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(10, 0), At(10, 30)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -59,21 +59,6 @@ public class CreateBookingFlowTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task CreateBooking_WithoutClientEmail_DoesNotSendConfirmation()
-    {
-        using var scope = CreateScope();
-        var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
-
-        var result = await bookingService.CreateBookingAsync(
-            Request(At(11, 30), At(12, 0)),
-            ClientId.From(Client),
-            CancellationToken.None);
-
-        result.IsSuccess.Should().BeTrue(result.Error.Description);
-        Notifications.BookingConfirmations.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task CreateBooking_OverlappingSlot_FailsAndNothingIsPersisted()
     {
         using var scope = CreateScope();
@@ -81,7 +66,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 15), At(10, 45)), ClientId.From(Client), CancellationToken.None);
+            Request(At(10, 15), At(10, 45)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -99,7 +84,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 30), At(11, 0)), ClientId.From(Client), CancellationToken.None);
+            Request(At(10, 30), At(11, 0)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -116,7 +101,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         await CreateBookingAsync(bookingService, At(10, 0), At(10, 30));
 
         var result = await bookingService.CreateBookingAsync(
-            Request(At(10, 0), At(10, 30), staff: OtherStaff), ClientId.From(Client), CancellationToken.None);
+            Request(At(10, 0), At(10, 30), staff: OtherStaff), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -131,7 +116,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(8, 0), At(8, 30)), ClientId.From(Client), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(8, 0), At(8, 30)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -147,7 +132,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         using var scope = CreateScope();
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
-        var result = await bookingService.CreateBookingAsync(Request(At(17, 45), At(18, 15)), ClientId.From(Client), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(Request(At(17, 45), At(18, 15)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(BookingError.Overlapping);
@@ -167,7 +152,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         var past = DateTime.UtcNow.Date.AddDays(-1).AddHours(10);
 
         var result = await bookingService.CreateBookingAsync(
-            Request(past, past.AddMinutes(30)), ClientId.From(Client), CancellationToken.None);
+            Request(past, past.AddMinutes(30)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
 
@@ -183,7 +168,7 @@ public class CreateBookingFlowTests : IntegrationTestBase
         var bookingService = scope.ServiceProvider.GetRequiredService<IBookingService>();
 
         var act = () => bookingService.CreateBookingAsync(
-            Request(At(10, 30), At(10, 0)), ClientId.From(Client), CancellationToken.None);
+            Request(At(10, 30), At(10, 0)), ClientId.From(Client), CancellationToken.None, ClientEmail);
 
         await act.Should().ThrowAsync<ArgumentException>();
 

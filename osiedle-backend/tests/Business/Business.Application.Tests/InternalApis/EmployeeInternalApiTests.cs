@@ -102,7 +102,7 @@ public class EmployeeInternalApiTests
     }
 
     [Fact]
-    public async Task GetWorkingHoursAsync_WhenNoEntry_ReturnsEmptyCollection()
+    public async Task GetWorkingHoursAsync_WhenNoEntry_ReturnsNotFound()
     {
         var employeeId = EmployeeId.New();
         _employeeRepository
@@ -115,8 +115,8 @@ public class EmployeeInternalApiTests
 
         var result = await _sut.GetWorkingHoursAsync(employeeId, new DateOnly(2026, 10, 23));
 
-        Assert.True(result.IsSuccess);
-        Assert.Empty(result.Value);
+        Assert.True(result.IsFailure);
+        Assert.Equal(EmployeeErrors.NotFound, result.Error);
     }
 
     [Fact]
@@ -138,9 +138,8 @@ public class EmployeeInternalApiTests
         var result = await _sut.GetWorkingHoursAsync(employee.Id, date);
 
         Assert.True(result.IsSuccess);
-        var item = Assert.Single(result.Value);
-        Assert.Equal(date, item.Date);
-        Assert.Equal(new TimeOnly(9, 0), item.StartTime);
-        Assert.Equal(new TimeOnly(17, 0), item.EndTime);
+        Assert.Equal(date, result.Value.Date);
+        Assert.Equal(new TimeOnly(9, 0), result.Value.StartTime);
+        Assert.Equal(new TimeOnly(17, 0), result.Value.EndTime);
     }
 }

@@ -44,6 +44,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     public const string JwtSecret = "test-secret-test-secret-test-secret-test-secret-1234567890";
     public const string JwtIssuer = "test-issuer";
     public const string JwtAudience = "test-audience";
+    public static readonly Guid BookingStaffId = Guid.Parse("22222222-2222-2222-2222-222222222222");
 
     private readonly SqliteConnection _usersDb = NewConnection();
     private readonly SqliteConnection _bookingsDb = NewConnection();
@@ -287,6 +288,32 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         await db.SaveChangesAsync();
 
         return service.Id.Value;
+    }
+
+    /// <summary>
+    /// Seeds the employee used by the booking endpoint tests and a 09:00-18:00 shift
+    /// for the requested date, since booking validation now reads real working hours.
+    /// Idempotent: the class fixture calls this once per test instance.
+    /// </summary>
+    public async Task SeedBookingStaffAvailabilityAsync(DateOnly date)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<BusinessDbContext>();
+        var employeeId = EmployeeId.From(BookingStaffId);
+
+        if (!await db.Employees.AnyAsync(e => e.Id == employeeId))
+        {
+            db.Employees.Add(Employee.Create(
+                employeeId, businessId: null, "Test", "Staff", "Barber", "staff@example.com"));
+        }
+
+        if (!await db.WorkingHours.AnyAsync(w => w.EmployeeId == employeeId && w.Date == date))
+        {
+            db.WorkingHours.Add(WorkingHours.Create(
+                employeeId, date, new TimeOnly(9, 0), new TimeOnly(18, 0)));
+        }
+
+        await db.SaveChangesAsync();
     }
 
     // ---------- misc ----------

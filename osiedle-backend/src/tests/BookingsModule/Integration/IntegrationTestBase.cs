@@ -75,9 +75,10 @@ public sealed class FakeEmployeeInternalApi : IEmployeeInternalApi
         Task.FromResult(Result<EmployeeShortInfoDto>.Success(
             new EmployeeShortInfoDto(employeeId.Value, "Test", "Employee", "Barber", string.Empty)));
 
-    public Task<Result<IReadOnlyCollection<WorkingHoursDto>>> GetWorkingHoursAsync(
+    public Task<Result<WorkingHoursDto>> GetWorkingHoursAsync(
         EmployeeId employeeId, DateOnly date, CancellationToken ct) =>
-        throw new NotSupportedException("Not used by the booking flows under test.");
+        Task.FromResult(Result<WorkingHoursDto>.Success(
+            new WorkingHoursDto(date, new TimeOnly(9, 0), new TimeOnly(18, 0))));
 }
 
 /// <summary>
@@ -109,6 +110,7 @@ public abstract class IntegrationTestBase : IDisposable
     protected static readonly Guid Client = Guid.Parse("44444444-4444-4444-4444-444444444444");
     protected static readonly Guid OtherClient = Guid.Parse("55555555-5555-5555-5555-555555555555");
     protected static readonly Guid Service = Guid.Parse("66666666-6666-6666-6666-666666666666");
+    protected const string ClientEmail = "client@example.com";
 
     private readonly SqliteConnection _connection;
     protected readonly ServiceProvider Provider;
@@ -158,7 +160,7 @@ public abstract class IntegrationTestBase : IDisposable
         IBookingService bookingService, DateTime start, DateTime end, Guid? staff = null, Guid? client = null)
     {
         var result = await bookingService.CreateBookingAsync(
-            Request(start, end, staff), ClientId.From(client ?? Client), CancellationToken.None);
+            Request(start, end, staff), ClientId.From(client ?? Client), CancellationToken.None, ClientEmail);
         result.IsSuccess.Should().BeTrue("booking creation must succeed, error: {0}", result.Error.Description);
 
         using var scope = CreateScope();

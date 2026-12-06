@@ -16,7 +16,7 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
     private readonly DateOnly _date = DateOnly.FromDateTime(DateTime.UtcNow.Date.AddDays(30));
 
     private static readonly Guid Business = Guid.Parse("11111111-1111-1111-1111-111111111111");
-    private static readonly Guid Staff = Guid.Parse("22222222-2222-2222-2222-222222222222");
+    private static readonly Guid Staff = ApiFactory.BookingStaffId;
     private static readonly Guid ClientA = Guid.Parse("44444444-4444-4444-4444-444444444444");
     private static readonly Guid ClientB = Guid.Parse("55555555-5555-5555-5555-555555555555");
 
@@ -26,6 +26,7 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
         _factory = factory;
         _client = factory.CreateClient();
         _serviceId = factory.SeedBookableServiceAsync().GetAwaiter().GetResult();
+        factory.SeedBookingStaffAvailabilityAsync(_date).GetAwaiter().GetResult();
     }
 
     private string At(int hour, int minute) => Dt(hour, minute).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
