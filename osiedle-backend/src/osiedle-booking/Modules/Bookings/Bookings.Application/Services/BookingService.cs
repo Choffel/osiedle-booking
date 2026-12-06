@@ -80,7 +80,7 @@ public class BookingService : IBookingService
         CreateBookingRequest request,
         ClientId clientId,
         CancellationToken ct,
-        string? clientEmail = null)
+        string clientEmail)
     {
             var slot = TimeSlot.Create(request.StartTime, request.EndTime);
 
