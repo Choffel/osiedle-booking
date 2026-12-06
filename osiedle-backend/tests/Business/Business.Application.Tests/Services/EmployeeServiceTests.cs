@@ -30,7 +30,7 @@ public class EmployeeServiceTests
     public async Task CreateEmployeeAsync_WithNewEmail_AddsNormalizedEmployeeAndSaves()
     {
         var dto = new EmployeeCreateDto(
-            null, "Jan", "Kowalski", "Barber", "Great", "  Jan.Kowalski@Example.COM  ");
+            null, "Jan", "Kowalski", "Barber", "  Jan.Kowalski@Example.COM  ");
         EmployeeAggregate? added = null;
 
         _employeeRepository
@@ -50,7 +50,6 @@ public class EmployeeServiceTests
         Assert.Equal(dto.FirstName, added!.FirstName);
         Assert.Equal(dto.LastName, added.LastName);
         Assert.Equal(dto.Position, added.Position);
-        Assert.Equal(dto.Review, added.Review);
         Assert.Equal(added.Id, result.Value);
         _employeeRepository.Verify(
             r => r.ExistsByEmailAsync("jan.kowalski@example.com", It.IsAny<CancellationToken>()),
@@ -61,7 +60,7 @@ public class EmployeeServiceTests
     [Fact]
     public async Task CreateEmployeeAsync_WhenEmailAlreadyExists_ReturnsConflict()
     {
-        var dto = new EmployeeCreateDto(null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+        var dto = new EmployeeCreateDto(null, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         _employeeRepository
             .Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>()))
@@ -80,10 +79,10 @@ public class EmployeeServiceTests
     {
         var businessId = BusinessId.New();
         var currentUserId = UserId.New();
-        var dto = new EmployeeCreateDto(businessId, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+        var dto = new EmployeeCreateDto(businessId, "Jan", "Kowalski", "Barber", "jan@example.com");
         EmployeeAggregate? added = null;
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", currentUserId, "Description", Location.Create("Warsaw", "Location"), Category.Haircut);
+            "Salon", currentUserId, "Description", Location.Create("Warsaw", "Location"));
         businessId = business.Id;
         dto = dto with { BusinessId = businessId.Value };
 
@@ -110,7 +109,7 @@ public class EmployeeServiceTests
     public async Task CreateEmployeeAsync_WithUnknownBusinessId_ReturnsValidationError()
     {
         var businessId = BusinessId.New();
-        var dto = new EmployeeCreateDto(businessId, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+        var dto = new EmployeeCreateDto(businessId, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         _employeeRepository
             .Setup(r => r.ExistsByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -128,34 +127,11 @@ public class EmployeeServiceTests
     }
 
     [Fact]
-    public async Task CreateEmployeeAsync_WithoutReview_CreatesEmployeeWithNullReview()
-    {
-        var dto = new EmployeeCreateDto(null, "Jan", "Kowalski", "Barber", null, "jan@example.com");
-        EmployeeAggregate? added = null;
-
-        _employeeRepository
-            .Setup(r => r.ExistsByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
-        _employeeRepository
-            .Setup(r => r.AddEmployee(It.IsAny<EmployeeAggregate>()))
-            .Callback<EmployeeAggregate>(employee => added = employee);
-        _unitOfWork
-            .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
-
-        var result = await _sut.CreateEmployeeAsync(UserId.New(), dto);
-
-        Assert.True(result.IsSuccess);
-        Assert.NotNull(added);
-        Assert.Null(added!.Review);
-    }
-
-    [Fact]
     public async Task UpdateProfileAsync_WhenEmailBelongsToAnotherEmployee_ReturnsConflict()
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Jan", "Kowalski", "Barber", "Great", "taken@example.com");
 
         _employeeRepository
@@ -178,7 +154,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Jan", "Kowalski", "Barber", "Great", "  JAN@Example.COM  ");
 
         _employeeRepository
@@ -202,7 +178,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Adam", "Nowak", "Stylist", "Very good", "adam@example.com");
 
         _employeeRepository
@@ -218,7 +194,6 @@ public class EmployeeServiceTests
         Assert.Equal(dto.FirstName, employee.FirstName);
         Assert.Equal(dto.LastName, employee.LastName);
         Assert.Equal(dto.Position, employee.Position);
-        Assert.Equal(dto.Review, employee.Review);
         Assert.NotNull(employee.UpdatedAt);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -244,7 +219,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
@@ -281,7 +256,7 @@ public class EmployeeServiceTests
         var ownerUserId = UserId.New();
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com", ownerUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerUserId);
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
@@ -290,7 +265,7 @@ public class EmployeeServiceTests
         var result = await _sut.UpdateProfileAsync(
             currentUserId,
             employee.Id,
-            new UpdateEmployeeProfileDto("Jan", "Nowak", "Barber", "Great", "jan@example.com"));
+            new UpdateEmployeeProfileDto("Jan", "Nowak", "Barber", null, "jan@example.com"));
 
         Assert.True(result.IsFailure);
         Assert.Equal(EmployeeErrors.Forbidden, result.Error);
@@ -303,9 +278,9 @@ public class EmployeeServiceTests
         var ownerUserId = UserId.New();
         var currentUserId = UserId.New();
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", ownerUserId, "Description", Location.Create("Warsaw", "Location"), Category.Haircut);
+            "Salon", ownerUserId, "Description", Location.Create("Warsaw", "Location"));
         var employee = EmployeeAggregate.Create(
-            business.Id, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+            business.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))

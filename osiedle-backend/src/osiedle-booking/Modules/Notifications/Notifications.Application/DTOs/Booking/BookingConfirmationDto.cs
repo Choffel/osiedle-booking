@@ -1,12 +1,9 @@
-﻿using System;
+﻿namespace Notifications.Application.DTOs.Booking;
 
-namespace Notifications.Application.DTOs.Booking;
-
-//TODO:Time slot
 public record BookingConfirmationDto(
-    string? ClientPhoneNumber,
-    string? ClientEmail,
-    TimeSpan ServiceDuration,
-    string ServiceDescription,
+    string ServiceName,
+    string EmployeeName,
+    DateTime StartTime,
+    DateTime EndTime,
     decimal Price
-    );
+);

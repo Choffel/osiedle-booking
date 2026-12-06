@@ -20,12 +20,11 @@ public class Business : AggregateRoot<BusinessId>
     private readonly List<EmployeeId> _employeeIds = new();
     public IReadOnlyList<EmployeeId> EmployeeIds => _employeeIds.AsReadOnly();
     
-    public Category Category { get; private set; }
     public BusinessStatus Status { get; private set; }
     
     private Business() { }
 
-    private Business(BusinessId id, string name, Location location, UserId ownerId, string description, Category category) : base(id)
+    private Business(BusinessId id, string name, Location location, UserId ownerId, string description) : base(id)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Business name cannot be empty.", nameof(name));
@@ -43,20 +42,19 @@ public class Business : AggregateRoot<BusinessId>
         OwnerId = ownerId;
         Description = description;
         Location = location;
-        Category = category;
-        Status = BusinessStatus.Active;
+        Status = BusinessStatus.Pending;
         CreatedAt = DateTime.UtcNow;
     }
     
-    public static Business Create(string name, UserId ownerId, string description, Location location, Category category)
+    public static Business Create(string name, UserId ownerId, string description, Location location)
     {
         var businessId = BusinessId.New();
-        return new Business(businessId, name, location, ownerId, description, category);
+        return new Business(businessId, name, location, ownerId, description);
     }
 
     public static Business Create(BusinessId id, string name, UserId ownerId, string description,
-        Location location, Category category)
-        => new(id, name, location, ownerId, description, category);
+        Location location)
+        => new(id, name, location, ownerId, description);
 
     public void AddService(BookableService service)
     {
@@ -102,18 +100,37 @@ public class Business : AggregateRoot<BusinessId>
         UpdatedAt = DateTime.UtcNow;
     }
     
+    
+    public void ChangeName(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+            throw new ArgumentException("New business name cannot be empty.", nameof(newName));
+
+        Name = newName;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void ChangeDescription(string newDescription)
+    {
+        if (string.IsNullOrWhiteSpace(newDescription))
+            throw new ArgumentException("New business description cannot be empty.", nameof(newDescription));
+
+        Description = newDescription;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
+    public void ChangeLocation(Location newLocation)
+    {
+        if (string.IsNullOrWhiteSpace(newLocation.City) || string.IsNullOrWhiteSpace(newLocation.Street))
+            throw new ArgumentException("New business location cannot be empty.", nameof(newLocation));
+
+        Location = newLocation;
+        UpdatedAt = DateTime.UtcNow;
+    }
+    
     public void ArchiveBusiness()
     {
         Status = BusinessStatus.Archived;
         DeletedAt = DateTime.UtcNow;
-    }
-    
-    public void ChangeCategory(Category newCategory)
-    {
-        if (!Enum.IsDefined(newCategory))
-            throw new ArgumentException("Invalid business category.", nameof(newCategory));
-
-        Category = newCategory;
-        UpdatedAt = DateTime.UtcNow;
     }
 }

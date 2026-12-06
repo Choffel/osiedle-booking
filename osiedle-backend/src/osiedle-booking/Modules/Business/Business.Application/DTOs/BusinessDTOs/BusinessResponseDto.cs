@@ -1,4 +1,6 @@
-﻿using Business.Application.DTOs.BusinessDTOs;
+﻿using Business.Application.DTOs.BookableServiceDTOs;
+using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 
 namespace Business.Application.DTOs;
 
@@ -9,7 +11,6 @@ public record BusinessResponseDto(
     string Description,
     LocationDto Location,
     string Status,
-    string Category,
     DateTime CreatedAt,
     DateTime? UpdatedAt
 );

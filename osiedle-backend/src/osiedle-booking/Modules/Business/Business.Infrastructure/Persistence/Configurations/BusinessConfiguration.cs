@@ -1,4 +1,5 @@
-﻿using Business.Domain.ValueObjects;
+﻿using Business.Domain.Enums;
+using Business.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using osiedle_booking.BuildingBlocks.ValueObjects;
@@ -53,11 +54,7 @@ public class BusinessConfiguration : IEntityTypeConfiguration<Business.Domain.Ag
                 .IsRequired();
         });
         
-        builder.Property(b => b.Category)
-            .HasConversion<string>()
-            .IsRequired();
-
-        builder.HasQueryFilter(b => b.DeletedAt == null);
+        builder.HasQueryFilter(b => b.Status == BusinessStatus.Active && b.DeletedAt == null);
 
         builder.HasMany(b => b.Services)
             .WithOne()

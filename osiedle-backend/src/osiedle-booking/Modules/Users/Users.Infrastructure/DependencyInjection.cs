@@ -41,6 +41,7 @@ public static class DependencyInjection
         #region Identity
         services.AddIdentity<ApplicationUser, RoleIdentity>(options =>
             {
+                options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
                 options.Password.RequireDigit = true;
                 options.Password.RequireLowercase = true;
                 options.Password.RequireUppercase = true;

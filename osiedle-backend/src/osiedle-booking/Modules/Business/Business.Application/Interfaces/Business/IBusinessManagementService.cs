@@ -11,17 +11,15 @@ public interface IBusinessManagementService
 {
     Task<Result<BusinessResponseDto>> CreateBusinessAsync(CreateBusinessDto createBusinessDto, CancellationToken cancellationToken);
     Task<Result<BusinessResponseDto>> GetBusinessByIdAsync(BusinessId businessId, CancellationToken cancellationToken);
+    Task<Result<BusinessShortInfoDto>> GetBusinessPage(BusinessId businessId, CancellationToken ct = default);
     Task<Result<BookableServiceResponseDto>> AddBookableServiceToBusinessAsync(
         UserId userId,
         BusinessId businessId,
         CreateBookableServiceDto dto,
         CancellationToken cancellationToken);
-    Task<Result<PagedResult<BusinessShortInfoDto>>> GetBusinessesAsync(
-        int page = 1,
-        int pageSize = 3,
-        string? city = null,
-        CancellationToken cancellationToken = default);
-    Task<Result<BusinessResponseDto>> UpdateBusinessInfoAsync(UserId userId, BusinessId businessId, 
+    Task<Result<BusinessResponseDto>> UpdateBusinessInfoAsync(UserId ownerId, BusinessId businessId, 
         UpdateBusinessInfoDto updateBusinessInfoDto, CancellationToken cancellationToken);
-    Task<Result<BusinessResponseDto>> ArchiveBusinessAsync(UserId userId, BusinessId businessId, CancellationToken cancellationToken);
+    
+    Task<Result<BusinessResponseDto>> ArchiveBusinessAsync(UserId ownerId, BusinessId businessId, 
+        CancellationToken cancellationToken);
 }

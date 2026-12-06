@@ -64,7 +64,7 @@ public class EmployeeInternalApiTests
     [Fact]
     public async Task GetShortInfoAsync_WhenEmployeeExists_ReturnsShortInfo()
     {
-        var shortInfo = new EmployeeShortInfoDto(Guid.NewGuid(), "Jan", "Kowalski", "Barber");
+        var shortInfo = new EmployeeShortInfoDto(Guid.NewGuid(), "Jan", "Kowalski", "Barber", "test");
         _employeeRepository
             .Setup(r => r.GetShortInfoAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(shortInfo);
@@ -102,7 +102,7 @@ public class EmployeeInternalApiTests
     }
 
     [Fact]
-    public async Task GetWorkingHoursAsync_WhenNoEntry_ReturnsEmptyCollection()
+    public async Task GetWorkingHoursAsync_WhenNoEntry_ReturnsNotFound()
     {
         var employeeId = EmployeeId.New();
         _employeeRepository
@@ -115,8 +115,8 @@ public class EmployeeInternalApiTests
 
         var result = await _sut.GetWorkingHoursAsync(employeeId, new DateOnly(2026, 10, 23));
 
-        Assert.True(result.IsSuccess);
-        Assert.Empty(result.Value);
+        Assert.True(result.IsFailure);
+        Assert.Equal(EmployeeErrors.NotFound, result.Error);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class EmployeeInternalApiTests
     {
         var date = new DateOnly(2026, 10, 23);
         var employee = Business.Domain.Aggregates.Employee.Create(
-            null, "Jan", "Kowalski", "Barber", "Great", "jan@example.com");
+            null, "Jan", "Kowalski", "Barber", "jan@example.com");
         var workingHours = WorkingHours.Create(employee.Id, date, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         _employeeRepository
@@ -138,9 +138,8 @@ public class EmployeeInternalApiTests
         var result = await _sut.GetWorkingHoursAsync(employee.Id, date);
 
         Assert.True(result.IsSuccess);
-        var item = Assert.Single(result.Value);
-        Assert.Equal(date, item.Date);
-        Assert.Equal(new TimeOnly(9, 0), item.StartTime);
-        Assert.Equal(new TimeOnly(17, 0), item.EndTime);
+        Assert.Equal(date, result.Value.Date);
+        Assert.Equal(new TimeOnly(9, 0), result.Value.StartTime);
+        Assert.Equal(new TimeOnly(17, 0), result.Value.EndTime);
     }
 }

@@ -9,7 +9,6 @@ public static class BookableMappingExtensions
         return new BookableServiceResponseDto(
             bookableService.EmployeeId.Value,
             bookableService.Id.Value,
-            bookableService.Category,
             bookableService.ServiceName,
             bookableService.Description,
             bookableService.Price,

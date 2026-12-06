@@ -5,6 +5,7 @@ using Moq;
 using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.Interfaces;
+using osiedle_booking.BuildingBlocks.Roles;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 using Users.Application.Abstractions;
 using Users.Application.Abstractions.Repositories.Users;
@@ -12,6 +13,7 @@ using Users.Application.Abstractions.Services;
 using Users.Application.Abstractions.Services.Identity;
 using Users.Application.Abstractions.Services.Tokens;
 using Users.Application.DTOs;
+using Users.Application.DTOs.Identity;
 using Users.Application.Errors;
 using Users.Application.Services;
 using Users.Domain.Entity.User;
@@ -48,12 +50,9 @@ public class RegisterTests
         _loggerMock.Object,
         _roleServiceMock.Object,
         _tokenServiceMock.Object,
-        _userContextMock.Object,
         _unitOfWorkMock.Object,
         _userRepositoryMock.Object,
-        _jwtTokenGeneratorMock.Object,
-        _notificationInternalApiMock.Object,
-        _configurationMock.Object);
+        _notificationInternalApiMock.Object);
 
     [Fact]
     public async Task RegisterAsync_ShouldSucceed_WhenIdentityIsCreated()
@@ -63,12 +62,16 @@ public class RegisterTests
 
         _identityAccountMock
             .Setup(s => s.CreateIdentityAsync(request.Email, request.Email, request.Password, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<UserId>.Success(UserId.From(identityId)));
+            .ReturnsAsync(Result<RegisterResponse>.Success(
+                new RegisterResponse(UserId.From(identityId), "confirm-token")));
         _identityEmailMock
             .Setup(s => s.GenerateEmailConfirmationTokenAsync(UserId.From(identityId), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success("confirm-token"));
+        _roleServiceMock
+            .Setup(s => s.AddToRoleAsync(UserId.From(identityId), UserRoles.User, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Result.Success());
 
-        var result = await _authService.RegisterAsync(request, CancellationToken.None);
+        var result = await _authService.RegisterClientAccountAsync(request, CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
         result.Value.Should().Be(identityId);
@@ -81,9 +84,9 @@ public class RegisterTests
         _identityEmailMock.Verify(
             s => s.GenerateEmailConfirmationTokenAsync(UserId.From(identityId), It.IsAny<CancellationToken>()), Times.Once);
         _notificationInternalApiMock.Verify(
-            n => n.SendVerificationLinkAsync(
+            n => n.SendVerificationCodeAsync(
                 request.Email,
-                "http://localhost:4200/Authentication/confirm-email?email=jan%40example.com&token=confirm-token",
+                "confirm-token",
                 It.IsAny<CancellationToken>()),
             Times.Once);
         _unitOfWorkMock.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -96,9 +99,9 @@ public class RegisterTests
 
         _identityAccountMock
             .Setup(s => s.CreateIdentityAsync(request.Email, request.Email, request.Password, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<UserId>.Failure(UserErrors.RegistrationFailed));
+            .ReturnsAsync(Result<RegisterResponse>.Failure(UserErrors.RegistrationFailed));
 
-        var result = await _authService.RegisterAsync(request, CancellationToken.None);
+        var result = await _authService.RegisterClientAccountAsync(request, CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Error.Should().Be(UserErrors.RegistrationFailed);

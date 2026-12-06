@@ -122,7 +122,7 @@ public abstract class IntegrationTestBase : IDisposable
     protected async Task<Guid> RegisterUserAsync(
         IAuthService authService, string email, string password, string firstName = "Jan")
     {
-        var result = await authService.RegisterAsync(
+        var result = await authService.RegisterClientAccountAsync(
             new RegisterUserRequest(firstName, "Kowalski", email, password), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue("registration must succeed, error: {0}", result.Error.Description);

@@ -33,14 +33,25 @@ public class BusinessesController : ControllerBase
         return (await _businessManagementService.CreateBusinessAsync(dto with { OwnerId = userId }, ct)).ToActionResult();
     }
 
-    [HttpGet("{businessId:guid}")]
+    /*[HttpGet("{businessId:guid}")] 
     [AllowAnonymous]
-    public async Task<ActionResult<BusinessResponseDto>> GetBusinessByIdAsync(
+    public async Task<ActionResult<BusinessResponseDto>> GetBusinessByIdAsync( 
         [FromRoute] Guid businessId,
         CancellationToken ct = default)
     {
         var business = BusinessId.From(businessId);
         return (await _businessManagementService.GetBusinessByIdAsync(business, ct)).ToActionResult();
+    }
+    */
+    
+    [HttpGet("{businessId:guid}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<BusinessShortInfoDto>> GetBusinessByIdAsync(
+        [FromRoute] Guid businessId,
+        CancellationToken ct = default)
+    {
+        var business = BusinessId.From(businessId);
+        return (await _businessManagementService.GetBusinessPage(business, ct)).ToActionResult();
     }
 
     [HttpPost("{businessId:guid}/services")]
@@ -54,18 +65,6 @@ public class BusinessesController : ControllerBase
             ownerId, BusinessId.From(businessId), dto, ct)).ToActionResult();
     }
     
-    [HttpGet]
-    [AllowAnonymous]
-    public async Task<ActionResult<PagedResult<BusinessShortInfoDto>>> GetBusinesses(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 3,
-        [FromQuery] string? city = null,
-        CancellationToken cancellationToken = default)
-    {
-        return (await _businessManagementService.GetBusinessesAsync(page, pageSize, city, cancellationToken))
-            .ToActionResult();
-    }
-
     [HttpPut("{businessId:guid}")]
     public async Task<ActionResult<BusinessResponseDto>> UpdateBusinessInfoAsync(
         Guid businessId,

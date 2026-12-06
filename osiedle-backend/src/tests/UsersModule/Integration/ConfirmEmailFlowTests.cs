@@ -13,7 +13,7 @@ namespace UserModule.Integration;
 public class ConfirmEmailFlowTests : IntegrationTestBase
 {
     [Fact]
-    public async Task ConfirmEmail_ShouldConfirmAddressAndAssignUserRole()
+    public async Task ConfirmEmail_ShouldConfirmAddress()
     {
         const string email = "jan@example.com";
         using var scope = CreateScope();
@@ -65,7 +65,7 @@ public class ConfirmEmailFlowTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task ConfirmEmail_ShouldFail_WhenRoleIsMissing()
+    public async Task ConfirmEmail_ShouldSucceed_WhenRoleIsMissing()
     {
         const string email = "jan@example.com";
         using var scope = CreateScope();
@@ -80,11 +80,10 @@ public class ConfirmEmailFlowTests : IntegrationTestBase
         var identityUser = await userManager.FindByEmailAsync(email);
         var token = await userManager.GenerateEmailConfirmationTokenAsync(identityUser!);
 
-        // RoleService checks RoleExistsAsync first, so a missing role answers a
-        // Result failure instead of letting Identity throw.
+        // Roles are assigned during registration, so confirmation does not depend on them.
         var result = await userService.ConfirmEmailAsync(new ConfirmEmailRequest(email, token));
 
-        result.IsSuccess.Should().BeFalse();
-        result.Error.Should().Be(RoleErrors.AddUserToRoleFailed);
+        result.IsSuccess.Should().BeTrue(result.Error.Description);
+        (await userManager.FindByEmailAsync(email))!.EmailConfirmed.Should().BeTrue();
     }
 }

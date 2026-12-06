@@ -16,10 +16,10 @@ public class NotificationEmailController : ControllerBase
     }
     
     
-    [HttpPost("send-link")]
-    public async Task<IActionResult> SendLinkAsync(string email, string link, CancellationToken ct)
+    [HttpPost("send-code")]
+    public async Task<IActionResult> SendCodeAsync(string email, string code, CancellationToken ct)
     {
-        await _notificationInternalApi.SendVerificationLinkAsync(email, link, ct);
+        await _notificationInternalApi.SendVerificationCodeAsync(email, code, ct);
         return Ok();
     }
 }

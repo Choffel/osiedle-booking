@@ -1,5 +1,7 @@
 ﻿using Business.Application.DTOs;
+using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.Business;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
@@ -39,49 +41,7 @@ public class BusinessRepository : IBusinessRepository
         return business;
     }
     
-    public async Task<PagedResult<BusinessShortInfoDto>> GetBusinessesAsync(
-        int page,
-        int pageSize,
-        string? city = null,
-        CancellationToken ct = default)
-    {
-        var query = _context.Businesses
-            .AsNoTracking();
-
-        if (city is not null)
-            query = query.Where(b => b.Location.City == city);
-        
-        var totalCount = await query.CountAsync(ct);
-        if (totalCount == 0)
-            return new PagedResult<BusinessShortInfoDto>([], 0, page, pageSize);
-        
-        var items = await query
-                .OrderBy(b => b.Name)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .Select(b => new BusinessShortInfoDto(
-                    b.Id.Value,
-                    b.OwnerId.Value,
-                    b.Name,
-                    "https://d375139ucebi94.cloudfront.net/region2/pl/150097/biz_photo/9ce3b7f3d76445d4a52769cba5d256-tommy-barbershop-biz-photo-6582403c3ded446184d893e5a2777a-booksy.jpeg?size=640x427",
-                    5,
-                    b.Description,
-                    new LocationDto(b.Location.City, b.Location.Street)
-                ))
-            .ToListAsync(ct);
-        return new PagedResult<BusinessShortInfoDto>(items, totalCount, page, pageSize);
-    }
     
-    public async Task<IReadOnlyList<BusinessAggregate>> GetBusinessesByCategoryAsync(
-        Domain.Enums.Category category,
-        CancellationToken ct = default)
-    {
-        return await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Category == category)
-            .ToListAsync(ct);
-    }
-
     public Task<bool> EmployeeBelongsToBusinessAsync(
         EmployeeId employeeId, 
         BusinessId businessId, 
@@ -95,25 +55,6 @@ public class BusinessRepository : IBusinessRepository
     {
         return _context.Businesses
             .AnyAsync(b => b.Id == businessId && b.Services.Any(s => s.Id == serviceId), ct);
-    }
-    
-    public async Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct)
-    {
-        var businessDto = await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(s => new BusinessShortInfoDto(
-                s.Id.Value,
-                s.OwnerId.Value,
-                s.Name,
-                "https://d375139ucebi94.cloudfront.net/region2/pl/150097/biz_photo/9ce3b7f3d76445d4a52769cba5d256-tommy-barbershop-biz-photo-6582403c3ded446184d893e5a2777a-booksy.jpeg?size=640x427",
-                5,
-                s.Description,
-                new LocationDto(s.Location.City, s.Location.Street)
-            ))
-            .FirstOrDefaultAsync(ct);
-
-        return businessDto;
     }
 
     public void Add(BusinessAggregate business, CancellationToken ct)

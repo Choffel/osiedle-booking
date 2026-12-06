@@ -21,7 +21,7 @@ public class AuthenticationControllerTests : IClassFixture<ApiFactory>
     private static string UniqueName() => "u" + Guid.NewGuid().ToString("N")[..8];
 
     private Task<HttpResponseMessage> RegisterAsync(string email, string password = "Password1", string? firstName = null) =>
-        _client.PostAsJsonAsync("/api/Authentication/register", new
+        _client.PostAsJsonAsync("/api/Authentication/register-client", new
         {
             firstName = firstName ?? UniqueName(),
             lastName = "Kowalski",
@@ -44,9 +44,10 @@ public class AuthenticationControllerTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task Register_WeakPassword_Returns400WithIdentityCode()
     {
-        var response = await RegisterAsync(UniqueEmail(), password: "abc");
+        // Passes DTO validation (length) but is rejected by Identity's password policy.
+        var response = await RegisterAsync(UniqueEmail(), password: "abcdefgh");
 
-        await response.ShouldFailWithAsync(HttpStatusCode.BadRequest, "IdentityError");
+        await response.ShouldFailWithAsync(HttpStatusCode.BadRequest, "Identity.CreateFailed");
     }
 
     [Fact]

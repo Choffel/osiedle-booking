@@ -13,9 +13,9 @@ public class Employee : AggregateRoot<EmployeeId>
     
     public string LastName { get; private set; }
     
-    public string Position { get; private set; }
+    //  public string? Review { get; private set; }
     
-    public string? Review { get; private set; }
+    public string Position { get; private set; }
     
     public string Email { get; private set; }
 
@@ -35,19 +35,18 @@ public class Employee : AggregateRoot<EmployeeId>
         EmployeeId id, BusinessId? businessId, UserId? userId,
         string firstName, 
         string lastName, 
-        string position, 
-        string? review,
+        string position,
         string email
         ) : base(id)
     {
         BusinessId = businessId;
         UserId = userId;
-        ValidateAndAssign(firstName, lastName, position, review, email);
+        ValidateAndAssign(firstName, lastName, position, email);
     }
     
     public void UpdateInfo(string firstName, string lastName, string position, string? review, string email)
     {
-        ValidateAndAssign(firstName, lastName, position, review, email);
+        ValidateAndAssign(firstName, lastName, position, email);
         UpdatedAt = DateTime.UtcNow; 
     }
 
@@ -81,7 +80,7 @@ public class Employee : AggregateRoot<EmployeeId>
         Status = newStatus;
     }
     
-    private void ValidateAndAssign(string firstName, string lastName, string position, string? review, string email)
+    private void ValidateAndAssign(string firstName, string lastName, string position, string email)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
@@ -91,7 +90,6 @@ public class Employee : AggregateRoot<EmployeeId>
         FirstName = firstName;
         LastName = lastName;
         Position = position;
-        Review = string.IsNullOrWhiteSpace(review) ? null : review;
         Email = NormalizeEmail(email);
     }
 
@@ -101,14 +99,14 @@ public class Employee : AggregateRoot<EmployeeId>
         return email.Trim().ToLowerInvariant();
     }
     
-    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string? review, string email, UserId? userId = null)
+    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string email, UserId? userId = null)
     {
         var employeeId = EmployeeId.New();
-        return new Employee(employeeId, businessId, userId, firstName, lastName, position, review, email);
+        return new Employee(employeeId, businessId, userId, firstName, lastName, position, email);
     }
 
     public static Employee Create(EmployeeId id, BusinessId? businessId, string firstName, string lastName,
-        string position, string? review, string email)
-        => new(id, businessId, null, firstName, lastName, position, review, email);
-
+        string position, string email, UserId? userId = null)
+        => new(id, businessId, userId, firstName, lastName, position, email);
+    
 }

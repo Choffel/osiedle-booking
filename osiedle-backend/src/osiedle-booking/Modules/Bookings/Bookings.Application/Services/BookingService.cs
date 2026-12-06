@@ -7,9 +7,14 @@ using Bookings.Domain.Entities.Booking;
 using Bookings.Domain.Entities.Booking.Enum;
 using Bookings.Domain.Errors;
 using Bookings.Domain.Services;
+using Business.Application.DTOs.BookableServiceDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObject;
+using Business.Domain.ValueObjects;
+using Notifications.Application.DTOs.Booking;
+using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using BusinessId = Bookings.Domain.Entities.Booking.Value_objects.BusinessId;
 
@@ -22,31 +27,35 @@ public class BookingService : IBookingService
     private readonly ISlotCalculator _slotCalculator;
     private readonly IEmployeeInternalApi _employeeInternalApi;
     private readonly IBookableServiceInternalApi _bookableServiceInternalApi;
+    private readonly INotificationInternalApi _notificationInternalApi;
     private readonly IUnitOfWork _unitOfWork;
     
     public BookingService(IBookingRepository bookingRepository, IBookingReadRepository bookingReadRepository,
         ISlotCalculator slotCalculator, IEmployeeInternalApi employeeInternalApi,
-        IBookableServiceInternalApi bookableServiceInternalApi, IUnitOfWork unitOfWork)
+        IBookableServiceInternalApi bookableServiceInternalApi, INotificationInternalApi notificationInternalApi,
+        IUnitOfWork unitOfWork)
     {
         _bookingRepository = bookingRepository;
         _bookingReadRepository = bookingReadRepository;
         _slotCalculator = slotCalculator;
         _employeeInternalApi = employeeInternalApi;
         _bookableServiceInternalApi = bookableServiceInternalApi;
+        _notificationInternalApi = notificationInternalApi;
         _unitOfWork = unitOfWork;
     }
 
     public async Task<Result<IReadOnlyList<TimeSlot>>> GetAvailableSlotsAsync(GetAvailableSlotsRequest request, CancellationToken ct)
     {
         var availableSlots = await _bookingReadRepository.GetByStaffAndDateAsync(StaffId.From(request.StaffId), request.Date, ct);
-
-        var barberWorkHours = TimeSlot.Create(
-            request.Date.ToDateTime(new TimeOnly(9, 0)),
-            request.Date.ToDateTime(new TimeOnly(18, 0)));
-
-        /*var barberWorkHours = await _employeeInternalApi
-            .GetWorkingHoursAsync(EmployeeId.From(request.StaffId),
-                new DateOnly(request.Date.Year, request.Date.Month, request.Date.Day), ct);*/ // TODO поправить во время мерджа
+        
+        var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
+            EmployeeId.From(request.StaffId),
+            request.Date,
+            ct);
+        if (barberWorkHours.IsFailure)
+            return Result<IReadOnlyList<TimeSlot>>.Failure(barberWorkHours.Error);
+        var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
+            barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
         
         var occupiedSlots = availableSlots
             .Where(b => b.Status == BookingStatus.Confirmed)
@@ -58,7 +67,7 @@ public class BookingService : IBookingService
             return Result<IReadOnlyList<TimeSlot>>.Failure(serviceInfo.Error);
 
         var freeSlots = await _slotCalculator.CalculateAvailableSlots(
-            barberWorkHours,
+            timeSlot,
             occupiedSlots,
             serviceInfo.Value.Duration,
             new TimeSpan(0, 10, 0)
@@ -69,22 +78,25 @@ public class BookingService : IBookingService
         return result;
     }
 
-    public async Task<Result> CreateBookingAsync(CreateBookingRequest request, CancellationToken ct)
+    public async Task<Result> CreateBookingAsync(
+        CreateBookingRequest request,
+        ClientId clientId,
+        CancellationToken ct,
+        string clientEmail)
     {
             var slot = TimeSlot.Create(request.StartTime, request.EndTime);
-
-            var day = request.StartTime.Date;
-
-            var barberWorkHours = TimeSlot.Create(  // TODO: Change this when methods from the Business service become available
-                day.AddHours(9),
-                day.AddHours(18)
-            );
-            /*var barberWorkHours = await _employeeInternalApi
-            .GetWorkingHoursAsync(EmployeeId.From(request.StaffId),
-                new DateOnly(request.Date.Year, request.Date.Month, request.Date.Day), ct);*/
-
+            
+            var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
+                EmployeeId.From(request.StaffId),
+                DateOnly.FromDateTime(request.StartTime),
+                ct);
+            if (barberWorkHours.IsFailure)
+                return Result.Failure(barberWorkHours.Error);
+            var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
+                barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
+            
             if(await _bookingRepository.HasOverlappingAsync(StaffId.From(request.StaffId), slot, ct) ||
-               !await _slotCalculator.RelevantSlot(slot, barberWorkHours, ct))
+               !await _slotCalculator.RelevantSlot(slot, timeSlot, ct))
                 return Result.Failure(BookingError.Overlapping);
             
             var serviceInfo = await _bookableServiceInternalApi
@@ -97,7 +109,7 @@ public class BookingService : IBookingService
             var booking = Booking.Create(
                 StaffId.From(request.StaffId),
                 BusinessId.From(request.BusinessId),
-                ClientId.From(request.ClientId),
+                clientId,
                 ServiceId.From(request.ServiceId),
                 slot,
                 moneyMok
@@ -106,7 +118,41 @@ public class BookingService : IBookingService
             _bookingRepository.Add(booking);
             
             await _unitOfWork.SaveChangesAsync(ct);
+
+            if (!string.IsNullOrWhiteSpace(clientEmail))
+            {
+                await SendBookingConfirmationAsync(clientEmail, request.StaffId, slot, serviceInfo.Value, ct);
+            }
+
             return Result.Success();
+    }
+
+    private async Task SendBookingConfirmationAsync(
+        string clientEmail,
+        Guid staffId,
+        TimeSlot slot,
+        ServiceShortInfoDto serviceInfo,
+        CancellationToken ct)
+    {
+        var employeeName = "Specjalista";
+
+        var employeeInfo = await _employeeInternalApi.GetShortInfoAsync(EmployeeId.From(staffId), ct);
+        if (employeeInfo.IsSuccess)
+        {
+            var fullName = $"{employeeInfo.Value.FirstName} {employeeInfo.Value.LastName}".Trim();
+            if (!string.IsNullOrWhiteSpace(fullName))
+                employeeName = fullName;
+        }
+
+        await _notificationInternalApi.SendBookingConfirmationAsync(
+            clientEmail,
+            new BookingConfirmationDto(
+                serviceInfo.ServiceName,
+                employeeName,
+                slot.Start,
+                slot.End,
+                serviceInfo.Price),
+            ct);
     }
 
     public async Task<Result<IReadOnlyCollection<MyReservationDTO>>> GetMyReservationsAsync(ClientId clientId, CancellationToken ct)

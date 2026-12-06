@@ -6,6 +6,5 @@ public record EmployeeResponseDto(
     string FirstName,
     string LastName,
     string Position,
-    string? Review,
     string Email
     );

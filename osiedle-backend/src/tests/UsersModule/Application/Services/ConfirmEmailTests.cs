@@ -41,12 +41,9 @@ public class ConfirmEmailTests
             Mock.Of<ILogger<AuthService>>(),
             _roleServiceMock.Object,
             _tokenServiceMock.Object,
-            _userContextMock.Object,
             _unitOfWorkMock.Object,
             _userRepositoryMock.Object,
-            _jwtTokenGeneratorMock.Object,
-            Mock.Of<INotificationInternalApi>(),
-            Mock.Of<IConfiguration>());
+            Mock.Of<INotificationInternalApi>());
     }
 
     private static IdentityUserDto KnownUser(Guid id) =>
@@ -93,7 +90,7 @@ public class ConfirmEmailTests
     }
 
     [Fact]
-    public async Task ConfirmEmail_ShouldFail_WhenRoleAssignmentFails()
+    public async Task ConfirmEmail_ShouldNotAssignRole_WhenTokenIsValid()
     {
         var userId = Guid.NewGuid();
         var request = new ConfirmEmailRequest("jan@example.com", "good-token");
@@ -104,18 +101,17 @@ public class ConfirmEmailTests
         _identityEmailMock
             .Setup(s => s.ConfirmEmailAsync(UserId.From(userId), request.Token, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
-        _roleServiceMock
-            .Setup(s => s.AddToRoleAsync(UserId.From(userId), UserRoles.User, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Failure(RoleErrors.AddUserToRoleFailed));
 
         var result = await _authService.ConfirmEmailAsync(request);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Error.Should().Be(RoleErrors.AddUserToRoleFailed);
+        // Roles are assigned during registration, not during email confirmation.
+        result.IsSuccess.Should().BeTrue(result.Error.Description);
+        _roleServiceMock.Verify(
+            s => s.AddToRoleAsync(It.IsAny<UserId>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
-    public async Task ConfirmEmail_ShouldSucceedAndAssignUserRole_WhenTokenIsValid()
+    public async Task ConfirmEmail_ShouldSucceed_WhenTokenIsValid()
     {
         var userId = Guid.NewGuid();
         var request = new ConfirmEmailRequest("jan@example.com", "good-token");
@@ -125,15 +121,12 @@ public class ConfirmEmailTests
             .ReturnsAsync(Result<IdentityUserDto>.Success(KnownUser(userId)));
         _identityEmailMock
             .Setup(s => s.ConfirmEmailAsync(UserId.From(userId), request.Token, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success());
-        _roleServiceMock
-            .Setup(s => s.AddToRoleAsync(UserId.From(userId), UserRoles.User, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Success());
 
         var result = await _authService.ConfirmEmailAsync(request);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
-        _roleServiceMock.Verify(
-            s => s.AddToRoleAsync(UserId.From(userId), UserRoles.User, It.IsAny<CancellationToken>()), Times.Once);
+        _identityEmailMock.Verify(
+            s => s.ConfirmEmailAsync(UserId.From(userId), request.Token, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

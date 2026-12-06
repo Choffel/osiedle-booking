@@ -1,7 +1,5 @@
 using Business.Application.Interfaces;
 using Business.Application.Interfaces.Business;
-using Business.Application.Interfaces.Categories.Services;
-using Business.Application.Services.CategoryServices;
 using Business.Infrastructure.Persistence;
 using Business.Infrastructure.Repositories.Business;
 using Business.Infrastructure.UnitOtWork;
@@ -26,7 +24,6 @@ public abstract class IntegrationTestBase : IDisposable
         services.AddDbContext<BusinessDbContext>(options => options.UseSqlite(_connection));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IBusinessRepository, BusinessRepository>();
-        services.AddScoped<ICategoryService, CategoryService>();
 
         Provider = services.BuildServiceProvider();
 
@@ -35,9 +32,6 @@ public abstract class IntegrationTestBase : IDisposable
     }
 
     protected IServiceScope CreateScope() => Provider.CreateScope();
-
-    protected static ICategoryService Service(IServiceScope scope) =>
-        scope.ServiceProvider.GetRequiredService<ICategoryService>();
 
     protected static BusinessDbContext Db(IServiceScope scope) =>
         scope.ServiceProvider.GetRequiredService<BusinessDbContext>();

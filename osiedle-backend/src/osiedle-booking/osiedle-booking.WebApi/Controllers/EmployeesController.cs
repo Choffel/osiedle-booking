@@ -43,6 +43,19 @@ public class EmployeesController : ControllerBase
         return (await _employeeManagementService.GetAllEmployeesByBusinessIdAsync(business, ct)).ToActionResult();
     }
 
+    /// <summary>
+    /// Public list of active employees for a business. Does not expose emails.
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("public/{businessId:guid}")]
+    public async Task<ActionResult<IReadOnlyCollection<EmployeePublicDto>>> GetPublicEmployeesByBusinessIdAsync(
+        Guid businessId,
+        CancellationToken ct = default)
+    {
+        var business = BusinessId.From(businessId);
+        return (await _employeeManagementService.GetPublicEmployeesByBusinessIdAsync(business, ct)).ToActionResult();
+    }
+
     [HttpPut("{employeeId:guid}/profile")]
     public async Task<ActionResult> UpdateProfileAsync(
         Guid employeeId,

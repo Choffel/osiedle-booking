@@ -3,6 +3,7 @@ using Bookings.Application.Abstractions.Repositories;
 using Bookings.Application.Abstractions.Services;
 using Bookings.Application.DTOs;
 using Bookings.Application.Services;
+using Bookings.Domain.Entities.Booking.Value_objects;
 using Bookings.Domain.Services;
 using Bookings.Infrastructure.Data;
 using Bookings.Infrastructure.Repositories;
@@ -17,6 +18,8 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Notifications.Application.DTOs.Booking;
+using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.Interfaces;
 
@@ -48,7 +51,7 @@ public sealed class FakeBookableServiceApi : IBookableServiceInternalApi
 
     public Task<Result<ServiceShortInfoDto>> GetServiceInfoAsync(BookableServiceId id, CancellationToken ct = default) =>
         Task.FromResult(Result<ServiceShortInfoDto>.Success(
-            new ServiceShortInfoDto(id.Value, Guid.Empty, Business.Domain.Enums.Category.Haircut, "Test service", Price, Duration)));
+            new ServiceShortInfoDto(id.Value, Guid.Empty, "Test service", Price, Duration)));
 
     public Task<Result<IReadOnlyCollection<ServiceShortInfoDto>>> GetServicesByEmployeeAsync(
         EmployeeId employeeId, CancellationToken ct = default) =>
@@ -69,11 +72,31 @@ public sealed class FakeEmployeeInternalApi : IEmployeeInternalApi
         throw new NotSupportedException("Not used by the booking flows under test.");
 
     public Task<Result<EmployeeShortInfoDto>> GetShortInfoAsync(EmployeeId employeeId, CancellationToken ct = default) =>
-        throw new NotSupportedException("Not used by the booking flows under test.");
+        Task.FromResult(Result<EmployeeShortInfoDto>.Success(
+            new EmployeeShortInfoDto(employeeId.Value, "Test", "Employee", "Barber", string.Empty)));
 
-    public Task<Result<IReadOnlyCollection<WorkingHoursDto>>> GetWorkingHoursAsync(
+    public Task<Result<WorkingHoursDto>> GetWorkingHoursAsync(
         EmployeeId employeeId, DateOnly date, CancellationToken ct) =>
-        throw new NotSupportedException("Not used by the booking flows under test.");
+        Task.FromResult(Result<WorkingHoursDto>.Success(
+            new WorkingHoursDto(date, new TimeOnly(9, 0), new TimeOnly(18, 0))));
+}
+
+/// <summary>
+/// Captures outbound notifications so flows can assert on what would have been emailed
+/// without touching SMTP.
+/// </summary>
+public sealed class FakeNotificationInternalApi : INotificationInternalApi
+{
+    public List<(string Email, BookingConfirmationDto Booking)> BookingConfirmations { get; } = [];
+
+    public Task SendVerificationCodeAsync(string email, string code, CancellationToken ct) =>
+        Task.CompletedTask;
+
+    public Task SendBookingConfirmationAsync(string email, BookingConfirmationDto booking, CancellationToken ct)
+    {
+        BookingConfirmations.Add((email, booking));
+        return Task.CompletedTask;
+    }
 }
 
 public abstract class IntegrationTestBase : IDisposable
@@ -87,6 +110,7 @@ public abstract class IntegrationTestBase : IDisposable
     protected static readonly Guid Client = Guid.Parse("44444444-4444-4444-4444-444444444444");
     protected static readonly Guid OtherClient = Guid.Parse("55555555-5555-5555-5555-555555555555");
     protected static readonly Guid Service = Guid.Parse("66666666-6666-6666-6666-666666666666");
+    protected const string ClientEmail = "client@example.com";
 
     private readonly SqliteConnection _connection;
     protected readonly ServiceProvider Provider;
@@ -108,6 +132,8 @@ public abstract class IntegrationTestBase : IDisposable
         services.AddScoped<FakeBookableServiceApi>();
         services.AddScoped<IBookableServiceInternalApi>(sp => sp.GetRequiredService<FakeBookableServiceApi>());
         services.AddSingleton<IEmployeeInternalApi, FakeEmployeeInternalApi>();
+        services.AddSingleton<FakeNotificationInternalApi>();
+        services.AddSingleton<INotificationInternalApi>(sp => sp.GetRequiredService<FakeNotificationInternalApi>());
         services.AddScoped<IBookingService, BookingService>();
 
         Provider = services.BuildServiceProvider();
@@ -118,11 +144,14 @@ public abstract class IntegrationTestBase : IDisposable
 
     protected IServiceScope CreateScope() => Provider.CreateScope();
 
+    protected FakeNotificationInternalApi Notifications =>
+        Provider.GetRequiredService<FakeNotificationInternalApi>();
+
     protected static DateTime At(int hour, int minute) =>
         TestDate.ToDateTime(new TimeOnly(hour, minute));
 
-    protected static CreateBookingRequest Request(DateTime start, DateTime end, Guid? staff = null, Guid? client = null) =>
-        new(Business, client ?? Client, staff ?? Staff, Service, start, end);
+    protected static CreateBookingRequest Request(DateTime start, DateTime end, Guid? staff = null) =>
+        new(Business, staff ?? Staff, Service, start, end);
 
     protected static GetAvailableSlotsRequest SlotsRequest(Guid? staff = null) =>
         new(staff ?? Staff, Service, TestDate);
@@ -130,7 +159,8 @@ public abstract class IntegrationTestBase : IDisposable
     protected async Task<Guid> CreateBookingAsync(
         IBookingService bookingService, DateTime start, DateTime end, Guid? staff = null, Guid? client = null)
     {
-        var result = await bookingService.CreateBookingAsync(Request(start, end, staff, client), CancellationToken.None);
+        var result = await bookingService.CreateBookingAsync(
+            Request(start, end, staff), ClientId.From(client ?? Client), CancellationToken.None, ClientEmail);
         result.IsSuccess.Should().BeTrue("booking creation must succeed, error: {0}", result.Error.Description);
 
         using var scope = CreateScope();

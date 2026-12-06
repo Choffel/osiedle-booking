@@ -1,6 +1,10 @@
+using Notifications.Application.DTOs.Booking;
+
 namespace Notifications.Application.Interfaces;
 
 public interface INotificationInternalApi
 {
-    Task SendVerificationLinkAsync(string email, string link, CancellationToken ct);
+    Task SendVerificationCodeAsync(string email, string code, CancellationToken ct);
+
+    Task SendBookingConfirmationAsync(string email, BookingConfirmationDto booking, CancellationToken ct);
 }
