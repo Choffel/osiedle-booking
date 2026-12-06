@@ -3,6 +3,7 @@ using Bookings.Application.Abstractions.Services;
 using Bookings.Application.DTOs;
 using Bookings.Domain.Entities.Booking.Value_objects;
 using Bookings.Application.Abstractions.Repositories;
+using Bookings.Application.ExtensionMethods;
 using Bookings.Domain.Entities.Booking;
 using Bookings.Domain.Entities.Booking.Enum;
 using Bookings.Domain.Errors;
@@ -122,6 +123,18 @@ public class BookingService : IBookingService
             )));
 
         return Result<IReadOnlyCollection<MyReservationDTO>>.Success(response);
+    }
+
+    public async Task<Result<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
+        BusinessId businessId, CancellationToken ct)
+    {
+        var bookings = await _bookingReadRepository.GetByBusinessIdAsync(businessId, ct);
+
+        var response = bookings
+            .Select(booking => booking.ToBusinessBookingDto())
+            .ToList();
+
+        return Result<IReadOnlyCollection<BusinessBookingDto>>.Success(response);
     }
 
     public async Task<Result> CancelBookingAsync(CancelBookingRequest request, ClientId clientId, CancellationToken ct)

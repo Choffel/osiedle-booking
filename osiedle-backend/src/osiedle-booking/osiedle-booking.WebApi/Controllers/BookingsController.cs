@@ -51,6 +51,15 @@ public class BookingsController : ControllerBase
     }
 
     [Authorize]
+    [HttpGet("business/{businessId:guid}")]
+    public async Task<ActionResult<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
+        Guid businessId,
+        CancellationToken ct)
+    {
+        return (await _bookingService.GetBusinessBookingsAsync(BusinessId.From(businessId), ct)).ToActionResult();
+    }
+
+    [Authorize]
     [HttpDelete("reservations")]
     public async Task<ActionResult> CancelBookingByIdAsync(CancelBookingRequest request, CancellationToken ct)
     {

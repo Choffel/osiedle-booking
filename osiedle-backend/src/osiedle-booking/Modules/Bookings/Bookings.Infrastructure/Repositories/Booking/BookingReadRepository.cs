@@ -31,4 +31,13 @@ public class BookingReadRepository : IBookingReadRepository
             .AsNoTracking()
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<Domain.Entities.Booking.Booking>> GetByBusinessIdAsync(BusinessId businessId,
+        CancellationToken ct = default)
+    {
+        return await _dbContext.Bookings.Where(b => b.BusinessId == businessId)
+            .OrderBy(b => b.Slot.Start)
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
 }
