@@ -46,7 +46,7 @@ public class EmployeeInternalApi : IEmployeeInternalApi
         return Result.Success(shortInfo);
     }
     
-    public async Task<Result<IReadOnlyCollection<WorkingHoursDto>>> GetWorkingHoursAsync(
+    public async Task<Result<WorkingHoursDto>> GetWorkingHoursAsync(
         EmployeeId employeeId, 
         DateOnly date, 
         CancellationToken ct = default)
@@ -54,24 +54,21 @@ public class EmployeeInternalApi : IEmployeeInternalApi
         var employeeExists = await _employeeRepository.ExistsEmployeeAsync(employeeId, ct);
         if (!employeeExists)
         {
-            return Result.Failure<IReadOnlyCollection<WorkingHoursDto>>(EmployeeErrors.NotFound);
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
         
         var workingHours = await _employeeWorkingHoursRepository.GetWorkingHoursByDateAsync(employeeId, date, ct);
         
         if (workingHours is null)
         {
-            return Result.Success<IReadOnlyCollection<WorkingHoursDto>>([]);
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
         
-        IReadOnlyCollection<WorkingHoursDto> result =
-        [
-            new WorkingHoursDto(
-                workingHours.Date, 
-                workingHours.StartTime, 
-                workingHours.EndTime)
-        ];
-
+        var result = new WorkingHoursDto(
+            workingHours.Date,
+            workingHours.StartTime,
+            workingHours.EndTime);
+        
         return Result.Success(result);
     }
 }
