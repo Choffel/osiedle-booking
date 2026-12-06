@@ -36,8 +36,9 @@ public class BookingsController : ControllerBase
     public async Task<ActionResult> CreateBookingAsync([FromQuery]  CreateBookingRequest request, CancellationToken ct)
     {
         var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        var email = User.FindFirstValue(ClaimTypes.Email);
         
-        var result = await _bookingService.CreateBookingAsync(request, ClientId.From(userId), ct);
+        var result = await _bookingService.CreateBookingAsync(request, ClientId.From(userId), ct, email);
         return result.ToActionResult();
     }
     
