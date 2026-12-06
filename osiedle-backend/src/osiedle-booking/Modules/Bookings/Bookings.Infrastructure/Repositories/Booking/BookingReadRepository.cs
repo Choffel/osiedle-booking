@@ -40,4 +40,20 @@ public class BookingReadRepository : IBookingReadRepository
             .AsNoTracking()
             .ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<Domain.Entities.Booking.Booking>> GetByBusinessIdAndDateRangeAsync(BusinessId businessId, 
+        DateOnly startDate, DateOnly endDate,
+        CancellationToken ct = default)
+    {
+        var start = startDate.ToDateTime(TimeOnly.MinValue);
+        var endExclusive = endDate.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        
+
+        return await _dbContext.Bookings
+            .Where(b => b.BusinessId == businessId
+                        && b.Slot.Start >= start
+                        && b.Slot.Start < endExclusive)
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
 }

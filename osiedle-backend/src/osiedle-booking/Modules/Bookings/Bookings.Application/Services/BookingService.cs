@@ -126,13 +126,12 @@ public class BookingService : IBookingService
     }
 
     public async Task<Result<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
-        BusinessId businessId, CancellationToken ct)
+        BusinessId businessId,DateOnly startDay,DateOnly endDay, CancellationToken ct)
     {
-        var bookings = await _bookingReadRepository.GetByBusinessIdAsync(businessId, ct);
+        var bookings = await _bookingReadRepository.GetByBusinessIdAndDateRangeAsync(businessId, startDay, endDay, ct);
 
-        var response = bookings
-            .Select(booking => booking.ToBusinessBookingDto())
-            .ToList();
+        var response = new List<BusinessBookingDto>(
+            bookings.Select(booking => booking.ToBusinessBookingDto()));
 
         if (response is null)
         {

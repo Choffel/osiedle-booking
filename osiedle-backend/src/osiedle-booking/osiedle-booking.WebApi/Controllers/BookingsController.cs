@@ -53,10 +53,11 @@ public class BookingsController : ControllerBase
     [HttpGet("business/{businessId:guid}")]
     public async Task<ActionResult<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
         Guid businessId,
+        DateOnly startDay,
+        DateOnly endDay,
         CancellationToken ct)
     {
-        
-        return (await _bookingService.GetBusinessBookingsAsync(BusinessId.From(businessId), ct)).ToActionResult();
+        return (await _bookingService.GetBusinessBookingsAsync(BusinessId.From(businessId),startDay, endDay, ct)).ToActionResult();
     }
 
     [Authorize]
