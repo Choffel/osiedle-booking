@@ -6,8 +6,12 @@ import {MainLayoutComponent} from './core/layouts/main-layout/main-layout';
 import {AuthLayoutComponent} from './core/layouts/auth-layout/auth-layout';
 import { UserFlowPageComponent } from './features/auth/pages/user-flow/user-flow';
 import { LoginPageComponent } from './features/auth/pages/login-page/login-page';
+import { AdminPanelPageComponent } from './features/admin-panel/pages/admin-panel-page/admin-panel-page';
+import { ClientsPageComponent } from './features/admin-panel/pages/clients-page/clients-page';
 
 export const routes: Routes = [
+  { path: 'admin/calendar', component: AdminPanelPageComponent },
+  { path: 'admin/clients', component: ClientsPageComponent },
   {
     path: '',
     component: MainLayoutComponent,

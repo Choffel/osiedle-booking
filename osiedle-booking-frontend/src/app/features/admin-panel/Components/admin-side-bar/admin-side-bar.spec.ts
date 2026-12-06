@@ -1,15 +1,29 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { AdminSideBar } from './admin-side-bar';
+
+@Component({ template: '' })
+class AdminRouteStub {}
 
 describe('AdminSideBar', () => {
   let component: AdminSideBar;
   let fixture: ComponentFixture<AdminSideBar>;
+  let router: Router;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AdminSideBar],
+      providers: [
+        provideRouter([
+          { path: 'admin/calendar', component: AdminRouteStub },
+          { path: 'admin/clients', component: AdminRouteStub },
+        ]),
+      ],
     }).compileComponents();
 
+    router = TestBed.inject(Router);
+    await router.navigateByUrl('/admin/calendar');
     fixture = TestBed.createComponent(AdminSideBar);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -29,5 +43,13 @@ describe('AdminSideBar', () => {
     );
     expect(sidebar.textContent).toContain('Klienci');
     expect(sidebar.querySelectorAll('.navigation-link')).toHaveLength(4);
+  });
+
+  it('marks the clients tab active when navigating to the clients page', async () => {
+    await router.navigateByUrl('/admin/clients');
+    fixture.detectChanges();
+
+    const sidebar = fixture.nativeElement as HTMLElement;
+    expect(sidebar.querySelector('[aria-current="page"]')?.textContent).toContain('Klienci');
   });
 });
