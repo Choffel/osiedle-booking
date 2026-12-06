@@ -83,24 +83,6 @@ public class Business : AggregateRoot<BusinessId>
         _employeeIds.Add(employeeId);
     }
     
-    public void UpdateInfo(string newName, string newDescription, Location newLocation)
-    {
-        if (string.IsNullOrWhiteSpace(newName))
-            throw new ArgumentException("New business name cannot be empty.", nameof(newName));
-        
-        if (string.IsNullOrWhiteSpace(newDescription))
-            throw new ArgumentException("New business description cannot be empty.", nameof(newDescription));
-
-        if (string.IsNullOrWhiteSpace(newLocation.City) || string.IsNullOrWhiteSpace(newLocation.Street))
-            throw new ArgumentException("New business location cannot be empty.", nameof(newLocation));
-
-        Name = newName;
-        Location = newLocation;
-        Description = newDescription;
-        UpdatedAt = DateTime.UtcNow;
-    }
-    
-    
     public void ChangeName(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))
