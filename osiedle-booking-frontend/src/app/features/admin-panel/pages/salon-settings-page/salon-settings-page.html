@@ -1,0 +1,177 @@
+<div class="settings-shell">
+  <app-admin-side-bar />
+
+  <div class="settings-main">
+    <header class="salon-topbar">
+      <p><span>SALON</span> / Kosa &amp; Brzytwa Barber Studio</p>
+      <img
+        src="/telegram-cloud-photo-size-2-5296327831916847120-x.jpg"
+        alt="Profil właściciela salonu"
+      />
+    </header>
+
+    <main class="settings-content">
+      <header class="page-heading">
+        <h1>Ustawienia salonu</h1>
+        <p>Zarządzaj podstawowymi informacjami, zdjęciem oraz godzinami otwarcia swojego salonu.</p>
+      </header>
+
+      <form class="settings-card profile-card" (submit)="$event.preventDefault(); saveProfile()">
+        <h2>Informacje podstawowe i zdjęcie</h2>
+
+        <label class="form-field">
+          <span>Nazwa salonu</span>
+          <input
+            type="text"
+            autocomplete="organization"
+            [value]="salonName"
+            (input)="updateTextField('salonName', $event)"
+          />
+        </label>
+
+        <label class="form-field">
+          <span>Opis salonu</span>
+          <textarea
+            rows="3"
+            [value]="description"
+            (input)="updateTextField('description', $event)"
+          ></textarea>
+        </label>
+
+        <div class="address-fields">
+          <label class="form-field">
+            <span>Miasto</span>
+            <select [value]="city" (change)="updateCity($event)">
+              <option>Warszawa</option>
+              <option>Kraków</option>
+              <option>Wrocław</option>
+              <option>Poznań</option>
+              <option>Gdańsk</option>
+              <option>Lublin</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Ulica i numer</span>
+            <input
+              type="text"
+              autocomplete="street-address"
+              [value]="address"
+              (input)="updateTextField('address', $event)"
+            />
+          </label>
+        </div>
+
+        <div class="form-field photo-field">
+          <span>Zdjęcie salonu</span>
+          <div class="photo-upload">
+            @if (salonPhoto) {
+              <img class="salon-photo" [src]="salonPhoto" alt="Zdjęcie salonu" />
+            } @else {
+              <div
+                class="salon-photo salon-photo-placeholder"
+                role="img"
+                aria-label="Podgląd zdjęcia salonu"
+              >
+                <span class="photo-window"></span>
+                <span class="photo-chair"></span>
+                <span class="photo-plant"></span>
+              </div>
+            }
+            <div class="photo-upload-copy">
+              <label class="outline-button" for="salon-photo-input">Zmień zdjęcie</label>
+              <p>Zalecany format: JPG lub PNG, min. 800×600 px</p>
+              <input
+                id="salon-photo-input"
+                class="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png"
+                (change)="handlePhotoUpload($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          @if (profileStatus) {
+            <span
+              class="save-status"
+              [class.is-error]="
+                profileStatus.startsWith('Uzupełnij') || profileStatus.startsWith('Wybierz')
+              "
+              role="status"
+              >{{ profileStatus }}</span
+            >
+          }
+          <button class="primary-button" type="submit">Zapisz dane</button>
+        </div>
+      </form>
+
+      <section class="settings-card hours-card" aria-labelledby="hours-title">
+        <h2 id="hours-title">Godziny otwarcia</h2>
+
+        <div class="hours-list">
+          @for (day of openingDays; track day.name) {
+            <div class="hours-row" [class.is-closed]="!day.enabled">
+              <span class="day-name">{{ day.name }}</span>
+              <button
+                class="switch"
+                [class.is-on]="day.enabled"
+                [attr.aria-label]="(day.enabled ? 'Zamknij' : 'Otwórz') + ' salon: ' + day.name"
+                [attr.aria-pressed]="day.enabled"
+                type="button"
+                (click)="toggleDay(day)"
+              >
+                <span></span>
+              </button>
+
+              @if (day.enabled) {
+                <div class="time-range">
+                  <label class="visually-hidden" [for]="'opens-' + $index"
+                    >Otwarcie: {{ day.name }}</label
+                  >
+                  <select
+                    [id]="'opens-' + $index"
+                    [value]="day.opensAt"
+                    (change)="updateOpeningTime(day, 'opensAt', $event)"
+                  >
+                    @for (time of openingTimeOptions; track time) {
+                      <option [value]="time">{{ formatTime(time) }}</option>
+                    }
+                  </select>
+                  <span aria-hidden="true">–</span>
+                  <label class="visually-hidden" [for]="'closes-' + $index"
+                    >Zamknięcie: {{ day.name }}</label
+                  >
+                  <select
+                    [id]="'closes-' + $index"
+                    [value]="day.closesAt"
+                    (change)="updateOpeningTime(day, 'closesAt', $event)"
+                  >
+                    @for (time of openingTimeOptions; track time) {
+                      <option [value]="time">{{ formatTime(time) }}</option>
+                    }
+                  </select>
+                </div>
+              } @else {
+                <span class="closed-badge">Zamknięte</span>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="hours-footer">
+          @if (hoursStatus) {
+            <span
+              class="save-status"
+              [class.is-error]="hoursStatus.startsWith('Godzina')"
+              role="status"
+              >{{ hoursStatus }}</span
+            >
+          }
+          <button class="primary-button" type="button" (click)="saveHours()">Zapisz godziny</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

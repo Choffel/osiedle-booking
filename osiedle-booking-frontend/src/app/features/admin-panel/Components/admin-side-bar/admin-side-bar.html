@@ -57,7 +57,32 @@
         <span>Kalendarz i wizyty</span>
       </a>
 
-      <a class="navigation-link" href="/admin/settings">
+      <a
+        class="navigation-link"
+        routerLink="/admin/clients"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5" />
+          <path
+            d="M2.5 16a5.5 5.5 0 0 1 11 0M14 4.2a3 3 0 0 1 0 5.8m1 2.2a4.5 4.5 0 0 1 2.5 3.8"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-width="1.5"
+          />
+        </svg>
+        <span>Klienci</span>
+      </a>
+
+      <a
+        class="navigation-link"
+        routerLink="/admin/settings"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
         <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path
             d="M10 3.1 11.2 4l1.5-.2.8-1 1.7.8-.1 1.3 1.1 1.1 1.3-.1.8 1.7-1 .8.2 1.5.9 1.1-.8 1.7-1.3-.1-1.1 1.1.1 1.3-1.7.8-.8-1-1.5.2-1.1.9-1.7-.8.1-1.3-1.1-1.1-1.3.1-.8-1.7 1-.8-.2-1.5-.9-1.1.8-1.7 1.3.1 1.1-1.1-.1-1.3 1.7-.8L10 3.1Z"
@@ -84,25 +109,6 @@
           <circle cx="8" cy="14.5" r="1" fill="currentColor" />
         </svg>
         <span>Usługi i cennik</span>
-      </a>
-
-      <a
-        class="navigation-link"
-        routerLink="/admin/clients"
-        routerLinkActive="is-active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-      >
-        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <circle cx="8" cy="6.5" r="3" stroke="currentColor" stroke-width="1.5" />
-          <path
-            d="M2.5 16a5.5 5.5 0 0 1 11 0M14 4.2a3 3 0 0 1 0 5.8m1 2.2a4.5 4.5 0 0 1 2.5 3.8"
-            stroke="currentColor"
-            stroke-linecap="round"
-            stroke-width="1.5"
-          />
-        </svg>
-        <span>Klienci</span>
       </a>
     </nav>
   </div>
