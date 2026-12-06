@@ -8,6 +8,7 @@ using Bookings.Domain.Entities.Booking.Enum;
 using Bookings.Domain.Errors;
 using Bookings.Domain.Services;
 using Business.Application.DTOs.BookableServiceDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObject;
@@ -46,14 +47,15 @@ public class BookingService : IBookingService
     public async Task<Result<IReadOnlyList<TimeSlot>>> GetAvailableSlotsAsync(GetAvailableSlotsRequest request, CancellationToken ct)
     {
         var availableSlots = await _bookingReadRepository.GetByStaffAndDateAsync(StaffId.From(request.StaffId), request.Date, ct);
-
-        var barberWorkHours = TimeSlot.Create(
-            request.Date.ToDateTime(new TimeOnly(9, 0)),
-            request.Date.ToDateTime(new TimeOnly(18, 0)));
-
-        /*var barberWorkHours = await _employeeInternalApi
-            .GetWorkingHoursAsync(EmployeeId.From(request.StaffId),
-                new DateOnly(request.Date.Year, request.Date.Month, request.Date.Day), ct);*/ // TODO поправить во время мерджа
+        
+        var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
+            EmployeeId.From(request.StaffId),
+            request.Date,
+            ct);
+        if (barberWorkHours.IsFailure)
+            return Result<IReadOnlyList<TimeSlot>>.Failure(barberWorkHours.Error);
+        var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
+            barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
         
         var occupiedSlots = availableSlots
             .Where(b => b.Status == BookingStatus.Confirmed)
@@ -65,7 +67,7 @@ public class BookingService : IBookingService
             return Result<IReadOnlyList<TimeSlot>>.Failure(serviceInfo.Error);
 
         var freeSlots = await _slotCalculator.CalculateAvailableSlots(
-            barberWorkHours,
+            timeSlot,
             occupiedSlots,
             serviceInfo.Value.Duration,
             new TimeSpan(0, 10, 0)
@@ -88,13 +90,10 @@ public class BookingService : IBookingService
                 EmployeeId.From(request.StaffId),
                 DateOnly.FromDateTime(request.StartTime),
                 ct);
-            
             if (barberWorkHours.IsFailure)
                 return Result.Failure(barberWorkHours.Error);
-            
-            var timeSlot = TimeSlot.Create(
-                request.StartTime.Date.Add(barberWorkHours.Value.StartTime.ToTimeSpan()),
-                request.StartTime.Date.Add(barberWorkHours.Value.EndTime.ToTimeSpan()));
+            var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
+                barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
             
             if(await _bookingRepository.HasOverlappingAsync(StaffId.From(request.StaffId), slot, ct) ||
                !await _slotCalculator.RelevantSlot(slot, timeSlot, ct))

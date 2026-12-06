@@ -13,11 +13,13 @@ public class SmokeTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task Host_Starts_And_AvailableSlots_ReturnsFullSchedule()
     {
+        var date = new DateOnly(2026, 12, 1);
         var serviceId = await _factory.SeedBookableServiceAsync();
+        await _factory.SeedBookingStaffAvailabilityAsync(date);
         using var client = _factory.CreateClient();
 
         var response = await client.GetAsync(
-            $"/api/Bookings/available-slots?staffId={Guid.NewGuid()}&serviceId={serviceId}&date=2026-12-01");
+            $"/api/Bookings/available-slots?staffId={ApiFactory.BookingStaffId}&serviceId={serviceId}&date={date:yyyy-MM-dd}");
 
         var body = await response.Content.ReadAsStringAsync();
         response.StatusCode.Should().Be(System.Net.HttpStatusCode.OK, "body: {0}", body);
