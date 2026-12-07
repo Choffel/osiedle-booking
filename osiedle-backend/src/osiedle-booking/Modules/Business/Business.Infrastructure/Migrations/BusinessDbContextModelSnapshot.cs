@@ -196,10 +196,7 @@ namespace Business.Infrastructure.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("BusinessId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("EmployeeId")
+                    b.Property<Guid>("EmployeeId")
                         .HasColumnType("uuid");
 
                     b.Property<TimeOnly>("EndTime")
@@ -213,15 +210,10 @@ namespace Business.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BusinessId", "Date")
-                        .IsUnique();
-
                     b.HasIndex("EmployeeId", "Date")
                         .IsUnique();
 
-                    b.ToTable("WorkingHours", t => t.HasCheckConstraint(
-                        "CK_WorkingHours_Owner",
-                        "(\"EmployeeId\" IS NOT NULL AND \"BusinessId\" IS NULL) OR (\"EmployeeId\" IS NULL AND \"BusinessId\" IS NOT NULL)"));
+                    b.ToTable("WorkingHours", (string)null);
                 });
 
             modelBuilder.Entity("Business.Domain.Entities.BookableService", b =>
@@ -237,18 +229,8 @@ namespace Business.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Business.Domain.Entities.WorkingHours", b =>
-                {
-                    b.HasOne("Business.Domain.Aggregates.Business", null)
-                        .WithMany("WorkingHours")
-                        .HasForeignKey("BusinessId")
-                        .OnDelete(DeleteBehavior.Cascade);
-                });
-
             modelBuilder.Entity("Business.Domain.Aggregates.Business", b =>
                 {
-                    b.Navigation("WorkingHours");
-
                     b.Navigation("Services");
                 });
 

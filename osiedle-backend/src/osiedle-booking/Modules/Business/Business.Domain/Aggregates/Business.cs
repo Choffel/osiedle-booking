@@ -16,9 +16,6 @@ public class Business : AggregateRoot<BusinessId>
     
     private readonly List<BookableService> _services = new();
     public IReadOnlyList<BookableService> Services => _services;
-
-    private readonly List<WorkingHours> _workingHours = new();
-    public IReadOnlyCollection<WorkingHours> WorkingHours => _workingHours.AsReadOnly();
     
     private readonly List<EmployeeId> _employeeIds = new();
     public IReadOnlyList<EmployeeId> EmployeeIds => _employeeIds.AsReadOnly();
@@ -85,7 +82,7 @@ public class Business : AggregateRoot<BusinessId>
 
         _employeeIds.Add(employeeId);
     }
-
+    
     public void UpdateInfo(string newName, string newDescription, Location newLocation)
     {
         if (string.IsNullOrWhiteSpace(newName))
