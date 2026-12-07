@@ -39,6 +39,21 @@ export interface BusinessEmployeeDto {
   readonly photoUrl: string;
 }
 
+export interface PublicBusinessEmployeeDto {
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly position: string;
+}
+
+export interface BusinessServiceCatalogItemDto {
+  readonly bookableServiceId: string;
+  readonly employeeId: string;
+  readonly serviceName: string;
+  readonly price: number;
+  readonly duration: string;
+}
+
 export interface BusinessDetailsDto {
   readonly id: string;
   readonly ownerId: string;

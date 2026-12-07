@@ -4,9 +4,9 @@
       <div class="page-intro">
         <div class="title-row">
           <h1>Kalendarz</h1>
-          <span class="live-badge"><span aria-hidden="true"></span>Solo Live</span>
+          <span class="live-badge"><span aria-hidden="true"></span>API Live</span>
         </div>
-        <p>Przeglądaj zapisy w widoku tygodnia. Przejrzysty grafik godzinowy dla jednego stanowiska.</p>
+        <p>Sprawdź dostępne terminy z kalendarza rezerwacji.</p>
       </div>
 
       <div class="week-controls" aria-label="Nawigacja po kalendarzu">
@@ -19,7 +19,13 @@
             (click)="changeWeek(-1)"
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="m12 4-6 6 6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+              <path
+                d="m12 4-6 6 6 6"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+              />
             </svg>
           </button>
           <span class="week-label" aria-live="polite">{{ weekDateLabel }}</span>
@@ -30,12 +36,46 @@
             (click)="changeWeek(1)"
           >
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="m8 4 6 6-6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
+              <path
+                d="m8 4 6 6-6 6"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.7"
+              />
             </svg>
           </button>
         </div>
       </div>
     </header>
+
+    <div class="calendar-filters">
+      <label class="service-filter">
+        <span>Usługa</span>
+        <select
+          [value]="selectedServiceId"
+          [disabled]="isLoadingCatalog || services.length === 0"
+          (change)="onServiceChange($event)"
+        >
+          @for (service of services; track service.bookableServiceId) {
+            <option [value]="service.bookableServiceId">{{ service.serviceName }}</option>
+          }
+        </select>
+      </label>
+      @if (selectedService) {
+        <p class="employee-label">
+          Pracownik: <strong>{{ employeeLabel }}</strong>
+        </p>
+      }
+    </div>
+
+    @if (isLoadingCatalog || isLoadingSlots) {
+      <p role="status">Ładowanie danych kalendarza...</p>
+    } @else if (errorMessage) {
+      <p role="alert">{{ errorMessage }}</p>
+    } @else if (slotViews.length === 0) {
+      <p>Brak wolnych terminów w wybranym dniu.</p>
+    }
 
     <section class="calendar-card" aria-label="Tygodniowy kalendarz wizyt">
       <nav class="day-tabs" aria-label="Dni tygodnia">
@@ -53,7 +93,7 @@
       </nav>
 
       <div class="schedule-scroll">
-        <div class="schedule-grid" aria-label="Grafik od 9:00 do 18:00">
+        <div class="schedule-grid" aria-label="Dostępne terminy od 9:00 do 18:00">
           @for (hour of hours; track hour) {
             <div class="hour-row" [class.last-hour]="hour === 18" [style.top.px]="(hour - 9) * 64">
               <span class="hour-label">{{ hour }}:00</span>
@@ -61,18 +101,16 @@
             </div>
           }
 
-          @for (appointment of appointments; track appointment.time + appointment.customer) {
+          @for (slot of slotViews; track slot.id) {
             <article
-              class="appointment-block"
-              [class.appointment-rose]="appointment.tone === 'rose'"
-              [class.appointment-sand]="appointment.tone === 'sand'"
-              [class.appointment-mint]="appointment.tone === 'mint'"
-              [style.top.px]="appointmentTop(appointment) + 4"
-              [style.height.px]="appointment.duration * 64 / 60 - 6"
+              class="appointment-block available-slot"
+              [attr.aria-label]="'Wolny termin: ' + slot.time"
+              [style.top.px]="slotTop(slot) + 4"
+              [style.height.px]="(slot.duration * 64) / 60 - 6"
             >
-              <span class="appointment-time">{{ appointment.time }}</span>
-              <strong>{{ appointment.customer }}</strong>
-              <span class="appointment-service">{{ appointment.service }}</span>
+              <span class="appointment-time">{{ slot.time }}</span>
+              <strong>Wolny termin</strong>
+              <span class="appointment-service">{{ selectedService?.serviceName }}</span>
             </article>
           }
         </div>
