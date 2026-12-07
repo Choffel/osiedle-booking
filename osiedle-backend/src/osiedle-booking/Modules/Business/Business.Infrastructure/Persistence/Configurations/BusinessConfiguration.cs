@@ -61,5 +61,12 @@ public class BusinessConfiguration : IEntityTypeConfiguration<Business.Domain.Ag
             .HasForeignKey(service => service.BusinessId);
         builder.Navigation(b => b.Services)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasMany(b => b.WorkingHours)
+            .WithOne()
+            .HasForeignKey(workingHours => workingHours.BusinessId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(b => b.WorkingHours)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
