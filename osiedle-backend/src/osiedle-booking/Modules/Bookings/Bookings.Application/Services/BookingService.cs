@@ -49,8 +49,12 @@ public class BookingService : IBookingService
     {
         var employeeId = EmployeeId.From(request.StaffId);
         var serviceId = BookableServiceId.From(request.ServiceId);
+        var serviceInfo = await _bookableServiceInternalApi.GetServiceInfoAsync(serviceId, ct);
+        if (serviceInfo.IsFailure)
+            return Result<IReadOnlyList<TimeSlot>>.Failure(serviceInfo.Error);
+
         if (!await _bookableServiceInternalApi.BelongsToEmployeeAsync(serviceId, employeeId, ct))
-            return Result.Failure<IReadOnlyList<TimeSlot>>(BookingError.NotFound);
+            return Result.Failure<IReadOnlyList<TimeSlot>>(BookingError.ServiceNotProvidedByStaff);
 
         var availableSlots = await _bookingReadRepository.GetByStaffAndDateAsync(StaffId.From(request.StaffId), request.Date, ct);
         
@@ -67,10 +71,6 @@ public class BookingService : IBookingService
             .Where(b => b.Status == BookingStatus.Confirmed)
             .Select(b => b.Slot)
             .ToList();
-
-        var serviceInfo = await _bookableServiceInternalApi.GetServiceInfoAsync(serviceId, ct);
-        if (serviceInfo.IsFailure)
-            return Result<IReadOnlyList<TimeSlot>>.Failure(serviceInfo.Error);
 
         var freeSlots = await _slotCalculator.CalculateAvailableSlots(
             timeSlot,
@@ -94,8 +94,12 @@ public class BookingService : IBookingService
 
             var serviceId = BookableServiceId.From(request.ServiceId);
             var employeeId = EmployeeId.From(request.StaffId);
+            var serviceInfo = await _bookableServiceInternalApi.GetServiceInfoAsync(serviceId, ct);
+            if (serviceInfo.IsFailure)
+                return Result.Failure(serviceInfo.Error);
+
             if (!await _bookableServiceInternalApi.BelongsToEmployeeAsync(serviceId, employeeId, ct))
-                return Result.Failure(BookingError.NotFound);
+                return Result.Failure(BookingError.ServiceNotProvidedByStaff);
             
             var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
                 employeeId,
@@ -110,11 +114,6 @@ public class BookingService : IBookingService
                !await _slotCalculator.RelevantSlot(slot, timeSlot, ct))
                 return Result.Failure(BookingError.Overlapping);
             
-            var serviceInfo = await _bookableServiceInternalApi
-                .GetServiceInfoAsync(serviceId, ct);
-            if (serviceInfo.IsFailure)
-                return Result.Failure(serviceInfo.Error);
-
             var moneyMok = Money.Pln(serviceInfo.Value.Price); // TODO: Change this when methods from the Business service become available
 
             var booking = Booking.Create(
