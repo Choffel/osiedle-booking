@@ -117,6 +117,9 @@ public class BusinessService : IBusinessManagementService
         if (!belongsToBusiness && !isSelfEmployedOwner)
             return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotBelongToBusiness);
 
+        if (isSelfEmployedOwner)
+            employee.AssociateWithBusiness(businessId);
+
         var service = BookableService.Create(
             employeeId,
             dto.ServiceName,
