@@ -66,6 +66,18 @@ public class Employee : AggregateRoot<EmployeeId>
         _bookableServices.Add(service);
         UpdatedAt = DateTime.UtcNow;
     }
+
+    public void AssociateWithBusiness(BusinessId businessId)
+    {
+        if (BusinessId is not null && BusinessId != businessId)
+            throw new InvalidOperationException("Employee is already associated with another business.");
+
+        if (BusinessId == businessId)
+            return;
+
+        BusinessId = businessId;
+        UpdatedAt = DateTime.UtcNow;
+    }
     
     public void ChangeStatus(EmploymentStatus newStatus)
     {
