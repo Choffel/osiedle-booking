@@ -69,6 +69,18 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
         await response.ShouldFailWithAsync(HttpStatusCode.NotFound, "BookableService.NotFound");
     }
 
+    [Fact]
+    public async Task AvailableSlots_ServiceBelongsToAnotherStaff_ReturnsBadRequest()
+    {
+        var otherStaff = Guid.NewGuid();
+        var serviceId = await _factory.SeedBookableServiceAsync(employeeId: otherStaff);
+
+        var response = await _client.GetAsync(
+            $"/api/Bookings/available-slots?staffId={Staff}&serviceId={serviceId}&date={_date:yyyy-MM-dd}");
+
+        await response.ShouldFailWithAsync(HttpStatusCode.BadRequest, "Booking.ServiceNotProvidedByStaff");
+    }
+
     // ---------- POST booking ----------
 
     [Fact]
@@ -117,6 +129,21 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
         var response = await _client.SendAsync(request);
 
         await response.ShouldFailWithAsync(HttpStatusCode.NotFound, "BookableService.NotFound");
+    }
+
+    [Fact]
+    public async Task CreateBooking_ServiceBelongsToAnotherStaff_ReturnsBadRequest()
+    {
+        var otherStaff = Guid.NewGuid();
+        var serviceId = await _factory.SeedBookableServiceAsync(employeeId: otherStaff);
+        var request = new HttpRequestMessage(HttpMethod.Post,
+            $"/api/Bookings/booking?businessId={Business}&staffId={Staff}" +
+            $"&serviceId={serviceId}&startTime={At(17, 0)}&endTime={At(17, 30)}");
+        request.Headers.Authorization = new("Bearer", Bearer(ClientA));
+
+        var response = await _client.SendAsync(request);
+
+        await response.ShouldFailWithAsync(HttpStatusCode.BadRequest, "Booking.ServiceNotProvidedByStaff");
     }
 
     // ---------- GET reservations ----------
