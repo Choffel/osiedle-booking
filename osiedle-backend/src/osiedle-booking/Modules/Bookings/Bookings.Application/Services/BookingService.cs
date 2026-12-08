@@ -47,6 +47,11 @@ public class BookingService : IBookingService
 
     public async Task<Result<IReadOnlyList<TimeSlot>>> GetAvailableSlotsAsync(GetAvailableSlotsRequest request, CancellationToken ct)
     {
+        var employeeId = EmployeeId.From(request.StaffId);
+        var serviceId = BookableServiceId.From(request.ServiceId);
+        if (!await _bookableServiceInternalApi.BelongsToEmployeeAsync(serviceId, employeeId, ct))
+            return Result.Failure<IReadOnlyList<TimeSlot>>(BookingError.NotFound);
+
         var availableSlots = await _bookingReadRepository.GetByStaffAndDateAsync(StaffId.From(request.StaffId), request.Date, ct);
         
         var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
@@ -63,7 +68,7 @@ public class BookingService : IBookingService
             .Select(b => b.Slot)
             .ToList();
 
-        var serviceInfo = await _bookableServiceInternalApi.GetServiceInfoAsync(BookableServiceId.From(request.ServiceId), ct);
+        var serviceInfo = await _bookableServiceInternalApi.GetServiceInfoAsync(serviceId, ct);
         if (serviceInfo.IsFailure)
             return Result<IReadOnlyList<TimeSlot>>.Failure(serviceInfo.Error);
 
@@ -86,9 +91,14 @@ public class BookingService : IBookingService
         string clientEmail)
     {
             var slot = TimeSlot.Create(request.StartTime, request.EndTime);
+
+            var serviceId = BookableServiceId.From(request.ServiceId);
+            var employeeId = EmployeeId.From(request.StaffId);
+            if (!await _bookableServiceInternalApi.BelongsToEmployeeAsync(serviceId, employeeId, ct))
+                return Result.Failure(BookingError.NotFound);
             
             var barberWorkHours = await _employeeInternalApi.GetWorkingHoursAsync(
-                EmployeeId.From(request.StaffId),
+                employeeId,
                 DateOnly.FromDateTime(request.StartTime),
                 ct);
             if (barberWorkHours.IsFailure)
@@ -101,7 +111,7 @@ public class BookingService : IBookingService
                 return Result.Failure(BookingError.Overlapping);
             
             var serviceInfo = await _bookableServiceInternalApi
-                .GetServiceInfoAsync(BookableServiceId.From(request.ServiceId), ct);
+                .GetServiceInfoAsync(serviceId, ct);
             if (serviceInfo.IsFailure)
                 return Result.Failure(serviceInfo.Error);
 
