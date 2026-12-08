@@ -33,6 +33,17 @@ public class EmployeesController : ControllerBase
         var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
         return (await _employeeManagementService.CreateEmployeeAsync(userId, dto, ct)).ToActionResult();
     }
+
+    [HttpPost("business/{businessId:guid}/self")]
+    public async Task<ActionResult<EmployeeId>> CreateBusinessOwnerEmployeeAsync(
+        Guid businessId,
+        [FromBody] EmployeeCreateDto dto,
+        CancellationToken ct = default)
+    {
+        var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+        return (await _employeeManagementService.CreateBusinessOwnerEmployeeAsync(
+            userId, BusinessId.From(businessId), dto, ct)).ToActionResult();
+    }
     
     [HttpGet]
     public async Task<ActionResult<IReadOnlyCollection<EmployeeResponseDto>>> GetAllEmployeesByBusinessIdAsync(

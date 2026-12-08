@@ -1,11 +1,14 @@
 using Business.Application.DTOs.EmployeeDTOs;
 using Business.Domain.ValueObjects;
+using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Application.Interfaces.Employee;
 
 public interface IEmployeeRepository
 {
     Task<Domain.Aggregates.Employee?> GetEmployeeByIdAsync(EmployeeId employeeId, CancellationToken ct = default);
+
+    Task<bool> ExistsByUserIdAndBusinessIdAsync(UserId userId, BusinessId businessId, CancellationToken ct = default);
     
     Task<IReadOnlyCollection<Domain.Aggregates.Employee>> GetAllEmployeesByBusinessIdAsync(BusinessId businessId,
         CancellationToken ct = default);
