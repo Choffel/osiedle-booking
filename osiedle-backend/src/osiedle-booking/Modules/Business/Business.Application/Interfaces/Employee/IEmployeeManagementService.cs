@@ -8,6 +8,9 @@ namespace Business.Application.Interfaces.Employee;
 public interface IEmployeeManagementService
 {
     Task<Result<EmployeeId>> CreateEmployeeAsync(UserId currentUserId, EmployeeCreateDto dto, CancellationToken ct = default);
+
+    Task<Result<EmployeeId>> CreateBusinessOwnerEmployeeAsync(
+        UserId currentUserId, BusinessId businessId, EmployeeCreateDto dto, CancellationToken ct = default);
     
     Task<Result<IReadOnlyCollection<EmployeeResponseDto>>> GetAllEmployeesByBusinessIdAsync(BusinessId businessId, CancellationToken ct);
 
