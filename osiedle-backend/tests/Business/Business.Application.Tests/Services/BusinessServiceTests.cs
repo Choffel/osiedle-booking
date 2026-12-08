@@ -166,6 +166,7 @@ public class BusinessServiceTests
         Assert.True(result.IsSuccess);
         Assert.Equal(business.Id, Assert.Single(business.Services).BusinessId);
         Assert.Single(employee.BookableServices);
+        Assert.Equal(business.Id, employee.BusinessId);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
