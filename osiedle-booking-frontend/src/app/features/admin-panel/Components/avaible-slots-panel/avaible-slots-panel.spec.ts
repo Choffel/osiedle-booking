@@ -15,6 +15,22 @@ describe('AvaibleSlotsPanel', () => {
   const getAvailableSlots = vi.fn((_employeeId: string, _serviceId: string, _date: string) =>
     of([{ start: '2026-12-06T09:00:00', end: '2026-12-06T10:00:00' }]),
   );
+  const getBusinessBookings = vi.fn((_businessId: string, startDay: string, _endDay: string) =>
+    of([
+      {
+        bookingId: 'booking-1',
+        businessId: '20000000-0000-0000-0000-000000000003',
+        staffId: '40000000-0000-0000-0000-000000000004',
+        serviceId: '50000000-0000-0000-0000-000000000004',
+        clientId: 'client-1',
+        startTime: `${startDay}T10:00:00`,
+        endTime: `${startDay}T11:00:00`,
+        price: 120,
+        currency: 'PLN',
+        status: 'Confirmed' as const,
+      },
+    ]),
+  );
   const businessesServiceStub = {
     getPublicEmployees: vi.fn(() =>
       throwError(
@@ -28,10 +44,10 @@ describe('AvaibleSlotsPanel', () => {
     getBusinessServices: vi.fn(() =>
       of([
         {
-          bookableServiceId: 'service-1',
-          employeeId: 'employee-1',
-          serviceName: 'Manicure hybrydowy',
-          price: 120,
+          bookableServiceId: '50000000-0000-0000-0000-000000000004',
+          employeeId: '40000000-0000-0000-0000-000000000004',
+          serviceName: 'Konsultacja i stylizacja',
+          price: 100,
           duration: '01:00:00',
         },
       ]),
@@ -39,6 +55,7 @@ describe('AvaibleSlotsPanel', () => {
   };
   const bookingsServiceStub = {
     getAvailableSlots,
+    getBusinessBookings,
   };
 
   beforeEach(async () => {
@@ -61,7 +78,9 @@ describe('AvaibleSlotsPanel', () => {
     await fixture.whenStable();
   });
 
-  it('should render weekly availability from the API', () => {
+  it('should render availability and seeded bookings from the API', () => {
+    component.selectDay(component.weekDays[0]);
+    fixture.detectChanges();
     const panel = fixture.nativeElement as HTMLElement;
 
     expect(panel.querySelectorAll('.day-tab')).toHaveLength(7);
@@ -70,14 +89,18 @@ describe('AvaibleSlotsPanel', () => {
     expect(panel.textContent).toContain('9:00');
     expect(panel.textContent).toContain('18:00');
     expect(panel.textContent).toContain('Wolny termin');
-    expect(panel.textContent).toContain('Manicure hybrydowy');
+    expect(panel.textContent).toContain('Rezerwacja');
+    expect(panel.textContent).toContain('Konsultacja i stylizacja');
     expect(panel.textContent).toContain('Właściciel salonu');
     expect(component.errorMessage).toBe('');
-    expect(businessesServiceStub.getPublicEmployees).toHaveBeenCalledWith(
-      '20000000-0000-0000-0000-000000000003',
-    );
+    expect(businessesServiceStub.getPublicEmployees).not.toHaveBeenCalled();
     expect(businessesServiceStub.getBusinessServices).toHaveBeenCalledWith(
       '20000000-0000-0000-0000-000000000003',
+    );
+    expect(getBusinessBookings).toHaveBeenCalledWith(
+      '20000000-0000-0000-0000-000000000003',
+      expect.any(String),
+      expect.any(String),
     );
   });
 
@@ -92,9 +115,14 @@ describe('AvaibleSlotsPanel', () => {
       fixture.nativeElement.querySelector('.day-tab[aria-pressed="true"]')?.textContent,
     ).toContain('Wt');
     expect(getAvailableSlots).toHaveBeenLastCalledWith(
-      'employee-1',
-      'service-1',
+      '40000000-0000-0000-0000-000000000004',
+      '50000000-0000-0000-0000-000000000004',
       component.selectedDayKey,
+    );
+    expect(getBusinessBookings).toHaveBeenLastCalledWith(
+      '20000000-0000-0000-0000-000000000003',
+      expect.any(String),
+      expect.any(String),
     );
 
     const nextWeekButton = fixture.nativeElement.querySelector(

@@ -46,6 +46,9 @@
                 </svg>
                 {{ emp.firstName }} (przypisany)
               </span>
+            } @else {
+              <span>•</span>
+              <span>Właściciel salonu</span>
             }
           </div>
         </div>
@@ -285,6 +288,9 @@
             @if (employee(); as emp) {
               <span>•</span>
               <span>{{ emp.position }} {{ emp.firstName }}</span>
+            } @else {
+              <span>•</span>
+              <span>Właściciel salonu</span>
             }
           </div>
         </div>

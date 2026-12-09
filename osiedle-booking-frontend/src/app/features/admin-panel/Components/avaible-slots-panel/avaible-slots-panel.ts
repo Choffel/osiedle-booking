@@ -3,24 +3,19 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import {
-  forkJoin,
   Subject,
   catchError,
   distinctUntilChanged,
   map,
   of,
   switchMap,
-  throwError,
 } from 'rxjs';
-import {
-  BusinessServiceCatalogItemDto,
-  PublicBusinessEmployeeDto,
-} from '../../../../core/models/business.dto';
-import { AvailableSlotDto } from '../../../../core/models/booking.dto';
+import { BusinessServiceCatalogItemDto } from '../../../../core/models/business.dto';
+import { AvailableSlotDto, BusinessBookingDto } from '../../../../core/models/booking.dto';
 import { BookingsService } from '../../../../core/services/bookings.service';
 import { BusinessesService } from '../../../../core/services/businesses.service';
 
-const SOLO_SEEDED_BUSINESS_ID = '20000000-0000-0000-0000-000000000003';
+const SEEDED_BUSINESS_ID = '20000000-0000-0000-0000-000000000003';
 
 interface CalendarDay {
   date: Date;
@@ -35,6 +30,13 @@ interface AvailableSlotView {
   duration: number;
 }
 
+interface AppointmentView {
+  id: string;
+  time: string;
+  duration: number;
+  serviceName: string;
+}
+
 @Component({
   selector: 'app-avaible-slots-panel',
   styleUrl: './avaible-slots-panel.scss',
@@ -46,17 +48,21 @@ export class AvaibleSlotsPanel implements OnInit {
   private readonly businessesService = inject(BusinessesService);
   private readonly route = inject(ActivatedRoute);
   private readonly availabilityRequests = new Subject<void>();
+  private readonly bookingRequests = new Subject<void>();
   private readonly today = this.startOfDay(new Date());
   private weekStart = this.startOfWeek(this.today);
+  private businessId = '';
   selectedDate = new Date(this.today);
   readonly hours = Array.from({ length: 10 }, (_, index) => index + 9);
-  employees: readonly PublicBusinessEmployeeDto[] = [];
   services: readonly BusinessServiceCatalogItemDto[] = [];
   selectedServiceId = '';
   availableSlots: readonly AvailableSlotDto[] = [];
+  bookings: readonly BusinessBookingDto[] = [];
   isLoadingCatalog = false;
   isLoadingSlots = false;
-  errorMessage = '';
+  isLoadingBookings = false;
+  private availabilityErrorMessage = '';
+  private bookingsErrorMessage = '';
 
   constructor() {
     this.availabilityRequests
@@ -68,7 +74,7 @@ export class AvaibleSlotsPanel implements OnInit {
           }
 
           this.isLoadingSlots = true;
-          this.errorMessage = '';
+          this.availabilityErrorMessage = '';
           return this.bookingsService
             .getAvailableSlots(service.employeeId, service.bookableServiceId, this.selectedDayKey)
             .pipe(
@@ -85,15 +91,44 @@ export class AvaibleSlotsPanel implements OnInit {
       )
       .subscribe(({ slots, errorMessage }) => {
         this.availableSlots = slots;
-        this.errorMessage = errorMessage;
+        this.availabilityErrorMessage = errorMessage;
         this.isLoadingSlots = false;
+      });
+
+    this.bookingRequests
+      .pipe(
+        switchMap(() => {
+          this.isLoadingBookings = true;
+          this.bookingsErrorMessage = '';
+          return this.bookingsService
+            .getBusinessBookings(
+              this.businessId,
+              this.dateKey(this.weekStart),
+              this.dateKey(this.addDays(this.weekStart, 6)),
+            )
+            .pipe(
+              map((bookings) => ({ bookings, errorMessage: '' })),
+              catchError((error: unknown) =>
+                of({
+                  bookings: [] as readonly BusinessBookingDto[],
+                  errorMessage: this.getErrorMessage(error),
+                }),
+              ),
+            );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ bookings, errorMessage }) => {
+        this.bookings = bookings;
+        this.bookingsErrorMessage = errorMessage;
+        this.isLoadingBookings = false;
       });
   }
 
   ngOnInit(): void {
     this.route.queryParamMap
       .pipe(
-        map((params) => params.get('businessId') ?? SOLO_SEEDED_BUSINESS_ID),
+        map((params) => params.get('businessId') ?? SEEDED_BUSINESS_ID),
         distinctUntilChanged(),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -102,40 +137,33 @@ export class AvaibleSlotsPanel implements OnInit {
 
   private loadBusiness(businessId: string | null): void {
     this.services = [];
-    this.employees = [];
     this.availableSlots = [];
+    this.bookings = [];
     this.selectedServiceId = '';
-    this.errorMessage = '';
+    this.availabilityErrorMessage = '';
+    this.bookingsErrorMessage = '';
 
     if (!businessId) {
-      this.errorMessage = 'Укажите businessId самозанятого бизнеса в адресе календаря.';
+      this.availabilityErrorMessage = 'Укажите businessId в адресе календаря.';
       return;
     }
 
+    this.businessId = businessId;
     this.isLoadingCatalog = true;
-    forkJoin({
-      employees: this.businessesService.getPublicEmployees(businessId).pipe(
-        catchError((error: unknown) => {
-          if (error instanceof HttpErrorResponse && error.error?.code === 'Employee.NotFound') {
-            return of([] as readonly PublicBusinessEmployeeDto[]);
-          }
-          return throwError(() => error);
-        }),
-      ),
-      services: this.businessesService.getBusinessServices(businessId),
-    })
+    this.bookingRequests.next();
+    this.businessesService
+      .getBusinessServices(businessId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ employees, services }) => {
-          this.employees = employees;
+        next: (services) => {
           this.services = services;
           this.selectedServiceId = services[0]?.bookableServiceId ?? '';
           this.isLoadingCatalog = false;
-          this.loadAvailableSlots();
+          this.loadAvailability();
         },
         error: (error: unknown) => {
           this.isLoadingCatalog = false;
-          this.errorMessage = this.getErrorMessage(error);
+          this.availabilityErrorMessage = this.getErrorMessage(error);
         },
       });
   }
@@ -171,14 +199,12 @@ export class AvaibleSlotsPanel implements OnInit {
     return this.services.find((service) => service.bookableServiceId === this.selectedServiceId);
   }
 
-  get selectedEmployee(): PublicBusinessEmployeeDto | undefined {
-    const employeeId = this.selectedService?.employeeId;
-    return this.employees.find((employee) => employee.id === employeeId);
+  get employeeLabel(): string {
+    return 'Właściciel salonu';
   }
 
-  get employeeLabel(): string {
-    const employee = this.selectedEmployee;
-    return employee ? `${employee.firstName} ${employee.lastName}` : 'Właściciel salonu';
+  get errorMessage(): string {
+    return this.availabilityErrorMessage || this.bookingsErrorMessage;
   }
 
   get slotViews(): AvailableSlotView[] {
@@ -189,28 +215,51 @@ export class AvaibleSlotsPanel implements OnInit {
     }));
   }
 
+  get appointmentViews(): AppointmentView[] {
+    const selectedEmployeeId = this.selectedService?.employeeId;
+    if (!selectedEmployeeId) {
+      return [];
+    }
+
+    return this.bookings
+      .filter(
+        (booking) =>
+          booking.status !== 'Cancelled' &&
+          booking.staffId === selectedEmployeeId &&
+          this.dateKey(new Date(booking.startTime)) === this.selectedDayKey,
+      )
+      .map((booking) => ({
+        id: booking.bookingId,
+        time: this.timePart(booking.startTime),
+        duration: this.durationMinutes(booking.startTime, booking.endTime),
+        serviceName:
+          this.services.find((service) => service.bookableServiceId === booking.serviceId)
+            ?.serviceName ?? 'Usługa',
+      }));
+  }
+
   showToday(): void {
     this.weekStart = this.startOfWeek(this.today);
     this.selectedDate = new Date(this.today);
-    this.loadAvailableSlots();
+    this.loadCalendarData();
   }
 
   changeWeek(offset: number): void {
     this.weekStart = this.addDays(this.weekStart, offset * 7);
     this.selectedDate = new Date(this.weekStart);
-    this.loadAvailableSlots();
+    this.loadCalendarData();
   }
 
   selectDay(day: CalendarDay): void {
     this.selectedDate = new Date(day.date);
-    this.loadAvailableSlots();
+    this.loadCalendarData();
   }
 
   onServiceChange(event: Event): void {
     const target = event.target;
     if (target instanceof HTMLSelectElement) {
       this.selectedServiceId = target.value;
-      this.loadAvailableSlots();
+      this.loadCalendarData();
     }
   }
 
@@ -219,14 +268,25 @@ export class AvaibleSlotsPanel implements OnInit {
     return (hours - 9) * 64 + (minutes / 60) * 64;
   }
 
-  private loadAvailableSlots(): void {
+  private loadCalendarData(): void {
+    this.loadAvailability();
+    if (this.businessId) {
+      this.bookingRequests.next();
+    }
+  }
+
+  private loadAvailability(): void {
     if (this.selectedService) {
       this.availabilityRequests.next();
     }
   }
 
   private timePart(dateTime: string): string {
-    return dateTime.split('T')[1]?.slice(0, 5) ?? '';
+    return new Date(dateTime).toLocaleTimeString('pl-PL', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    });
   }
 
   private durationMinutes(start: string, end: string): number {

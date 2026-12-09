@@ -6,7 +6,7 @@
           <h1>Kalendarz</h1>
           <span class="live-badge"><span aria-hidden="true"></span>API Live</span>
         </div>
-        <p>Sprawdź dostępne terminy z kalendarza rezerwacji.</p>
+        <p>Sprawdź wolne terminy i rezerwacje z kalendarza.</p>
       </div>
 
       <div class="week-controls" aria-label="Nawigacja po kalendarzu">
@@ -64,17 +64,17 @@
       </label>
       @if (selectedService) {
         <p class="employee-label">
-          Pracownik: <strong>{{ employeeLabel }}</strong>
+          Wykonawca: <strong>{{ employeeLabel }}</strong>
         </p>
       }
     </div>
 
-    @if (isLoadingCatalog || isLoadingSlots) {
+    @if (isLoadingCatalog || isLoadingSlots || isLoadingBookings) {
       <p role="status">Ładowanie danych kalendarza...</p>
     } @else if (errorMessage) {
       <p role="alert">{{ errorMessage }}</p>
-    } @else if (slotViews.length === 0) {
-      <p>Brak wolnych terminów w wybranym dniu.</p>
+    } @else if (slotViews.length === 0 && appointmentViews.length === 0) {
+      <p>Brak rezerwacji i wolnych terminów w wybranym dniu.</p>
     }
 
     <section class="calendar-card" aria-label="Tygodniowy kalendarz wizyt">
@@ -111,6 +111,20 @@
               <span class="appointment-time">{{ slot.time }}</span>
               <strong>Wolny termin</strong>
               <span class="appointment-service">{{ selectedService?.serviceName }}</span>
+            </article>
+          }
+
+          @for (appointment of appointmentViews; track appointment.id) {
+            <article
+              class="appointment-block booked-appointment"
+              [attr.aria-label]="'Rezerwacja: ' + appointment.time"
+              [style.top.px]="slotTop(appointment) + 4"
+              [style.height.px]="(appointment.duration * 64) / 60 - 6"
+              [style.background-color]="'#ffe0c2'"
+            >
+              <span class="appointment-time">{{ appointment.time }}</span>
+              <strong>Rezerwacja</strong>
+              <span class="appointment-service">{{ appointment.serviceName }}</span>
             </article>
           }
         </div>
