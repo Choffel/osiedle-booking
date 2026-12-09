@@ -270,20 +270,26 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         return tokenId.Value;
     }
 
-    public async Task<Guid> SeedBookableServiceAsync(decimal price = 100m, TimeSpan? duration = null)
+    public async Task<Guid> SeedBookableServiceAsync(
+        decimal price = 100m, TimeSpan? duration = null, Guid? employeeId = null)
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BusinessDbContext>();
 
+        var serviceEmployeeId = EmployeeId.From(employeeId ?? BookingStaffId);
+
         // BookableServices.EmployeeId is a foreign key to Employees (configured from
         // the Employee aggregate), so the employee row must exist first.
-        var employee = Employee.Create(
-            businessId: null, "Test", "Employee", "Barber", $"emp-{Guid.NewGuid():N}@example.com");
-        db.Employees.Add(employee);
-        await db.SaveChangesAsync();
+        if (!await db.Employees.AnyAsync(e => e.Id == serviceEmployeeId))
+        {
+            db.Employees.Add(Employee.Create(
+                serviceEmployeeId, businessId: null, "Test", "Employee", "Barber",
+                $"emp-{serviceEmployeeId.Value:N}@example.com"));
+            await db.SaveChangesAsync();
+        }
 
         var service = BookableService.Create(
-            employee.Id, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
+            serviceEmployeeId, "Strzyzenie", "Test service", price, duration ?? TimeSpan.FromMinutes(30));
         db.BookableServices.Add(service);
         await db.SaveChangesAsync();
 
