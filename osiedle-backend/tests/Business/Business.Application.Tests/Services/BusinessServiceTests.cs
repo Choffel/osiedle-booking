@@ -144,7 +144,7 @@ public class BusinessServiceTests
     }
 
     [Fact]
-    public async Task AddBookableServiceToBusinessAsync_AllowsSelfEmployedBusinessOwner()
+    public async Task AddBookableServiceToBusinessAsync_RejectsEmployeeWithoutBusiness()
     {
         var ownerId = UserId.New();
         var business = BusinessAggregate.Create("Salon", ownerId, "Description", ValidLocation);
@@ -163,11 +163,12 @@ public class BusinessServiceTests
 
         var result = await _sut.AddBookableServiceToBusinessAsync(ownerId, business.Id, dto, CancellationToken.None);
 
-        Assert.True(result.IsSuccess);
-        Assert.Equal(business.Id, Assert.Single(business.Services).BusinessId);
-        Assert.Single(employee.BookableServices);
-        Assert.Equal(business.Id, employee.BusinessId);
-        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        Assert.True(result.IsFailure);
+        Assert.Equal(BookableServiceErrors.EmployeeNotBelongToBusiness, result.Error);
+        Assert.Empty(business.Services);
+        Assert.Empty(employee.BookableServices);
+        Assert.Null(employee.BusinessId);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
