@@ -1,0 +1,65 @@
+.booking-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -12px rgba(17, 24, 39, 0.12);
+
+  &__badge {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #e6f7f3;
+    color: #008f73;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  &__desc {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #4b5563;
+  }
+
+  &__divider {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 18px 0;
+  }
+
+  &__address {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #374151;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #00a887;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6b7280;
+
+    strong {
+      color: #111827;
+      font-weight: 600;
+    }
+  }
+}

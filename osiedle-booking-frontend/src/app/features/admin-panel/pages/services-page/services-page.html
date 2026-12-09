@@ -1,0 +1,171 @@
+<div class="services-page">
+  <app-header />
+
+  <div class="services-admin-layout">
+    <app-admin-side-bar />
+
+    <main class="services-content">
+      <header class="page-heading">
+        <div>
+          <h1>Usługi i cennik</h1>
+          <p>Zarządzaj usługami, ich cenami i czasem trwania.</p>
+        </div>
+        <button class="primary-button" type="button" (click)="openCreateModal()">
+          <span aria-hidden="true">+</span>
+          Utwórz usługę
+        </button>
+      </header>
+
+      <section class="service-list" aria-label="Lista usług salonu">
+        @if (deleteStatus) {
+          <p class="delete-status" role="status">{{ deleteStatus }}</p>
+        }
+        @for (service of services; track service.id) {
+          <article class="service-card">
+            <div class="service-copy">
+              <h2>{{ service.name }}</h2>
+              @if (service.description) {
+                <p>{{ service.description }}</p>
+              }
+              <span>{{ service.duration }} min</span>
+            </div>
+            <div class="service-actions">
+              <strong>{{ service.price }} zł</strong>
+              <button
+                class="edit-button"
+                type="button"
+                [attr.aria-label]="'Edytuj usługę: ' + service.name"
+                (click)="openEditModal(service)"
+              >
+                Edytuj
+              </button>
+              <button
+                class="delete-button"
+                type="button"
+                [attr.aria-label]="'Usuń usługę: ' + service.name"
+                (click)="requestDelete(service)"
+              >
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M3.5 5.5h13M8 5.5V3.8h4v1.7m-6.5 0 .7 11h7.6l.7-11M8.2 8.5v5.5m3.6-5.5V14"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.4"
+                  />
+                </svg>
+              </button>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-state">Nie dodano jeszcze żadnych usług.</p>
+        }
+      </section>
+    </main>
+  </div>
+
+  <app-footer />
+
+  @if (pendingDeletion; as service) {
+    <div class="modal-backdrop" (click)="cancelDelete()">
+      <section
+        class="delete-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-service-title"
+        (click)="$event.stopPropagation()"
+      >
+        <h2 id="delete-service-title">Usunąć usługę?</h2>
+        <p>Czy na pewno chcesz usunąć usługę „{{ service.name }}”?</p>
+        <footer class="modal-actions">
+          <button class="cancel-button" type="button" (click)="cancelDelete()">Anuluj</button>
+          <button class="confirm-delete-button" type="button" (click)="confirmDelete()">
+            Usuń usługę
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
+  @if (isModalOpen) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <section
+        class="service-modal"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'service-modal-title'"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="modal-header">
+          <h2 id="service-modal-title">{{ isEditing ? 'Edytuj usługę' : 'Dodaj usługę' }}</h2>
+          <button class="close-button" type="button" aria-label="Zamknij" (click)="closeModal()">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="m5 5 10 10M15 5 5 15"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.5"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <form (submit)="$event.preventDefault(); saveService()">
+          <label class="form-field">
+            <span>Nazwa usługi</span>
+            <input
+              type="text"
+              placeholder="np. Strzyżenie męskie klasyczne"
+              [value]="draft.name"
+              (input)="updateDraft('name', $event)"
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Opis usługi</span>
+            <textarea
+              rows="3"
+              placeholder="Krótki opis usługi..."
+              [value]="draft.description"
+              (input)="updateDraft('description', $event)"
+            ></textarea>
+          </label>
+
+          <div class="number-fields">
+            <label class="form-field">
+              <span>Cena (zł)</span>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                placeholder="80"
+                [value]="draft.price"
+                (input)="updateDraft('price', $event)"
+              />
+            </label>
+            <label class="form-field">
+              <span>Czas trwania</span>
+              <input
+                type="number"
+                min="1"
+                step="1"
+                placeholder="np. 45 min"
+                [value]="draft.duration"
+                (input)="updateDraft('duration', $event)"
+              />
+            </label>
+          </div>
+
+          @if (formError) {
+            <p class="form-error" role="alert">{{ formError }}</p>
+          }
+
+          <footer class="modal-actions">
+            <button class="cancel-button" type="button" (click)="closeModal()">Anuluj</button>
+            <button class="primary-button save-button" type="submit">Zapisz usługę</button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</div>

@@ -1,0 +1,16 @@
+.admin-page {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+@media (max-width: 640px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+}

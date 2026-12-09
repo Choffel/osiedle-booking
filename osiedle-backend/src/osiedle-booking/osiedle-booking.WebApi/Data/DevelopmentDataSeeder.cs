@@ -34,15 +34,19 @@ public sealed class DevelopmentDataSeeder
     private static readonly Guid OwnerId = Guid.Parse("10000000-0000-0000-0000-000000000002");
     private static readonly Guid ClientId = Guid.Parse("10000000-0000-0000-0000-000000000003");
     private static readonly Guid SecondClientId = Guid.Parse("10000000-0000-0000-0000-000000000004");
+    private static readonly Guid SoloOwnerId = Guid.Parse("10000000-0000-0000-0000-000000000005");
 
     private static readonly Guid BusinessGuid = Guid.Parse("20000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondBusinessId = Guid.Parse("20000000-0000-0000-0000-000000000002");
+    private static readonly Guid SoloBusinessGuid = Guid.Parse("20000000-0000-0000-0000-000000000003");
     private static readonly Guid EmployeeGuid = Guid.Parse("40000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondEmployeeId = Guid.Parse("40000000-0000-0000-0000-000000000002");
     private static readonly Guid SecondBusinessEmployeeId = Guid.Parse("40000000-0000-0000-0000-000000000003");
+    private static readonly Guid SoloEmployeeGuid = Guid.Parse("40000000-0000-0000-0000-000000000004");
     private static readonly Guid ServiceGuid = Guid.Parse("50000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondServiceId = Guid.Parse("50000000-0000-0000-0000-000000000002");
     private static readonly Guid ThirdServiceId = Guid.Parse("50000000-0000-0000-0000-000000000003");
+    private static readonly Guid SoloServiceId = Guid.Parse("50000000-0000-0000-0000-000000000004");
     private static readonly Guid BookingGuid = Guid.Parse("60000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondBookingId = Guid.Parse("60000000-0000-0000-0000-000000000002");
 
@@ -83,7 +87,8 @@ public sealed class DevelopmentDataSeeder
             (Id: AdminId, Email: "admin@osiedle-booking.local", FirstName: "Anna", LastName: "Administrator", Role: UserRoles.Admin),
             (Id: OwnerId, Email: "owner@osiedle-booking.local", FirstName: "Marek", LastName: "Właściciel", Role: UserRoles.User),
             (Id: ClientId, Email: "client@osiedle-booking.local", FirstName: "Julia", LastName: "Klient", Role: UserRoles.User),
-            (Id: SecondClientId, Email: "client2@osiedle-booking.local", FirstName: "Piotr", LastName: "Klient", Role: UserRoles.User)
+            (Id: SecondClientId, Email: "client2@osiedle-booking.local", FirstName: "Piotr", LastName: "Klient", Role: UserRoles.User),
+            (Id: SoloOwnerId, Email: "solo@osiedle-booking.local", FirstName: "Jan", LastName: "Samozatrudniony", Role: UserRoles.User)
         };
 
         foreach (var seedUser in users)
@@ -138,7 +143,13 @@ public sealed class DevelopmentDataSeeder
                 "Studio Harmonia",
                 UserId.From(AdminId),
                 "Gabinet masażu i usług wellness.",
-                Location.Create("Kraków", "ul. Parkowa 5"))
+                Location.Create("Kraków", "ul. Parkowa 5")),
+            DomainBusiness.Create(
+                BusinessIdValue.From(SoloBusinessGuid),
+                "Studio Solo",
+                UserId.From(SoloOwnerId),
+                "Jednoosobowy salon prowadzony przez właściciela.",
+                Location.Create("Warszawa", "ul. Samodzielna 1"))
         };
 
         foreach (var business in businessesToSeed)
@@ -156,7 +167,15 @@ public sealed class DevelopmentDataSeeder
             Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid),
                 "Tomasz", "Lis", "Barber", "tomasz@pracownia.local"),
             Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId),
-                "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local")
+                "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local"),
+            Employee.Create(
+                EmployeeIdValue.From(SoloEmployeeGuid),
+                null,
+                "Jan",
+                "Samozatrudniony",
+                "Właściciel",
+                "solo@osiedle-booking.local",
+                UserId.From(SoloOwnerId))
         };
 
         foreach (var employee in employeesToSeed)
@@ -176,7 +195,9 @@ public sealed class DevelopmentDataSeeder
             CreateSeedService(SecondServiceId, SecondEmployeeId, BusinessGuid,
                 "Strzyżenie męskie", "Klasyczne strzyżenie i stylizacja.", 90m, 45),
             CreateSeedService(ThirdServiceId, SecondBusinessEmployeeId, SecondBusinessId,
-                "Masaż relaksacyjny", "Masaż całego ciała.", 180m, 90)
+                "Masaż relaksacyjny", "Masaż całego ciała.", 180m, 90),
+            CreateSeedService(SoloServiceId, SoloEmployeeGuid, SoloBusinessGuid,
+                "Konsultacja i stylizacja", "Usługa wykonywana osobiście przez właściciela.", 100m, 60)
         };
 
         foreach (var service in servicesToSeed)
@@ -210,6 +231,22 @@ public sealed class DevelopmentDataSeeder
             if (!await db.WorkingHours.AnyAsync(existing => existing.Id == hours.Id, cancellationToken))
             {
                 db.WorkingHours.Add(hours);
+            }
+        }
+
+        foreach (var dayOffset in Enumerable.Range(0, 14))
+        {
+            var date = today.AddDays(dayOffset);
+            var workingHoursId = WorkingHoursIdValue.From(
+                Guid.Parse($"70000000-0000-0000-0000-{date:yyyyMMdd}0000"));
+            if (!await db.WorkingHours.AnyAsync(existing => existing.Id == workingHoursId, cancellationToken))
+            {
+                db.WorkingHours.Add(WorkingHours.Create(
+                    workingHoursId,
+                    EmployeeIdValue.From(SoloEmployeeGuid),
+                    date,
+                    new TimeOnly(9, 0),
+                    new TimeOnly(17, 0)));
             }
         }
 
