@@ -111,14 +111,8 @@ public class BusinessService : IBusinessManagementService
         if (employee.Status != EmploymentStatus.Active)
             return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotActive);
 
-        var belongsToBusiness = employee.BusinessId == businessId;
-        
-        var isSelfEmployedOwner = employee.BusinessId is null && employee.UserId == business.OwnerId;
-        if (!belongsToBusiness && !isSelfEmployedOwner)
+        if (employee.BusinessId != businessId)
             return Result.Failure<BookableServiceResponseDto>(BookableServiceErrors.EmployeeNotBelongToBusiness);
-
-        if (isSelfEmployedOwner)
-            employee.AssociateWithBusiness(businessId);
 
         var service = BookableService.Create(
             employeeId,
