@@ -64,6 +64,35 @@ public class EmployeeService : IEmployeeManagementService
         return Result.Success(employee.Id);
     }
 
+    public async Task<Result<EmployeeId>> CreateBusinessOwnerEmployeeAsync(
+        UserId currentUserId, BusinessId businessId, EmployeeCreateDto dto, CancellationToken ct = default)
+    {
+        var business = await _businessRepository.GetBusinessByIdAsync(businessId, ct);
+        if (business is null)
+            return Result.Failure<EmployeeId>(EmployeeErrors.BusinessNotFound);
+        if (business.OwnerId != currentUserId)
+            return Result.Failure<EmployeeId>(EmployeeErrors.Forbidden);
+
+        if (await _employeeRepository.ExistsByUserIdAndBusinessIdAsync(currentUserId, businessId, ct))
+            return Result.Failure<EmployeeId>(EmployeeErrors.AlreadyExists);
+
+        var employee = Employee.Create(
+            businessId,
+            dto.FirstName,
+            dto.LastName,
+            dto.Position,
+            dto.Email,
+            currentUserId);
+
+        if (await _employeeRepository.ExistsByEmailAsync(employee.Email, ct))
+            return Result.Failure<EmployeeId>(EmployeeErrors.AlreadyExists);
+
+        _employeeRepository.AddEmployee(employee);
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        return Result.Success(employee.Id);
+    }
+
     public async Task<Result<IReadOnlyCollection<EmployeeResponseDto>>> GetAllEmployeesByBusinessIdAsync(BusinessId businessId, CancellationToken ct)
     {
         var employees = await _employeeRepository

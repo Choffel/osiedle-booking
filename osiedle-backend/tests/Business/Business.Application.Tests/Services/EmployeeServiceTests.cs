@@ -106,6 +106,62 @@ public class EmployeeServiceTests
     }
 
     [Fact]
+    public async Task CreateBusinessOwnerEmployeeAsync_CreatesEmployeeLinkedToOwnerAndBusiness()
+    {
+        var ownerId = UserId.New();
+        var business = Business.Domain.Aggregates.Business.Create(
+            "Salon", ownerId, "Description", Location.Create("Warsaw", "Location"));
+        var dto = new EmployeeCreateDto(
+            business.Id.Value, "Jan", "Kowalski", "Barber", "jan@example.com");
+        EmployeeAggregate? added = null;
+
+        _businessRepository
+            .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(business);
+        _employeeRepository
+            .Setup(r => r.ExistsByUserIdAndBusinessIdAsync(ownerId, business.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        _employeeRepository
+            .Setup(r => r.ExistsByEmailAsync(dto.Email, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        _employeeRepository
+            .Setup(r => r.AddEmployee(It.IsAny<EmployeeAggregate>()))
+            .Callback<EmployeeAggregate>(employee => added = employee);
+        _unitOfWork
+            .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
+
+        var result = await _sut.CreateBusinessOwnerEmployeeAsync(ownerId, business.Id, dto);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(added);
+        Assert.Equal(business.Id, added!.BusinessId);
+        Assert.Equal(ownerId, added.UserId);
+        Assert.Equal(result.Value, added.Id);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateBusinessOwnerEmployeeAsync_WhenCallerDoesNotOwnBusiness_ReturnsForbidden()
+    {
+        var business = Business.Domain.Aggregates.Business.Create(
+            "Salon", UserId.New(), "Description", Location.Create("Warsaw", "Location"));
+        _businessRepository
+            .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(business);
+
+        var result = await _sut.CreateBusinessOwnerEmployeeAsync(
+            UserId.New(),
+            business.Id,
+            new EmployeeCreateDto(business.Id.Value, "Jan", "Kowalski", "Barber", "jan@example.com"));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(EmployeeErrors.Forbidden, result.Error);
+        _employeeRepository.Verify(r => r.AddEmployee(It.IsAny<EmployeeAggregate>()), Times.Never);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task CreateEmployeeAsync_WithUnknownBusinessId_ReturnsValidationError()
     {
         var businessId = BusinessId.New();
