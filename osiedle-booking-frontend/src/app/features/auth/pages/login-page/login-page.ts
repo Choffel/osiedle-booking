@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PasswordInputComponent } from '../../../../shared/components/password-input/password-input';
 import { AuthService, ApiErrorResponse } from '../../services/auth.service';
 
@@ -14,6 +14,7 @@ import { AuthService, ApiErrorResponse } from '../../services/auth.service';
 export class LoginPageComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly isLoading = signal(false);
   readonly serverError = signal<string | null>(null);
@@ -41,7 +42,9 @@ export class LoginPageComponent {
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
         this.isLoading.set(false);
-        this.router.navigate(['/']);
+
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        this.router.navigateByUrl(isSafeInternalUrl(returnUrl) ? returnUrl : '/');
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
@@ -57,4 +60,8 @@ export class LoginPageComponent {
       },
     });
   }
+}
+
+function isSafeInternalUrl(url: string | null): url is string {
+  return !!url && url.startsWith('/') && !url.startsWith('//');
 }

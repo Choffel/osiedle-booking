@@ -11,23 +11,30 @@ import { ProfilePageComponent } from './features/profile/pages/profile-page/prof
 import { LegalPageComponent } from './features/legal/pages/legal-page/legal-page';
 import { AdminPanelPageComponent } from './features/admin-panel/pages/admin-panel-page/admin-panel-page';
 import { ClientsPageComponent } from './features/admin-panel/pages/clients-page/clients-page';
+import { businessOwnerGuard } from './core/guards/business-owner.guard';
 
 export const routes: Routes = [
-  { path: 'admin/calendar', component: AdminPanelPageComponent },
-  { path: 'admin/clients', component: ClientsPageComponent },
   {
-    path: 'admin/settings',
-    loadComponent: () =>
-      import('./features/admin-panel/pages/salon-settings-page/salon-settings-page').then(
-        (module) => module.SalonSettingsPageComponent,
-      ),
-  },
-  {
-    path: 'admin/services',
-    loadComponent: () =>
-      import('./features/admin-panel/pages/services-page/services-page').then(
-        (module) => module.ServicesPageComponent,
-      ),
+    path: 'admin',
+    canActivate: [businessOwnerGuard],
+    children: [
+      { path: 'calendar', component: AdminPanelPageComponent },
+      { path: 'clients', component: ClientsPageComponent },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/admin-panel/pages/salon-settings-page/salon-settings-page').then(
+            (module) => module.SalonSettingsPageComponent,
+          ),
+      },
+      {
+        path: 'services',
+        loadComponent: () =>
+          import('./features/admin-panel/pages/services-page/services-page').then(
+            (module) => module.ServicesPageComponent,
+          ),
+      },
+    ],
   },
   {
     path: '',
