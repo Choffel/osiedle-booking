@@ -97,11 +97,14 @@ $border-color: #e5e7eb;
       align-items: center;
 
       .user-avatar {
+        box-sizing: border-box;
         width: 38px;
         height: 38px;
+        padding: 7px;
         border-radius: 50%;
-        object-fit: cover;
         border: 2px solid $border-color;
+        background-color: #edf6e9;
+        color: #4c7a4e;
         transition: border-color 0.2s ease;
 
         &:hover {
