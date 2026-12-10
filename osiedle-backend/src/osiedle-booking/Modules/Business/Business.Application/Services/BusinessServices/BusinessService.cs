@@ -176,4 +176,12 @@ public class BusinessService : IBusinessManagementService
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return business.ToResponseDto();
     }
+
+    public async Task<Result<IReadOnlyCollection<MyBusinessesDto>>> GetMyBusinessByUserIdAsync(UserId userId,
+        CancellationToken ct = default)
+    {
+        var businesses = await _businessReadRepositoryRepository.GetMyBusinessesByUserIdAsync(userId, ct);
+
+        return Result.Success(businesses);
+    }
 }

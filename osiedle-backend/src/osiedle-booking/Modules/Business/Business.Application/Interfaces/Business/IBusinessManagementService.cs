@@ -22,4 +22,7 @@ public interface IBusinessManagementService
     
     Task<Result<BusinessResponseDto>> ArchiveBusinessAsync(UserId ownerId, BusinessId businessId, 
         CancellationToken cancellationToken);
+
+    Task<Result<IReadOnlyCollection<MyBusinessesDto>>> GetMyBusinessByUserIdAsync(UserId userId,
+        CancellationToken ct = default);
 }

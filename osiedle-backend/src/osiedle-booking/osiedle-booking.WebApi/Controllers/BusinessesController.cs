@@ -44,6 +44,14 @@ public class BusinessesController : ControllerBase
     }
     */
     
+    [HttpGet("my")]
+    public async Task<ActionResult<IReadOnlyCollection<MyBusinessesDto>>> GetMyBusinessesAsync(
+        CancellationToken ct = default)
+    {
+        var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+        return (await _businessManagementService.GetMyBusinessByUserIdAsync(userId, ct)).ToActionResult();
+    }
+
     [HttpGet("{businessId:guid}")]
     [AllowAnonymous]
     public async Task<ActionResult<BusinessShortInfoDto>> GetBusinessByIdAsync(
