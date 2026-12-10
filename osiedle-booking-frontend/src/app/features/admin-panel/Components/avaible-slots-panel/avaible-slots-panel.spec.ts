@@ -78,11 +78,14 @@ describe('AvaibleSlotsPanel', () => {
     await fixture.whenStable();
   });
 
-  it('should render availability and seeded bookings from the API', () => {
-    component.selectDay(component.weekDays[0]);
+  it('should render availability and seeded bookings from the API', async () => {
+    (fixture.nativeElement.querySelector('.day-tab') as HTMLButtonElement).click();
+    await fixture.whenStable();
     fixture.detectChanges();
     const panel = fixture.nativeElement as HTMLElement;
 
+    expect(component.bookings).toHaveLength(1);
+    expect(component.bookingsForSelectedDay).toHaveLength(1);
     expect(panel.querySelectorAll('.day-tab')).toHaveLength(7);
     expect(panel.querySelector('.day-tab[aria-pressed="true"]')).not.toBeNull();
     expect(panel.querySelectorAll('.hour-label')).toHaveLength(10);

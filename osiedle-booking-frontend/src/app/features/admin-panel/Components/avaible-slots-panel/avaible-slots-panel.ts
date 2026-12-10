@@ -3,12 +3,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import {
+  TimeoutError,
   Subject,
   catchError,
   distinctUntilChanged,
+  finalize,
   map,
   of,
   switchMap,
+  timeout,
 } from 'rxjs';
 import { BusinessServiceCatalogItemDto } from '../../../../core/models/business.dto';
 import { AvailableSlotDto, BusinessBookingDto } from '../../../../core/models/booking.dto';
@@ -28,13 +31,6 @@ interface AvailableSlotView {
   id: string;
   time: string;
   duration: number;
-}
-
-interface AppointmentView {
-  id: string;
-  time: string;
-  duration: number;
-  serviceName: string;
 }
 
 @Component({
@@ -78,6 +74,7 @@ export class AvaibleSlotsPanel implements OnInit {
           return this.bookingsService
             .getAvailableSlots(service.employeeId, service.bookableServiceId, this.selectedDayKey)
             .pipe(
+              timeout({ first: 10_000 }),
               map((slots) => ({ slots, errorMessage: '' })),
               catchError((error: unknown) =>
                 of({
@@ -85,6 +82,9 @@ export class AvaibleSlotsPanel implements OnInit {
                   errorMessage: this.getErrorMessage(error),
                 }),
               ),
+              finalize(() => {
+                this.isLoadingSlots = false;
+              }),
             );
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -107,6 +107,7 @@ export class AvaibleSlotsPanel implements OnInit {
               this.dateKey(this.addDays(this.weekStart, 6)),
             )
             .pipe(
+              timeout({ first: 10_000 }),
               map((bookings) => ({ bookings, errorMessage: '' })),
               catchError((error: unknown) =>
                 of({
@@ -114,6 +115,9 @@ export class AvaibleSlotsPanel implements OnInit {
                   errorMessage: this.getErrorMessage(error),
                 }),
               ),
+              finalize(() => {
+                this.isLoadingBookings = false;
+              }),
             );
         }),
         takeUntilDestroyed(this.destroyRef),
@@ -153,7 +157,13 @@ export class AvaibleSlotsPanel implements OnInit {
     this.bookingRequests.next();
     this.businessesService
       .getBusinessServices(businessId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        timeout({ first: 10_000 }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isLoadingCatalog = false;
+        }),
+      )
       .subscribe({
         next: (services) => {
           this.services = services;
@@ -215,27 +225,18 @@ export class AvaibleSlotsPanel implements OnInit {
     }));
   }
 
-  get appointmentViews(): AppointmentView[] {
-    const selectedEmployeeId = this.selectedService?.employeeId;
-    if (!selectedEmployeeId) {
-      return [];
-    }
+  get bookingsForSelectedDay(): readonly BusinessBookingDto[] {
+    return this.bookings.filter((booking) => this.isBookingForSelectedDay(booking));
+  }
 
-    return this.bookings
-      .filter(
-        (booking) =>
-          booking.status !== 'Cancelled' &&
-          booking.staffId === selectedEmployeeId &&
-          this.dateKey(new Date(booking.startTime)) === this.selectedDayKey,
-      )
-      .map((booking) => ({
-        id: booking.bookingId,
-        time: this.timePart(booking.startTime),
-        duration: this.durationMinutes(booking.startTime, booking.endTime),
-        serviceName:
-          this.services.find((service) => service.bookableServiceId === booking.serviceId)
-            ?.serviceName ?? 'Usługa',
-      }));
+  private isBookingForSelectedDay(booking: BusinessBookingDto): boolean {
+    const selectedEmployeeId = this.selectedService?.employeeId;
+    return (
+      Boolean(selectedEmployeeId) &&
+      booking.status !== 'Cancelled' &&
+      booking.staffId === selectedEmployeeId &&
+      this.dateKey(new Date(booking.startTime)) === this.selectedDayKey
+    );
   }
 
   showToday(): void {
@@ -268,6 +269,25 @@ export class AvaibleSlotsPanel implements OnInit {
     return (hours - 9) * 64 + (minutes / 60) * 64;
   }
 
+  bookingTop(booking: BusinessBookingDto): number {
+    return this.slotTop({
+      id: booking.bookingId,
+      time: this.timePart(booking.startTime),
+      duration: this.durationMinutes(booking.startTime, booking.endTime),
+    });
+  }
+
+  bookingHeight(booking: BusinessBookingDto): number {
+    return (this.durationMinutes(booking.startTime, booking.endTime) * 64) / 60 - 6;
+  }
+
+  bookingServiceName(booking: BusinessBookingDto): string {
+    return (
+      this.services.find((service) => service.bookableServiceId === booking.serviceId)
+        ?.serviceName ?? 'Usługa'
+    );
+  }
+
   private loadCalendarData(): void {
     this.loadAvailability();
     if (this.businessId) {
@@ -281,7 +301,7 @@ export class AvaibleSlotsPanel implements OnInit {
     }
   }
 
-  private timePart(dateTime: string): string {
+  timePart(dateTime: string): string {
     return new Date(dateTime).toLocaleTimeString('pl-PL', {
       hour: '2-digit',
       minute: '2-digit',
@@ -294,6 +314,10 @@ export class AvaibleSlotsPanel implements OnInit {
   }
 
   private getErrorMessage(error: unknown): string {
+    if (error instanceof TimeoutError) {
+      return 'Сервер долго не отвечает. Проверьте, что локальный backend запущен на порту 8080.';
+    }
+
     if (error instanceof HttpErrorResponse) {
       if (error.error?.code === 'Employee.NotFound') {
         return 'Dla właściciela nie skonfigurowano godzin pracy w wybranym dniu.';

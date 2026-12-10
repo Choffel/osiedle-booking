@@ -73,7 +73,7 @@
       <p role="status">Ładowanie danych kalendarza...</p>
     } @else if (errorMessage) {
       <p role="alert">{{ errorMessage }}</p>
-    } @else if (slotViews.length === 0 && appointmentViews.length === 0) {
+    } @else if (slotViews.length === 0 && bookingsForSelectedDay.length === 0) {
       <p>Brak rezerwacji i wolnych terminów w wybranym dniu.</p>
     }
 
@@ -114,17 +114,17 @@
             </article>
           }
 
-          @for (appointment of appointmentViews; track appointment.id) {
+          @for (booking of bookingsForSelectedDay; track booking.bookingId) {
             <article
               class="appointment-block booked-appointment"
-              [attr.aria-label]="'Rezerwacja: ' + appointment.time"
-              [style.top.px]="slotTop(appointment) + 4"
-              [style.height.px]="(appointment.duration * 64) / 60 - 6"
+              [attr.aria-label]="'Rezerwacja: ' + timePart(booking.startTime)"
+              [style.top.px]="bookingTop(booking) + 4"
+              [style.height.px]="bookingHeight(booking)"
               [style.background-color]="'#ffe0c2'"
             >
-              <span class="appointment-time">{{ appointment.time }}</span>
+              <span class="appointment-time">{{ timePart(booking.startTime) }}</span>
               <strong>Rezerwacja</strong>
-              <span class="appointment-service">{{ appointment.serviceName }}</span>
+              <span class="appointment-service">{{ bookingServiceName(booking) }}</span>
             </article>
           }
         </div>
