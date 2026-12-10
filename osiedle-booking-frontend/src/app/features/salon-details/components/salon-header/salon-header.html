@@ -1,18 +1,7 @@
 <header class="salon-header">
-  <nav class="salon-header__breadcrumbs">
-    <a routerLink="/">Główna</a>
-    <span>›</span>
-    <span>{{ business().location.city }}</span>
-    <span>›</span>
-    <span class="current">{{ business().name }}</span>
-  </nav>
-
   <div class="salon-header__top">
     <div>
-      <div class="salon-header__title-row">
-        <h1 class="salon-header__title">{{ business().name }}</h1>
-        <span class="salon-header__category">{{ business().category }}</span>
-      </div>
+      <h1 class="salon-header__title">{{ business().name }}</h1>
 
       <p class="salon-header__address">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

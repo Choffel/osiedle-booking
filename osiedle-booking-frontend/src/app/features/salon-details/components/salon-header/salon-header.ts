@@ -1,11 +1,10 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { BusinessDetailsDto } from '../../../../core/models/business.dto';
 
 @Component({
   selector: 'app-salon-header',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './salon-header.html',
   styleUrl: './salon-header.scss',
 })

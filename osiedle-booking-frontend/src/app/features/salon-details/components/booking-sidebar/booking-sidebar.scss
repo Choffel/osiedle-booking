@@ -5,17 +5,6 @@
   border-radius: 16px;
   box-shadow: 0 8px 24px -12px rgba(17, 24, 39, 0.12);
 
-  &__badge {
-    display: inline-block;
-    margin-bottom: 10px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #e6f7f3;
-    color: #008f73;
-    font-size: 12px;
-    font-weight: 600;
-  }
-
   &__title {
     margin: 0;
     font-size: 20px;

@@ -2,10 +2,7 @@
   @for (service of services(); track service.bookableServiceId) {
     <div class="service-item">
       <div class="service-item__info">
-        <div class="service-item__header">
-          <h3 class="service-item__name">{{ service.serviceName }}</h3>
-          <span class="service-item__tag">{{ service.category }}</span>
-        </div>
+        <h3 class="service-item__name">{{ service.serviceName }}</h3>
 
         <div class="service-item__meta">
           <span class="service-item__duration">

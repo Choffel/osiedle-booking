@@ -1,0 +1,56 @@
+$primary-color: #00a887;
+$text-main: #111827;
+$text-muted: #6b7280;
+$border-color: #f3f4f6;
+
+.legal-page {
+  width: 100%;
+  padding: 48px 0 64px;
+  border-top: 1px solid $border-color;
+
+  &__container {
+    margin: 0 auto;
+    padding: 0 32px;
+    width: 100%;
+    max-width: 800px;
+  }
+
+  &__title {
+    margin: 0 0 24px;
+    font-size: 28px;
+    font-weight: 800;
+    color: $text-main;
+    letter-spacing: -0.02em;
+  }
+
+  &__notice {
+    padding: 20px;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    border: 1px solid #e5e7eb;
+    color: $text-muted;
+    font-size: 14px;
+    line-height: 1.6;
+
+    p {
+      margin: 0;
+
+      & + p {
+        margin-top: 8px;
+      }
+    }
+  }
+
+  &__back {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $primary-color;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
