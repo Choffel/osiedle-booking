@@ -49,6 +49,7 @@ public sealed class DevelopmentDataSeeder
     private static readonly Guid SoloServiceId = Guid.Parse("50000000-0000-0000-0000-000000000004");
     private static readonly Guid BookingGuid = Guid.Parse("60000000-0000-0000-0000-000000000001");
     private static readonly Guid SecondBookingId = Guid.Parse("60000000-0000-0000-0000-000000000002");
+    private static readonly Guid SoloBookingId = Guid.Parse("60000000-0000-0000-0000-000000000003");
 
     public async Task SeedAsync(
         UserManager<ApplicationUser> userManager,
@@ -154,7 +155,9 @@ public sealed class DevelopmentDataSeeder
 
         foreach (var business in businessesToSeed)
         {
-            if (!await db.Businesses.AnyAsync(existing => existing.Id == business.Id, cancellationToken))
+            if (!await db.Businesses
+                    .IgnoreQueryFilters()
+                    .AnyAsync(existing => existing.Id == business.Id, cancellationToken))
             {
                 db.Businesses.Add(business);
             }
@@ -275,9 +278,6 @@ public sealed class DevelopmentDataSeeder
 
     private static async Task SeedBookingsAsync(BookingDbContext db, CancellationToken cancellationToken)
     {
-        if (await db.Bookings.AnyAsync(booking => booking.Id == BookingId.From(BookingGuid), cancellationToken))
-            return;
-
         var tomorrow = DateTime.UtcNow.Date.AddDays(1);
         var completed = Booking.Create(
             BookingId.From(BookingGuid),
@@ -289,7 +289,8 @@ public sealed class DevelopmentDataSeeder
             Money.Pln(120m));
         completed.Complete();
 
-        db.Bookings.AddRange(
+        var bookingsToSeed = new[]
+        {
             completed,
             Booking.Create(
                 BookingId.From(SecondBookingId),
@@ -298,7 +299,24 @@ public sealed class DevelopmentDataSeeder
                 BookingClientId.From(SecondClientId),
                 BookingServiceId.From(SecondServiceId),
                 TimeSlot.Create(tomorrow.AddHours(12), tomorrow.AddHours(12.75)),
-                Money.Pln(90m)));
+                Money.Pln(90m)),
+            Booking.Create(
+                BookingId.From(SoloBookingId),
+                BookingStaffId.From(SoloEmployeeGuid),
+                BookingBusinessId.From(SoloBusinessGuid),
+                BookingClientId.From(ClientId),
+                BookingServiceId.From(SoloServiceId),
+                TimeSlot.Create(tomorrow.AddHours(13), tomorrow.AddHours(14)),
+                Money.Pln(100m))
+        };
+
+        foreach (var booking in bookingsToSeed)
+        {
+            if (!await db.Bookings.AnyAsync(existing => existing.Id == booking.Id, cancellationToken))
+            {
+                db.Bookings.Add(booking);
+            }
+        }
 
         await db.SaveChangesAsync(cancellationToken);
     }
