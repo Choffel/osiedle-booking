@@ -89,7 +89,7 @@ public sealed class DevelopmentDataSeeder
             (Id: OwnerId, Email: "owner@osiedle-booking.local", FirstName: "Marek", LastName: "Właściciel", Role: UserRoles.User),
             (Id: ClientId, Email: "client@osiedle-booking.local", FirstName: "Julia", LastName: "Klient", Role: UserRoles.User),
             (Id: SecondClientId, Email: "client2@osiedle-booking.local", FirstName: "Piotr", LastName: "Klient", Role: UserRoles.User),
-            (Id: SoloOwnerId, Email: "solo@osiedle-booking.local", FirstName: "Jan", LastName: "Samozatrudniony", Role: UserRoles.User)
+            (Id: SoloOwnerId, Email: "solo@osiedle-booking.local", FirstName: "Jan", LastName: "Samozatrudniony", Role: UserRoles.BusinessOwner)
         };
 
         foreach (var seedUser in users)
@@ -179,6 +179,7 @@ public sealed class DevelopmentDataSeeder
                 "Właściciel",
                 "solo@osiedle-booking.local",
                 UserId.From(SoloOwnerId))
+            
         };
 
         foreach (var employee in employeesToSeed)
@@ -188,7 +189,6 @@ public sealed class DevelopmentDataSeeder
                 db.Employees.Add(employee);
             }
         }
-
         await db.SaveChangesAsync(cancellationToken);
 
         var servicesToSeed = new[]
