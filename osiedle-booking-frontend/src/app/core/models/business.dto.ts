@@ -78,6 +78,10 @@ export interface CreatedBusinessDto {
   readonly updatedAt: string | null;
 }
 
+export type PublicBusinessEmployeeDto = PublicEmployeeDto;
+
+export type BusinessServiceCatalogItemDto = BusinessServiceItemDto;
+
 /** Склеенные данные страницы салона (3 запроса). */
 export interface SalonDetailsDto extends BusinessDetailsDto {
   readonly id: string;

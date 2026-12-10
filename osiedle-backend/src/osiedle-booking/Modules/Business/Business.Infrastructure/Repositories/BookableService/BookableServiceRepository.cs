@@ -6,7 +6,7 @@ using Business.Domain.ValueObjects;
 using Business.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace Business.Infrastructure.Repositories;
+namespace Business.Infrastructure.Repositories.BookableService;
 
 public class BookableServiceRepository : IBookableServiceRepository
 {
@@ -17,55 +17,11 @@ public class BookableServiceRepository : IBookableServiceRepository
         _dbContext = dbContext;
     }
     
-    public Task <BookableService?> GetByIdAsync(BookableServiceId id, CancellationToken ct)
+    public Task <Domain.Entities.BookableService?> GetByIdAsync(BookableServiceId id, CancellationToken ct)
     {
         return  _dbContext.BookableServices
             .SingleOrDefaultAsync(bookableService => bookableService.Id == id, ct);
             
-    }
-
-    public async Task<ServiceShortInfoDto?> GetBasicInfoByIdAsync(BookableServiceId id, CancellationToken ct)
-    {
-        return await _dbContext.BookableServices
-            .AsNoTracking()
-            .Where(s => s.Id == id) 
-            .Select(s => new ServiceShortInfoDto(
-                s.Id.Value,         
-                s.EmployeeId.Value,  
-                s.ServiceName,
-                s.Price,
-                s.Duration
-            ))
-            .SingleOrDefaultAsync(ct);
-    }
-
-    public async Task<IReadOnlyList<ServiceShortInfoDto>> GetShortInfosByEmployeeIdAsync(EmployeeId employeeId, CancellationToken ct)
-    {
-        return await _dbContext.BookableServices
-            .AsNoTracking()
-            .Where(s => s.EmployeeId == employeeId)
-            .Select(s => new ServiceShortInfoDto(
-                s.Id.Value,
-                s.EmployeeId.Value,
-                s.ServiceName,
-                s.Price,
-                s.Duration
-            ))
-            .ToListAsync(ct);
-    }
-
-    public Task<bool> ExistsAsync(BookableServiceId id, CancellationToken ct)
-    {
-        return _dbContext.BookableServices
-            .AsNoTracking()
-            .AnyAsync(s => s.Id == id, ct);
-    }
-
-    public Task<bool> BelongsToEmployeeAsync(BookableServiceId id, EmployeeId employeeId, CancellationToken ct)
-    {
-        return _dbContext.BookableServices
-            .AsNoTracking()
-            .AnyAsync(s => s.Id == id && s.EmployeeId == employeeId, ct);
     }
 
     public Task<bool> ExistsByNameForEmployeeAsync(string serviceName, EmployeeId employeeId, CancellationToken ct)
@@ -74,7 +30,7 @@ public class BookableServiceRepository : IBookableServiceRepository
             .AnyAsync(s => s.ServiceName == serviceName && s.EmployeeId == employeeId, ct);
     }
 
-    public void Add(BookableService service, CancellationToken ct)
+    public void Add(Domain.Entities.BookableService service, CancellationToken ct)
     {
         _dbContext.BookableServices.Add(service);
     }

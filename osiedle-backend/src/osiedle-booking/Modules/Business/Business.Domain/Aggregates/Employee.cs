@@ -13,13 +13,15 @@ public class Employee : AggregateRoot<EmployeeId>
     
     public string LastName { get; private set; }
     
-    public string Position { get; private set; }
+    //  public string? Review { get; private set; }
     
-    public string? Review { get; private set; }
+    public string Position { get; private set; }
     
     public string Email { get; private set; }
 
     public BusinessId? BusinessId { get; private set; } = null;
+
+    public UserId? UserId { get; private set; }
     
     public EmploymentStatus Status { get; private set; } = EmploymentStatus.Active;
     
@@ -30,22 +32,51 @@ public class Employee : AggregateRoot<EmployeeId>
     
     
     private Employee(
-        EmployeeId id, BusinessId? businessId,
+        EmployeeId id, BusinessId? businessId, UserId? userId,
         string firstName, 
         string lastName, 
-        string position, 
-        string? review,
+        string position,
         string email
         ) : base(id)
     {
         BusinessId = businessId;
-        ValidateAndAssign(firstName, lastName, position, review, email);
+        UserId = userId;
+        ValidateAndAssign(firstName, lastName, position, email);
     }
     
     public void UpdateInfo(string firstName, string lastName, string position, string? review, string email)
     {
-        ValidateAndAssign(firstName, lastName, position, review, email);
+        ValidateAndAssign(firstName, lastName, position, email);
         UpdatedAt = DateTime.UtcNow; 
+    }
+
+    public void AddBookableService(BookableService service)
+    {
+        ArgumentNullException.ThrowIfNull(service);
+
+        if (Status != EmploymentStatus.Active)
+            throw new InvalidOperationException("Only active employees can be assigned services.");
+
+        if (service.EmployeeId != Id)
+            throw new InvalidOperationException("Service is assigned to another employee.");
+
+        if (_bookableServices.Any(existing => existing.Id == service.Id))
+            return;
+
+        _bookableServices.Add(service);
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void AssociateWithBusiness(BusinessId businessId)
+    {
+        if (BusinessId is not null && BusinessId != businessId)
+            throw new InvalidOperationException("Employee is already associated with another business.");
+
+        if (BusinessId == businessId)
+            return;
+
+        BusinessId = businessId;
+        UpdatedAt = DateTime.UtcNow;
     }
     
     public void ChangeStatus(EmploymentStatus newStatus)
@@ -61,7 +92,7 @@ public class Employee : AggregateRoot<EmployeeId>
         Status = newStatus;
     }
     
-    private void ValidateAndAssign(string firstName, string lastName, string position, string? review, string email)
+    private void ValidateAndAssign(string firstName, string lastName, string position, string email)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
         ArgumentException.ThrowIfNullOrWhiteSpace(firstName);
@@ -71,7 +102,6 @@ public class Employee : AggregateRoot<EmployeeId>
         FirstName = firstName;
         LastName = lastName;
         Position = position;
-        Review = string.IsNullOrWhiteSpace(review) ? null : review;
         Email = NormalizeEmail(email);
     }
 
@@ -81,10 +111,14 @@ public class Employee : AggregateRoot<EmployeeId>
         return email.Trim().ToLowerInvariant();
     }
     
-    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string? review, string email)
+    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string email, UserId? userId = null)
     {
         var employeeId = EmployeeId.New();
-        return new Employee(employeeId, businessId, firstName, lastName, position, review, email);
+        return new Employee(employeeId, businessId, userId, firstName, lastName, position, email);
     }
 
+    public static Employee Create(EmployeeId id, BusinessId? businessId, string firstName, string lastName,
+        string position, string email, UserId? userId = null)
+        => new(id, businessId, userId, firstName, lastName, position, email);
+    
 }

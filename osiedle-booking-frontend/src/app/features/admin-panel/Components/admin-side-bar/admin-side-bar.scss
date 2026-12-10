@@ -1,0 +1,149 @@
+:host {
+  display: block;
+  flex: 0 0 256px;
+  width: 256px;
+}
+
+.admin-sidebar {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+  box-shadow: 0 1px 8px rgb(0 0 0 / 4%);
+  color: #151c27;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.sidebar-content {
+  padding-bottom: 32px;
+}
+
+.brand {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 64px;
+  padding: 0 24px;
+}
+
+.brand-mark {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  background: #00a699;
+  color: #fff;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.brand-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: -0.025em;
+}
+
+.edition {
+  padding-top: 4px;
+  color: #3c4947;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.owner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 16px 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f0f3ff;
+}
+
+.owner-label {
+  color: #3c4947;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.salon-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px 0;
+}
+
+.navigation-link {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  color: #3c4947;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  text-decoration: none;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  svg {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: #f5f7fb;
+    color: #151c27;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #006a62;
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    background: #e2e8f8;
+    color: #151c27;
+
+    svg {
+      color: #006a62;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  :host {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .admin-sidebar {
+    min-height: auto;
+  }
+}

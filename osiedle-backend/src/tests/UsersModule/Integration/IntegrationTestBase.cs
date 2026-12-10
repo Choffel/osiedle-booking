@@ -4,6 +4,8 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Notifications.Application.Interfaces;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.Interfaces;
 using osiedle_booking.BuildingBlocks.Roles;
@@ -61,7 +63,9 @@ public abstract class IntegrationTestBase : IDisposable
                 ["JwtSettings:Issuer"] = "test-issuer",
                 ["JwtSettings:Audience"] = "test-audience",
                 ["JwtSettings:AccessTokenExpiryMinutes"] = "15",
-                ["JwtSettings:RefreshTokenExpiryDays"] = "7"
+                ["JwtSettings:RefreshTokenExpiryDays"] = "7",
+                ["Frontend:Domain"] = "http://localhost:4200"
+
             })
             .Build();
 
@@ -102,6 +106,8 @@ public abstract class IntegrationTestBase : IDisposable
         services.AddScoped<IUserSessionService, UserSessionService>();
         services.AddScoped<IUserService, UserService>();
 
+        services.AddScoped<INotificationInternalApi>(_ => Mock.Of<INotificationInternalApi>());
+
         Provider = services.BuildServiceProvider();
 
         using var scope = Provider.CreateScope();
@@ -116,7 +122,7 @@ public abstract class IntegrationTestBase : IDisposable
     protected async Task<Guid> RegisterUserAsync(
         IAuthService authService, string email, string password, string firstName = "Jan")
     {
-        var result = await authService.RegisterAsync(
+        var result = await authService.RegisterClientAccountAsync(
             new RegisterUserRequest(firstName, "Kowalski", email, password), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue("registration must succeed, error: {0}", result.Error.Description);

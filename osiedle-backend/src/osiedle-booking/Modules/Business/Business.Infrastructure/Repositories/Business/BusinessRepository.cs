@@ -1,9 +1,13 @@
-﻿using Business.Application.DTOs.BusinessDTOs;
+﻿using Business.Application.DTOs;
+using Business.Application.DTOs.BookableServiceDTOs;
+using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.Business;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
 using Business.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 using BusinessAggregate = Business.Domain.Aggregates.Business;
 
@@ -17,7 +21,6 @@ public class BusinessRepository : IBusinessRepository
         _context = context;
     }
     
-    
     public async Task<bool> ExistsByIdAsync(BusinessId businessId, CancellationToken ct = default)
     {
         return await _context.Businesses.AnyAsync(b => b.Id == businessId, ct);
@@ -30,14 +33,15 @@ public class BusinessRepository : IBusinessRepository
         return exist;
     }
 
-    public async Task<BusinessAggregate?> GetBusinessByIdAsync(BusinessId businessId, CancellationToken ct)
+    public async Task<BusinessAggregate?> GetBusinessByIdAsync(BusinessId businessId, CancellationToken ct = default)
     {
         var business = await _context.Businesses
             .Include(s => s.Services)
             .FirstOrDefaultAsync(b => b.Id == businessId, ct);
         return business;
     }
-
+    
+    
     public Task<bool> EmployeeBelongsToBusinessAsync(
         EmployeeId employeeId, 
         BusinessId businessId, 
@@ -51,23 +55,6 @@ public class BusinessRepository : IBusinessRepository
     {
         return _context.Businesses
             .AnyAsync(b => b.Id == businessId && b.Services.Any(s => s.Id == serviceId), ct);
-    }
-    
-    public async Task<BusinessShortInfoDto?> GetShortInfoAsync(BusinessId businessId, CancellationToken ct)
-    {
-        var businessDto = await _context.Businesses
-            .AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(s => new BusinessShortInfoDto(
-                s.Id.Value,
-                s.OwnerId.Value,
-                s.Name,
-                s.Description,
-                s.Location
-            ))
-            .FirstOrDefaultAsync(ct);
-
-        return businessDto;
     }
 
     public void Add(BusinessAggregate business, CancellationToken ct)

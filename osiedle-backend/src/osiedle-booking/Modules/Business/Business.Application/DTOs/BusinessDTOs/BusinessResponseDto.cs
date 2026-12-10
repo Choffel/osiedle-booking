@@ -1,14 +1,16 @@
-﻿namespace Business.Application.DTOs;
+﻿using Business.Application.DTOs.BookableServiceDTOs;
+using Business.Application.DTOs.BusinessDTOs;
+using Business.Application.DTOs.EmployeeDTOs;
+
+namespace Business.Application.DTOs;
 
 public record BusinessResponseDto(
     Guid Id,
     Guid OwnerId,
     string Name,
     string Description,
-    string Location,
+    LocationDto Location,
     string Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt
-    );
-    
-    
+);

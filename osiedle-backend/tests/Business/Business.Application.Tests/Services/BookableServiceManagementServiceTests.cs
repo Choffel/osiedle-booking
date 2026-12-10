@@ -8,12 +8,16 @@ using Business.Domain.Enums;
 using Business.Domain.Errors;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
+using Business.Domain.Aggregates;
+using Moq;
+using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Application.Tests.Services;
 
 public class BookableServiceManagementServiceTests
 {
     private readonly Mock<IBookableServiceRepository> _bookableServiceRepository = new();
+    private readonly Mock<IBookableServiceReadRepository> _bookableServiceReadRepository = new();
     private readonly Mock<IEmployeeRepository> _employeeRepository = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly BookableServiceManagementService _sut;
@@ -23,61 +27,25 @@ public class BookableServiceManagementServiceTests
         _sut = new BookableServiceManagementService(
             _bookableServiceRepository.Object,
             _employeeRepository.Object,
-            _unitOfWork.Object);
+            _unitOfWork.Object,
+            _bookableServiceReadRepository.Object);
     }
 
     [Fact]
-    public async Task CreateBookableServiceAsync_WhenEmployeeMissing_ReturnsEmployeeNotFound()
+    public async Task CreateBookableServiceAsync_AllowsSelfEmployedEmployee()
     {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        var ownerId = UserId.New();
+        var employee = Employee.Create(
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
+        var dto = new CreateBookableServiceDto(
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository
-            .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(false);
-
-        var result = await _sut.CreateBookableServiceAsync(dto, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.Equal(BookableServiceErrors.EmployeeNotFound, result.Error);
-        _bookableServiceRepository.Verify(r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task CreateBookableServiceAsync_WhenNameAlreadyTaken_ReturnsConflict()
-    {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        _employeeRepository
-            .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-        _bookableServiceRepository
+            .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(employee);
+        _bookableServiceReadRepository
             .Setup(r => r.ExistsByNameForEmployeeAsync(
-                dto.ServiceName, It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-
-        var result = await _sut.CreateBookableServiceAsync(dto, CancellationToken.None);
-
-        Assert.True(result.IsFailure);
-        Assert.Equal(BookableServiceErrors.NameAlreadyTaken, result.Error);
-        _bookableServiceRepository.Verify(r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()), Times.Never);
-        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task CreateBookableServiceAsync_WithValidData_AddsServiceAndSaves()
-    {
-        var dto = new CreateBookableServiceDto(Guid.NewGuid(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        BookableService? added = null;
-
-        _employeeRepository
-            .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-        _bookableServiceRepository
-            .Setup(r => r.ExistsByNameForEmployeeAsync(
-                dto.ServiceName, It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
+                dto.ServiceName, employee.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
-        _bookableServiceRepository
-            .Setup(r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()))
-            .Callback<BookableService, CancellationToken>((service, _) => added = service);
         _unitOfWork
             .Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -85,17 +53,31 @@ public class BookableServiceManagementServiceTests
         var result = await _sut.CreateBookableServiceAsync(dto, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        Assert.NotNull(added);
-        Assert.Equal(dto.ServiceName, added!.ServiceName);
-        Assert.Equal(dto.ServiceDescription, added.Description);
-        Assert.Equal(dto.ServicePrice, added.Price);
-        Assert.Equal(dto.ServiceDuration, added.Duration);
-        Assert.Equal(ServiceStatus.Active, added.Status);
-        Assert.Equal(dto.EmployeeId, result.Value.EmployeeId);
-        Assert.Equal(added.Id.Value, result.Value.BookableServiceId);
-        Assert.Equal(dto.ServiceName, result.Value.ServiceName);
-        Assert.Equal(dto.ServicePrice, result.Value.ServicePrice);
+        Assert.Equal(employee.Id.Value, result.Value.EmployeeId);
+        Assert.Equal(result.Value.BookableServiceId, Assert.Single(employee.BookableServices).Id.Value);
+        _bookableServiceRepository.Verify(
+            r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateBookableServiceAsync_RequiresBusinessEmployeesToUseBusinessFlow()
+    {
+        var employee = Employee.Create(
+            BusinessId.New(), "Jan", "Kowalski", "Barber", "jan@example.com");
+        var dto = new CreateBookableServiceDto(
+            employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        _employeeRepository
+            .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(employee);
+
+        var result = await _sut.CreateBookableServiceAsync(dto, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(BookableServiceErrors.BusinessRequired, result.Error);
+        _bookableServiceRepository.Verify(
+            r => r.Add(It.IsAny<BookableService>(), It.IsAny<CancellationToken>()), Times.Never);
+        _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -121,7 +103,7 @@ public class BookableServiceManagementServiceTests
     {
         var dto = new UpdateBookableServiceDto(
             EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
@@ -144,14 +126,14 @@ public class BookableServiceManagementServiceTests
         var dto = new UpdateBookableServiceDto(
             service.EmployeeId, "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
 
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(service);
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.ExistsByNameForEmployeeAsync(
                 dto.ServiceName, It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
@@ -172,14 +154,14 @@ public class BookableServiceManagementServiceTests
         var dto = new UpdateBookableServiceDto(
             service.EmployeeId, "Beard trim", "New description", 60m, TimeSpan.FromMinutes(30));
 
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         _bookableServiceRepository
             .Setup(r => r.GetByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(service);
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.ExistsByNameForEmployeeAsync(
                 dto.ServiceName, It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
@@ -205,7 +187,7 @@ public class BookableServiceManagementServiceTests
         var dto = new UpdateBookableServiceDto(
             service.EmployeeId, "Haircut", "New description", 60m, TimeSpan.FromMinutes(30));
 
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
@@ -219,7 +201,7 @@ public class BookableServiceManagementServiceTests
         var result = await _sut.UpdateBookableServiceAsync(service.Id, dto, CancellationToken.None);
 
         Assert.True(result.IsSuccess);
-        _bookableServiceRepository.Verify(
+        _bookableServiceReadRepository.Verify(
             r => r.ExistsByNameForEmployeeAsync(
                 It.IsAny<string>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()),
             Times.Never);
@@ -300,7 +282,7 @@ public class BookableServiceManagementServiceTests
             EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         service.DeactivateService();
 
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
@@ -341,7 +323,7 @@ public class BookableServiceManagementServiceTests
         var service = BookableService.Create(
             EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
 
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);

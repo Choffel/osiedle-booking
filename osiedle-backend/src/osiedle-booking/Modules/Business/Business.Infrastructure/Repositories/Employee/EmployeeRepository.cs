@@ -3,6 +3,7 @@ using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObjects;
 using Business.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Infrastructure.Repositories.Employee;
 
@@ -21,6 +22,22 @@ public class EmployeeRepository : IEmployeeRepository
         return _context.Employees
             .Include(e => e.BookableServices)
             .SingleOrDefaultAsync(e => e.Id == employeeId, ct);
+    }
+
+    public Task<bool> ExistsByUserIdAndBusinessIdAsync(
+        UserId userId, BusinessId businessId, CancellationToken ct = default)
+    {
+        return _context.Employees
+            .AsNoTracking()
+            .AnyAsync(e => e.UserId == userId && e.BusinessId == businessId, ct);
+    }
+
+    public async Task<IReadOnlyCollection<Domain.Aggregates.Employee>> GetAllEmployeesByBusinessIdAsync(BusinessId businessId, CancellationToken ct = default)
+    {
+        return await _context.Employees
+            .AsNoTracking()
+            .Where(e => e.BusinessId == businessId)
+            .ToListAsync(ct);
     }
 
     public Task<bool> ExistsEmployeeAsync(EmployeeId employeeId, CancellationToken ct = default)
@@ -58,7 +75,8 @@ public class EmployeeRepository : IEmployeeRepository
                 e.Id.Value,
                 e.FirstName,
                 e.LastName,
-                e.Position
+                e.Position,
+                "test"
             ))
             .SingleOrDefaultAsync(ct);
     }

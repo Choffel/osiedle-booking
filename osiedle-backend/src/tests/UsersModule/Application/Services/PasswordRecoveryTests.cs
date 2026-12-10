@@ -1,5 +1,7 @@
 using FluentAssertions;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Notifications.Application.Interfaces;
 using Moq;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.Interfaces;
@@ -38,10 +40,9 @@ public class PasswordRecoveryTests
             Mock.Of<ILogger<AuthService>>(),
             _roleServiceMock.Object,
             _tokenServiceMock.Object,
-            _userContextMock.Object,
             _unitOfWorkMock.Object,
             _userRepositoryMock.Object,
-            _jwtTokenGeneratorMock.Object);
+            Mock.Of<INotificationInternalApi>());
     }
 
     private static IdentityUserDto KnownUser(Guid id, string email) =>

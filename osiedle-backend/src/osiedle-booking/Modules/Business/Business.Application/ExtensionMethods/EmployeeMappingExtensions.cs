@@ -14,8 +14,17 @@
              employee.FirstName,
              employee.LastName,
              employee.Position,
-             employee.Review,
              employee.Email
+         );
+     }
+
+     public static EmployeePublicDto ToPublicDto(this Employee employee)
+     {
+         return new EmployeePublicDto(
+             employee.Id.Value,
+             employee.FirstName,
+             employee.LastName,
+             employee.Position
          );
      }
  }

@@ -3,7 +3,8 @@ namespace Business.Application.DTOs.BusinessDTOs;
 public record BusinessShortInfoDto(
     Guid BusinessId,      
     Guid OwnerId,
-    string Name,             
+    string Name,        
+    string PhotoUrl,
     string Description,     
-    string Location
-    );
+    LocationDto Location
+);

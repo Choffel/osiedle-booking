@@ -1,3 +1,5 @@
+using Business.Domain.Enums;
+
 namespace Business.Application.DTOs.BookableServiceDTOs;
 
 public record BookableServiceResponseDto(
@@ -7,4 +9,4 @@ public record BookableServiceResponseDto(
     string ServiceDescription,
     decimal ServicePrice,
     TimeSpan ServiceDuration
-    );
+);

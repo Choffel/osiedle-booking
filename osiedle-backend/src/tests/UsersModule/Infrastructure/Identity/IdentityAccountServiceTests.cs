@@ -51,10 +51,10 @@ public class IdentityAccountServiceTests
         var result = await _sut.CreateIdentityAsync(email, userName, password, CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue(result.Error.Description);
-        result.Value.Value.Should().NotBeEmpty();
+        result.Value.UserId.Value.Should().NotBeEmpty();
         created!.Email.Should().Be(email);
         created.UserName.Should().Be(userName);
-        result.Value.Value.Should().Be(created.Id);
+        result.Value.UserId.Value.Should().Be(created.Id);
     }
 
     [Fact]
@@ -67,7 +67,26 @@ public class IdentityAccountServiceTests
         var result = await _sut.CreateIdentityAsync("jan@example.com", "jan", "Password1", CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
-        result.Error.Should().Be(IdentityErrors.FromIdentityResult("Email is already taken"));
+        result.Error.Code.Should().Be("Identity.CreateFailed");
+        result.Error.Description.Should().Be("Email is already taken");
+    }
+
+    [Fact]
+    public async Task CreateIdentityAsync_ShouldReturnDuplicateEmail_WhenEmailIsAlreadyRegistered()
+    {
+        _userManagerMock
+            .Setup(m => m.CreateAsync(It.IsAny<ApplicationUser>(), It.IsAny<string>()))
+            .ReturnsAsync(IdentityResult.Failed(new IdentityError
+            {
+                Code = "DuplicateEmail",
+                Description = "Email 'jan@example.com' is already taken."
+            }));
+
+        var result = await _sut.CreateIdentityAsync(
+            "jan@example.com", "jan@example.com", "Password1", CancellationToken.None);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Error.Should().Be(IdentityErrors.DuplicateEmail);
     }
 
     [Fact]

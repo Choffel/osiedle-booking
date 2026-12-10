@@ -3,14 +3,32 @@ import { HomePageComponent } from './features/home/pages/home-page/home-page';
 import { SalonDetailsPageComponent } from './features/salon-details/pages/salon-details-page/salon-details-page';
 import { RegisterPageComponent } from './features/auth/pages/register-page/register-page';
 import { RegisterBusinessPageComponent } from './features/auth/pages/register-business-page/register-business-page';
-import {MainLayoutComponent} from './core/layouts/main-layout/main-layout';
-import {AuthLayoutComponent} from './core/layouts/auth-layout/auth-layout';
+import { MainLayoutComponent } from './core/layouts/main-layout/main-layout';
+import { AuthLayoutComponent } from './core/layouts/auth-layout/auth-layout';
 import { UserFlowPageComponent } from './features/auth/pages/user-flow/user-flow';
 import { LoginPageComponent } from './features/auth/pages/login-page/login-page';
-import {ProfilePageComponent} from "./features/profile/pages/profile-page/profile-page";
+import { ProfilePageComponent } from './features/profile/pages/profile-page/profile-page';
 import { LegalPageComponent } from './features/legal/pages/legal-page/legal-page';
+import { AdminPanelPageComponent } from './features/admin-panel/pages/admin-panel-page/admin-panel-page';
+import { ClientsPageComponent } from './features/admin-panel/pages/clients-page/clients-page';
 
 export const routes: Routes = [
+  { path: 'admin/calendar', component: AdminPanelPageComponent },
+  { path: 'admin/clients', component: ClientsPageComponent },
+  {
+    path: 'admin/settings',
+    loadComponent: () =>
+      import('./features/admin-panel/pages/salon-settings-page/salon-settings-page').then(
+        (module) => module.SalonSettingsPageComponent,
+      ),
+  },
+  {
+    path: 'admin/services',
+    loadComponent: () =>
+      import('./features/admin-panel/pages/services-page/services-page').then(
+        (module) => module.ServicesPageComponent,
+      ),
+  },
   {
     path: '',
     component: MainLayoutComponent,

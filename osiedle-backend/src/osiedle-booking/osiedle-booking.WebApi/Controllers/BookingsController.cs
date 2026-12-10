@@ -1,11 +1,10 @@
-using System.Collections.ObjectModel;
 using System.Security.Claims;
 using Bookings.Application.Abstractions.Services;
 using Bookings.Application.DTOs;
 using Bookings.Domain.Entities.Booking.Value_objects;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using osiedle_booking.BuildingBlocks;
+using osiedle_booking.BuildingBlocks.Roles;
 using osiedle_booking.WebApi.Extensions;
 
 
@@ -30,10 +29,14 @@ public class BookingsController : ControllerBase
         return (await _bookingService.GetAvailableSlotsAsync(request, ct)).ToActionResult();
     }
     
+    [Authorize]
     [HttpPost("booking")]
     public async Task<ActionResult> CreateBookingAsync([FromQuery]  CreateBookingRequest request, CancellationToken ct)
     {
-        var result = await _bookingService.CreateBookingAsync(request, ct);
+        var userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        
+        var result = await _bookingService.CreateBookingAsync(request, ClientId.From(userId), ct, email);
         return result.ToActionResult();
     }
     
@@ -44,6 +47,17 @@ public class BookingsController : ControllerBase
         var clientId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
 
         return (await _bookingService.GetMyReservationsAsync(ClientId.From(clientId), ct)).ToActionResult();
+    }
+
+    [Authorize(Roles = UserRoles.BusinessOwner)]
+    [HttpGet("business/{businessId:guid}")]
+    public async Task<ActionResult<IReadOnlyCollection<BusinessBookingDto>>> GetBusinessBookingsAsync(
+        Guid businessId,
+        DateOnly startDay,
+        DateOnly endDay,
+        CancellationToken ct)
+    {
+        return (await _bookingService.GetBusinessBookingsAsync(BusinessId.From(businessId),startDay, endDay, ct)).ToActionResult();
     }
 
     [Authorize]

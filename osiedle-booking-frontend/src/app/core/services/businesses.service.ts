@@ -5,11 +5,11 @@ import {
   BusinessDetailsDto,
   BusinessDto,
   BusinessEmployeeDto,
-  BusinessServiceItemDto,
+  BusinessServiceCatalogItemDto,
   CreateBusinessRequest,
   CreatedBusinessDto,
   PagedBusinessesResponse,
-  PublicEmployeeDto,
+  PublicBusinessEmployeeDto,
   SalonDetailsDto,
 } from '../models/business.dto';
 import { MOCK_EMPLOYEE_PHOTOS, MOCK_SALON_PHOTOS } from '../mocks/mock-images';
@@ -42,40 +42,42 @@ export class BusinessesService {
     );
   }
 
-  getBusinessServices(businessId: string): Observable<readonly BusinessServiceItemDto[]> {
+  getBusinessServices(businessId: string): Observable<readonly BusinessServiceCatalogItemDto[]> {
     const params = new HttpParams().set('businessId', businessId);
 
-    return this.http
-      .get<readonly BusinessServiceItemDto[]>('/api/BookableServices/services', { params })
-      .pipe(catchError(() => of([] as readonly BusinessServiceItemDto[])));
+    return this.http.get<readonly BusinessServiceCatalogItemDto[]>(
+      '/api/BookableServices/services',
+      { params },
+    );
   }
 
-  getPublicEmployees(businessId: string): Observable<readonly BusinessEmployeeDto[]> {
-    return this.http.get<readonly PublicEmployeeDto[]>(`/api/Employees/public/${businessId}`).pipe(
-      map((employees) =>
-        employees.map((employee, index) => ({
-          employeeId: employee.id,
-          firstName: employee.firstName,
-          lastName: employee.lastName,
-          position: employee.position,
-          photoUrl: MOCK_EMPLOYEE_PHOTOS[index % MOCK_EMPLOYEE_PHOTOS.length],
-        })),
-      ),
-      catchError(() => of([] as readonly BusinessEmployeeDto[])),
+  getPublicEmployees(businessId: string): Observable<readonly PublicBusinessEmployeeDto[]> {
+    return this.http.get<readonly PublicBusinessEmployeeDto[]>(
+      `/api/Employees/public/${businessId}`,
     );
   }
 
   getSalonDetails(businessId: string): Observable<SalonDetailsDto> {
     return forkJoin({
       business: this.getBusinessById(businessId),
-      services: this.getBusinessServices(businessId),
-      employees: this.getPublicEmployees(businessId),
+      services: this.getBusinessServices(businessId).pipe(
+        catchError(() => of([] as readonly BusinessServiceCatalogItemDto[])),
+      ),
+      employees: this.getPublicEmployees(businessId).pipe(
+        catchError(() => of([] as readonly PublicBusinessEmployeeDto[])),
+      ),
     }).pipe(
       map(({ business, services, employees }) => ({
         ...business,
         id: business.businessId,
         services,
-        employees,
+        employees: employees.map((employee, index) => ({
+          employeeId: employee.id,
+          firstName: employee.firstName,
+          lastName: employee.lastName,
+          position: employee.position,
+          photoUrl: MOCK_EMPLOYEE_PHOTOS[index % MOCK_EMPLOYEE_PHOTOS.length],
+        })),
       })),
     );
   }

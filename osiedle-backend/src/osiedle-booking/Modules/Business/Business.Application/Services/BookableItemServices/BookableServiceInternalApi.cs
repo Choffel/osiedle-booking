@@ -10,25 +10,28 @@ namespace Business.Application.Services.BookableItemServices;
 public class BookableServiceInternalApi : IBookableServiceInternalApi
 {
     private readonly IBookableServiceRepository _bookableServiceRepository;
-
-    public BookableServiceInternalApi(IBookableServiceRepository bookableServiceRepository)
+    private readonly IBookableServiceReadRepository _bookableServiceReadRepository;
+    
+    public BookableServiceInternalApi(IBookableServiceRepository bookableServiceRepository,
+        IBookableServiceReadRepository bookableServiceReadRepository)
     {
         _bookableServiceRepository = bookableServiceRepository;
+        _bookableServiceReadRepository = bookableServiceReadRepository;
     }
 
     public Task<bool> ExistsAsync(BookableServiceId id, CancellationToken ct = default)
     {
-        return _bookableServiceRepository.ExistsAsync(id, ct);
+        return _bookableServiceReadRepository.ExistsAsync(id, ct);
     }
 
     public Task<bool> BelongsToEmployeeAsync(BookableServiceId id, EmployeeId employeeId, CancellationToken ct = default)
     {
-        return _bookableServiceRepository.BelongsToEmployeeAsync(id, employeeId, ct);
+        return _bookableServiceReadRepository.BelongsToEmployeeAsync(id, employeeId, ct);
     }
 
     public async Task<Result<ServiceShortInfoDto>> GetServiceInfoAsync(BookableServiceId id, CancellationToken ct = default)
     {
-        var serviceInfo = await _bookableServiceRepository.GetBasicInfoByIdAsync(id, ct);
+        var serviceInfo = await _bookableServiceReadRepository.GetBasicInfoByIdAsync(id, ct);
 
         if (serviceInfo == null)
         {
@@ -40,7 +43,7 @@ public class BookableServiceInternalApi : IBookableServiceInternalApi
 
     public async Task<Result<IReadOnlyCollection<ServiceShortInfoDto>>> GetServicesByEmployeeAsync(EmployeeId employeeId, CancellationToken ct = default)
     {
-        var services = await _bookableServiceRepository.GetShortInfosByEmployeeIdAsync(employeeId, ct);
+        var services = await _bookableServiceReadRepository.GetShortInfosByEmployeeIdAsync(employeeId, ct);
 
         return Result.Success<IReadOnlyCollection<ServiceShortInfoDto>>(services);
     }

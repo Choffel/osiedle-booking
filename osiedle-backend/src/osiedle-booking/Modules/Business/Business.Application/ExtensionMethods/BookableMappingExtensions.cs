@@ -2,7 +2,7 @@ using Business.Application.DTOs.BookableServiceDTOs;
 
 namespace Business.Application.ExtensionMethods;
 
-public static  class BookableMappingExtensions
+public static class BookableMappingExtensions
 {
     public static BookableServiceResponseDto ToDto(this Domain.Entities.BookableService bookableService)
     {

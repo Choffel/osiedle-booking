@@ -1,6 +1,7 @@
 using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Services.BookableItemServices;
+using Business.Domain.Enums;
 using Business.Domain.Errors;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
@@ -10,17 +11,20 @@ namespace Business.Application.Tests.InternalApis;
 public class BookableServiceInternalApiTests
 {
     private readonly Mock<IBookableServiceRepository> _bookableServiceRepository = new();
+    private readonly Mock<IBookableServiceReadRepository> _bookableServiceReadRepository = new();
     private readonly BookableServiceInternalApi _sut;
 
     public BookableServiceInternalApiTests()
     {
-        _sut = new BookableServiceInternalApi(_bookableServiceRepository.Object);
+        _sut = new BookableServiceInternalApi(
+            _bookableServiceRepository.Object,
+            _bookableServiceReadRepository.Object);
     }
 
     [Fact]
     public async Task ExistsAsync_DelegatesToRepository()
     {
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.ExistsAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
@@ -32,7 +36,7 @@ public class BookableServiceInternalApiTests
     [Fact]
     public async Task BelongsToEmployeeAsync_DelegatesToRepository()
     {
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
@@ -47,7 +51,7 @@ public class BookableServiceInternalApiTests
     {
         var serviceInfo = new ServiceShortInfoDto(
             Guid.NewGuid(), Guid.NewGuid(), "Haircut", 50m, TimeSpan.FromMinutes(45));
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.GetBasicInfoByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(serviceInfo);
 
@@ -60,7 +64,7 @@ public class BookableServiceInternalApiTests
     [Fact]
     public async Task GetServiceInfoAsync_WhenServiceMissing_ReturnsNotFound()
     {
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.GetBasicInfoByIdAsync(It.IsAny<BookableServiceId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ServiceShortInfoDto?)null);
 
@@ -78,7 +82,7 @@ public class BookableServiceInternalApiTests
             new ServiceShortInfoDto(Guid.NewGuid(), Guid.NewGuid(), "Haircut", 50m, TimeSpan.FromMinutes(45)),
             new ServiceShortInfoDto(Guid.NewGuid(), Guid.NewGuid(), "Beard trim", 30m, TimeSpan.FromMinutes(20))
         ];
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.GetShortInfosByEmployeeIdAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(services);
 

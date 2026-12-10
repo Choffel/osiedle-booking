@@ -14,27 +14,31 @@ namespace Business.Application.Tests.InternalApis;
 public class BusinessInternalApiTests
 {
     private readonly Mock<IBusinessRepository> _businessRepository = new();
+    private readonly Mock<IBusinessReadRepository> _businessReadRepository = new();
     private readonly Mock<IEmployeeWorkingHoursRepository> _workingHoursRepository = new();
     private readonly Mock<IEmployeeRepository> _employeeRepository = new();
     private readonly Mock<IBookableServiceRepository> _bookableServiceRepository = new();
+    private readonly Mock<IBookableServiceReadRepository> _bookableServiceReadRepository = new();
     private readonly BusinessInternalApi _sut;
 
     public BusinessInternalApiTests()
     {
         _sut = new BusinessInternalApi(
             _businessRepository.Object,
+            _businessReadRepository.Object,
             _workingHoursRepository.Object,
             _employeeRepository.Object,
-            _bookableServiceRepository.Object);
+            _bookableServiceRepository.Object,
+            _bookableServiceReadRepository.Object);
     }
 
     [Fact]
     public async Task GetBusinessInfoAsync_WhenBusinessExists_ReturnsShortInfo()
     {
         var shortInfo = new BusinessShortInfoDto(
-            Guid.NewGuid(), Guid.NewGuid(), "Beauty Salon", "Description", "Location");
-        _businessRepository
-            .Setup(r => r.GetShortInfoAsync(It.IsAny<BusinessId>(), It.IsAny<CancellationToken>()))
+            Guid.NewGuid(), Guid.NewGuid(), "Beauty Salon", "test", "Description", new LocationDto("Warsaw", "Location"));
+        _businessReadRepository
+            .Setup(r => r.GetBusinessPage(It.IsAny<BusinessId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(shortInfo);
 
         var result = await _sut.GetBusinessInfoAsync(BusinessId.New());
@@ -46,8 +50,8 @@ public class BusinessInternalApiTests
     [Fact]
     public async Task GetBusinessInfoAsync_WhenBusinessMissing_ReturnsNotFound()
     {
-        _businessRepository
-            .Setup(r => r.GetShortInfoAsync(It.IsAny<BusinessId>(), It.IsAny<CancellationToken>()))
+        _businessReadRepository
+            .Setup(r => r.GetBusinessPage(It.IsAny<BusinessId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((BusinessShortInfoDto?)null);
 
         var result = await _sut.GetBusinessInfoAsync(BusinessId.New());
@@ -89,7 +93,7 @@ public class BusinessInternalApiTests
     [Fact]
     public async Task ServiceBelongsToEmployeeAsync_DelegatesToRepository()
     {
-        _bookableServiceRepository
+        _bookableServiceReadRepository
             .Setup(r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
@@ -97,7 +101,7 @@ public class BusinessInternalApiTests
         var result = await _sut.ServiceBelongsToEmployeeAsync(BookableServiceId.New(), EmployeeId.New());
 
         Assert.True(result);
-        _bookableServiceRepository.Verify(
+        _bookableServiceReadRepository.Verify(
             r => r.BelongsToEmployeeAsync(
                 It.IsAny<BookableServiceId>(), It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()),
             Times.Once);

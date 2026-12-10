@@ -21,4 +21,12 @@ public record struct TimeSlot
 
     public bool Overlaps(TimeSlot other) =>
         Start < other.End && other.Start < End;
+    
+    public static TimeSlot ConvertBarberWorksHoursToTimeSlot(DateOnly date, TimeOnly startTime, TimeOnly endTime)
+    {
+        return new TimeSlot(
+            date.ToDateTime(startTime),
+            date.ToDateTime(endTime)
+        );
+    }
 }

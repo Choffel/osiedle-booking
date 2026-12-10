@@ -1,7 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AvailableSlotDto, CreateBookingRequest } from '../models/booking.dto';
+import {
+  AvailableSlotDto,
+  BusinessBookingDto,
+  CreateBookingRequest,
+} from '../models/booking.dto';
 
 @Injectable({ providedIn: 'root' })
 export class BookingsService {
@@ -18,6 +22,19 @@ export class BookingsService {
       .set('Date', date);
 
     return this.http.get<readonly AvailableSlotDto[]>('/api/Bookings/available-slots', { params });
+  }
+
+  getBusinessBookings(
+    businessId: string,
+    startDay: string,
+    endDay: string,
+  ): Observable<readonly BusinessBookingDto[]> {
+    const params = new HttpParams().set('startDay', startDay).set('endDay', endDay);
+
+    return this.http.get<readonly BusinessBookingDto[]>(
+      `/api/Bookings/business/${businessId}`,
+      { params },
+    );
   }
 
   createBooking(payload: CreateBookingRequest): Observable<unknown> {

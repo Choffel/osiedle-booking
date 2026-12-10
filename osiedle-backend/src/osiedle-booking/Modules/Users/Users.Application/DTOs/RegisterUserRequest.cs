@@ -12,5 +12,7 @@ public record RegisterUserRequest(
     [Required]
     [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", ErrorMessage = "Invalid email format")]
     string Email,
+    [Required]
+    [MinLength(6, ErrorMessage = "Password must be at least 6 characters long")]
     string Password
 );

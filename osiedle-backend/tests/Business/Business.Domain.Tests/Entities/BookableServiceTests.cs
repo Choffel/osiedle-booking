@@ -2,6 +2,7 @@ using Business.Domain.Entities;
 using Business.Domain.Enums;
 using Business.Domain.ValueObject;
 using Business.Domain.ValueObjects;
+using Business.Domain.Aggregates;
 
 namespace Business.Domain.Tests.Entities;
 
@@ -27,12 +28,38 @@ public class BookableServiceTests
     }
 
     [Fact]
+    public void AddToBusiness_AssociatesServiceWithBusiness()
+    {
+        var service = BookableService.Create(
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        var businessId = BusinessId.New();
+
+        service.AddToBusiness(businessId);
+
+        Assert.Equal(businessId, service.BusinessId);
+        Assert.NotNull(service.UpdatedAt);
+    }
+
+    [Fact]
+    public void AddToBusiness_CannotAssociateServiceWithAnotherBusiness()
+    {
+        var service = BookableService.Create(
+            EmployeeId.New(), "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
+        service.AddToBusiness(BusinessId.New());
+
+        Assert.Throws<InvalidOperationException>(() => service.AddToBusiness(BusinessId.New()));
+    }
+
+    [Fact]
     public void UpdateInfo_UpdatesFieldsAndSetsUpdatedAt()
     {
         var service = BookableService.Create(
             EmployeeId.New(), "Haircut", "Classic haircut", 50m, TimeSpan.FromMinutes(45));
 
-        service.UpdateInfo("Beard trim", "Beard shaping", 30m, TimeSpan.FromMinutes(20));
+        service.ChangeServiceName("Beard trim");
+        service.ChangeDescription("Beard shaping");
+        service.ChangePrice(30m);
+        service.ChangeDuration(TimeSpan.FromMinutes(20));
 
         Assert.Equal("Beard trim", service.ServiceName);
         Assert.Equal("Beard shaping", service.Description);
@@ -62,8 +89,13 @@ public class BookableServiceTests
         var service = BookableService.Create(
             EmployeeId.New(), "Haircut", "Classic haircut", 50m, TimeSpan.FromMinutes(45));
 
-        Assert.Throws<ArgumentException>(() => service.UpdateInfo(
-            name, description, price, TimeSpan.FromMinutes(durationMinutes)));
+        Assert.Throws<ArgumentException>(() =>
+        {
+            service.ChangeServiceName(name);
+            service.ChangeDescription(description);
+            service.ChangePrice(price);
+            service.ChangeDuration(TimeSpan.FromMinutes(durationMinutes));
+        });
     }
 
     [Fact]
