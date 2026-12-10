@@ -27,13 +27,33 @@ export class AuthService {
     });
   }
 
+  registerBusiness(payload: RegisterRequest): Observable<string> {
+    return this.http.post('/api/Authentication/register-business', payload, {
+      responseType: 'text',
+    });
+  }
+
   logout(): void {
     this.tokenService.clearTokens();
   }
 
+  requestBookingOtp(payload: BookingOtpRequestDto): Observable<string> {
+    return this.http.post('/api/Authentication/confirm-client-account', payload, {
+      responseType: 'text',
+    });
+  }
+
+  verifyBookingOtp(payload: VerifyOtpRequestDto): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>('/api/Authentication/verify-otp', payload).pipe(
+      tap((response) => {
+        this.tokenService.saveTokens(response);
+      }),
+    );
+  }
+
   confirmEmail(email: string, token: string): Observable<string> {
     return this.http.post(
-      '/api/Authentication/confirm-email',
+      `/api/Authentication/confirm-email`, // оставь свой текущий URL
       { email, token },
       { responseType: 'text' },
     );
@@ -45,4 +65,20 @@ export interface ApiErrorResponse {
   status?: number;
   detail?: string;
   code?: string;
+}
+
+export interface BookingOtpRequestDto {
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly email: string;
+}
+
+export interface VerifyOtpRequestDto {
+  readonly email: string;
+  readonly code: string;
+}
+
+export interface ConfirmEmailPayload {
+  readonly email: string;
+  readonly token: string;
 }

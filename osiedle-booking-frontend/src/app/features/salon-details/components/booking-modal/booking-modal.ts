@@ -1,12 +1,11 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, of, startWith, switchMap, tap } from 'rxjs';
 import { BusinessEmployeeDto, BusinessServiceItemDto } from '../../../../core/models/business.dto';
 import { AvailableSlotDto } from '../../../../core/models/booking.dto';
 import { BookingsService } from '../../../../core/services/bookings.service';
 import { AuthService } from '../../../auth/services/auth.service';
+import { BookingOtpAuthComponent } from '../../../auth/components/booking-otp-auth/booking-otp-auth';
 
 interface DayOption {
   readonly isoDate: string;
@@ -62,12 +61,11 @@ const MONTHS_GENITIVE = [
 @Component({
   selector: 'app-booking-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [BookingOtpAuthComponent],
   templateUrl: './booking-modal.html',
   styleUrl: './booking-modal.scss',
 })
 export class BookingModalComponent {
-  private readonly fb = inject(FormBuilder);
   private readonly bookingsService = inject(BookingsService);
   private readonly authService = inject(AuthService);
 
@@ -80,21 +78,16 @@ export class BookingModalComponent {
 
   readonly isAuthenticated = this.authService.isAuthenticated;
 
-  readonly step = signal<1 | 2>(1);
+  // 1 — выбор слота, 2 — OTP-подтверждение, 3 — экран успешной записи
+  readonly step = signal<1 | 2 | 3>(1);
 
   readonly days: readonly DayOption[] = this.buildNextDays(5);
   readonly selectedDate = signal<string>(this.days[0].isoDate);
   readonly selectedSlot = signal<AvailableSlotDto | null>(null);
   readonly isLoadingSlots = signal<boolean>(true);
 
-  readonly showPassword = signal<boolean>(false);
   readonly isSubmitting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
-
-  readonly loginForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]],
-  });
 
   private readonly rawSlots = toSignal(
     combineLatest([toObservable(this.service), toObservable(this.selectedDate)]).pipe(
@@ -146,6 +139,10 @@ export class BookingModalComponent {
 
   readonly hasAnySlots = computed(() => this.rawSlots().length > 0);
 
+  readonly isCustomDate = computed(
+    () => !this.days.some((day) => day.isoDate === this.selectedDate()),
+  );
+
   readonly selectedTimeLabel = computed(() => {
     const slot = this.selectedSlot();
     if (!slot) return null;
@@ -174,6 +171,21 @@ export class BookingModalComponent {
     }
   }
 
+  openDatePicker(input: HTMLInputElement): void {
+    const picker = input as HTMLInputElement & { showPicker?: () => void };
+
+    try {
+      if (picker.showPicker) {
+        picker.showPicker();
+      } else {
+        input.click();
+      }
+    } catch {
+      input.focus();
+      input.click();
+    }
+  }
+
   onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
       this.closeModal.emit();
@@ -186,7 +198,7 @@ export class BookingModalComponent {
 
     this.errorMessage.set(null);
 
-    if (localStorage.getItem('access_token')) {
+    if (this.isAuthenticated()) {
       this.submitBooking(slot);
       return;
     }
@@ -199,54 +211,11 @@ export class BookingModalComponent {
     this.step.set(1);
   }
 
-  onLoginAndBook(): void {
-    if (this.loginForm.invalid) {
-      this.loginForm.markAllAsTouched();
-      return;
-    }
-
+  onOtpVerified(): void {
     const slot = this.selectedSlot();
     if (!slot) return;
 
-    this.isSubmitting.set(true);
-    this.errorMessage.set(null);
-
-    const credentials = this.loginForm.getRawValue();
-
-    this.authService
-      .login(credentials)
-      .pipe(
-        catchError((err) => {
-          this.errorMessage.set('Nieprawidłowy adres e-mail lub hasło.');
-          throw err;
-        }),
-        switchMap(() =>
-          this.bookingsService.createBooking({
-            businessId: this.businessId(),
-            staffId: this.service().employeeId,
-            serviceId: this.service().bookableServiceId,
-            startTime: slot.start,
-            endTime: slot.end,
-          }),
-        ),
-      )
-      .subscribe({
-        next: () => {
-          this.isSubmitting.set(false);
-          this.confirmSelection.emit({
-            service: this.service(),
-            slot,
-          });
-        },
-        error: (err) => {
-          this.isSubmitting.set(false);
-          if (!this.errorMessage()) {
-            this.errorMessage.set(
-              err?.error?.detail ?? 'Nie udało się zarezerwować wizyty. Spróbuj ponownie.',
-            );
-          }
-        },
-      });
+    this.submitBooking(slot);
   }
 
   private submitBooking(slot: AvailableSlotDto): void {
@@ -264,14 +233,24 @@ export class BookingModalComponent {
       .subscribe({
         next: () => {
           this.isSubmitting.set(false);
+          this.step.set(3);
           this.confirmSelection.emit({
             service: this.service(),
             slot,
           });
         },
-        error: () => {
+        error: (err) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set('Nie udało się zarezerwować wizyty. Wybierz inny termin.');
+
+          if (err?.status === 401) {
+            this.authService.logout();
+            this.step.set(2);
+            return;
+          }
+
+          this.errorMessage.set(
+            err?.error?.detail ?? 'Nie udało się zarezerwować wizyty. Wybierz inny termin.',
+          );
         },
       });
   }

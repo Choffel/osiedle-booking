@@ -1,6 +1,6 @@
 <main class="salon-page">
-  @if (business(); as salon) {
-    <app-salon-header [business]="salon" [coverPhoto]="coverPhoto" />
+  @if (salon(); as salonData) {
+    <app-salon-header [business]="salonData" [coverPhoto]="salonData.photoUrl" />
 
     <div class="salon-page__layout">
       <div class="salon-page__main">
@@ -12,13 +12,13 @@
           </div>
 
           <app-service-list
-            [services]="salon.sevices"
+            [services]="salonData.services"
             (selectService)="onOpenBookingModal($event)"
           />
         </section>
 
         <!-- Команда сотрудников -->
-        @if (salon.employees.length > 0) {
+        @if (salonData.employees.length > 0) {
           <section class="salon-section">
             <div class="salon-section__header">
               <h2 class="salon-section__title">Nasz zespół</h2>
@@ -26,7 +26,7 @@
             </div>
 
             <div class="team-grid">
-              @for (emp of salon.employees; track emp.employeeId) {
+              @for (emp of salonData.employees; track emp.employeeId) {
                 <div class="employee-card">
                   @if (isValidUrl(emp.photoUrl)) {
                     <img
@@ -52,13 +52,13 @@
       </div>
 
       <aside class="salon-page__sidebar">
-        <app-booking-sidebar [business]="salon" />
+        <app-booking-sidebar [business]="salonData" />
       </aside>
     </div>
 
     @if (bookingModalService(); as selectedService) {
       <app-booking-modal
-        [businessId]="salon.id"
+        [businessId]="salonData.businessId"
         [service]="selectedService"
         [employee]="bookingModalEmployee()"
         (closeModal)="onCloseBookingModal()"
