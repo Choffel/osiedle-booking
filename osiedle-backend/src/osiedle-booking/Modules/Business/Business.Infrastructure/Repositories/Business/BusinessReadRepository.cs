@@ -4,6 +4,7 @@ using Business.Application.Interfaces.Business;
 using Business.Domain.ValueObjects;
 using Business.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Infrastructure.Repositories.Business;
 
@@ -51,5 +52,21 @@ public class BusinessReadRepository : IBusinessReadRepository
             .FirstOrDefaultAsync(ct);
 
         return businessDto;
+    }
+
+    public async Task<IReadOnlyCollection<MyBusinessesDto>> GetMyBusinessesByUserIdAsync(
+        UserId userId,
+        CancellationToken ct = default)
+    {
+        return await _context.Businesses
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(b => b.DeletedAt == null &&
+                        (b.OwnerId == userId ||
+                         _context.Employees.Any(e => e.DeletedAt == null &&
+                                                     e.BusinessId == b.Id &&
+                                                     e.UserId == userId)))
+            .Select(b => new MyBusinessesDto(b.Id.Value, b.Name))
+            .ToListAsync(ct);
     }
 }
