@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { LoginResponse } from '../models/auth.models';
 
 /**
@@ -9,6 +9,7 @@ const ROLE_CLAIM = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role
 const SHORT_ROLE_CLAIM = 'role';
 
 interface JwtPayload {
+  readonly exp?: unknown;
   readonly [claim: string]: unknown;
 }
 
@@ -19,24 +20,15 @@ export class TokenService {
   private readonly accessTokenKey = 'access_token';
   private readonly refreshTokenKey = 'refresh_token';
 
-  readonly isAuthenticated = signal<boolean>(!!localStorage.getItem(this.accessTokenKey));
+  private readonly accessToken = signal<string | null>(
+    localStorage.getItem(this.accessTokenKey),
+  );
+  private readonly refreshToken = signal<string | null>(
+    localStorage.getItem(this.refreshTokenKey),
+  );
 
-  saveTokens(tokens: LoginResponse): void {
-    localStorage.setItem(this.accessTokenKey, tokens.accessToken);
-    localStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
-    this.isAuthenticated.set(true);
-  }
-
-  getAccessToken(): string | null {
-    return localStorage.getItem(this.accessTokenKey);
-  }
-
-  getRefreshToken(): string | null {
-    return localStorage.getItem(this.refreshTokenKey);
-  }
-
-  getRoles(): readonly string[] {
-    const payload = decodeJwtPayload(this.getAccessToken());
+  readonly roles = computed<string[]>(() => {
+    const payload = decodeJwtPayload(this.accessToken());
     if (!payload) {
       return [];
     }
@@ -48,16 +40,47 @@ export class TokenService {
     }
 
     return typeof claim === 'string' ? [claim] : [];
+  });
+
+  readonly isTokenExpired = computed<boolean>(() => {
+    const payload = decodeJwtPayload(this.accessToken());
+    const expiresAt = payload?.exp;
+
+    if (typeof expiresAt !== 'number') {
+      return true;
+    }
+
+    return expiresAt * 1000 <= Date.now();
+  });
+
+  readonly isAuthenticated = computed<boolean>(() => {
+    return this.accessToken() !== null && !this.isTokenExpired();
+  });
+
+  saveTokens(tokens: LoginResponse): void {
+    localStorage.setItem(this.accessTokenKey, tokens.accessToken);
+    localStorage.setItem(this.refreshTokenKey, tokens.refreshToken);
+    this.accessToken.set(tokens.accessToken);
+    this.refreshToken.set(tokens.refreshToken);
+  }
+
+  getAccessToken(): string | null {
+    return this.accessToken();
+  }
+
+  getRefreshToken(): string | null {
+    return this.refreshToken();
   }
 
   hasRole(role: string): boolean {
-    return this.getRoles().includes(role);
+    return this.roles().includes(role);
   }
 
   clearTokens(): void {
     localStorage.removeItem(this.accessTokenKey);
     localStorage.removeItem(this.refreshTokenKey);
-    this.isAuthenticated.set(false);
+    this.accessToken.set(null);
+    this.refreshToken.set(null);
   }
 }
 

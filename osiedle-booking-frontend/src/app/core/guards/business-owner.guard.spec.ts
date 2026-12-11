@@ -16,7 +16,9 @@ function encode(value: unknown): string {
 }
 
 function accessToken(payload: Record<string, unknown>): string {
-  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode(payload)}.signature`;
+  const claims = { exp: Math.floor(Date.now() / 1000) + 60 * 60, ...payload };
+
+  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode(claims)}.signature`;
 }
 
 describe('businessOwnerGuard', () => {
@@ -88,12 +90,21 @@ describe('businessOwnerGuard', () => {
     expect(router.serializeUrl(result as UrlTree)).toBe('/');
   });
 
-  it('redirects to home when the access token cannot be decoded', () => {
+  it('redirects to login when the access token cannot be decoded', () => {
     tokenService.saveTokens({ accessToken: 'not-a-jwt', refreshToken: 'refresh-token' });
 
-    const result = runGuard();
+    const result = runGuard('/admin/calendar');
 
     expect(result).toBeInstanceOf(UrlTree);
-    expect(router.serializeUrl(result as UrlTree)).toBe('/');
+    expect(router.serializeUrl(result as UrlTree).startsWith('/login')).toBe(true);
+  });
+
+  it('redirects to login when the access token has expired', () => {
+    loginWith({ [ROLE_CLAIM]: 'BusinessOwner', exp: Math.floor(Date.now() / 1000) - 60 });
+
+    const result = runGuard('/business/dashboard');
+
+    expect(result).toBeInstanceOf(UrlTree);
+    expect(router.serializeUrl(result as UrlTree).startsWith('/login')).toBe(true);
   });
 });
