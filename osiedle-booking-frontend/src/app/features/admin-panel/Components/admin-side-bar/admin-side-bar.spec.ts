@@ -16,14 +16,14 @@ describe('AdminSideBar', () => {
       imports: [AdminSideBar],
       providers: [
         provideRouter([
-          { path: 'admin/calendar', component: AdminRouteStub },
-          { path: 'admin/clients', component: AdminRouteStub },
+          { path: 'business/dashboard', component: AdminRouteStub },
+          { path: 'business/clients', component: AdminRouteStub },
         ]),
       ],
     }).compileComponents();
 
     router = TestBed.inject(Router);
-    await router.navigateByUrl('/admin/calendar');
+    await router.navigateByUrl('/business/dashboard');
     fixture = TestBed.createComponent(AdminSideBar);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -46,7 +46,7 @@ describe('AdminSideBar', () => {
   });
 
   it('marks the clients tab active when navigating to the clients page', async () => {
-    await router.navigateByUrl('/admin/clients');
+    await router.navigateByUrl('/business/clients');
     fixture.detectChanges();
 
     const sidebar = fixture.nativeElement as HTMLElement;

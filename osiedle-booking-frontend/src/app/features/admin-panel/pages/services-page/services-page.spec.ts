@@ -15,15 +15,15 @@ describe('ServicesPageComponent', () => {
       imports: [ServicesPageComponent],
       providers: [
         provideRouter([
-          { path: 'admin/services', component: ServicesRouteStub },
-          { path: 'admin/calendar', component: ServicesRouteStub },
-          { path: 'admin/clients', component: ServicesRouteStub },
-          { path: 'admin/settings', component: ServicesRouteStub },
+          { path: 'business/services', component: ServicesRouteStub },
+          { path: 'business/dashboard', component: ServicesRouteStub },
+          { path: 'business/clients', component: ServicesRouteStub },
+          { path: 'business/settings', component: ServicesRouteStub },
         ]),
       ],
     }).compileComponents();
 
-    await TestBed.inject(Router).navigateByUrl('/admin/services');
+    await TestBed.inject(Router).navigateByUrl('/business/services');
     fixture = TestBed.createComponent(ServicesPageComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -90,7 +90,7 @@ describe('ServicesPageComponent', () => {
 
   it('asks for confirmation before deleting a service', () => {
     const service = component.services[0];
-    component.requestDelete(service);
+    (fixture.nativeElement.querySelector('.delete-button') as HTMLButtonElement).click();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alertdialog"]')?.textContent).toContain(

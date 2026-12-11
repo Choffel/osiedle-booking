@@ -15,14 +15,14 @@ describe('SalonSettingsPageComponent', () => {
       imports: [SalonSettingsPageComponent],
       providers: [
         provideRouter([
-          { path: 'admin/settings', component: SettingsRouteStub },
-          { path: 'admin/calendar', component: SettingsRouteStub },
-          { path: 'admin/clients', component: SettingsRouteStub },
+          { path: 'business/settings', component: SettingsRouteStub },
+          { path: 'business/dashboard', component: SettingsRouteStub },
+          { path: 'business/clients', component: SettingsRouteStub },
         ]),
       ],
     }).compileComponents();
 
-    await TestBed.inject(Router).navigateByUrl('/admin/settings');
+    await TestBed.inject(Router).navigateByUrl('/business/settings');
     fixture = TestBed.createComponent(SalonSettingsPageComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();

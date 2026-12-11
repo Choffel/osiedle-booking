@@ -15,13 +15,13 @@ describe('ClientsPageComponent', () => {
       imports: [ClientsPageComponent],
       providers: [
         provideRouter([
-          { path: 'admin/calendar', component: ClientsRouteStub },
-          { path: 'admin/clients', component: ClientsRouteStub },
+          { path: 'business/dashboard', component: ClientsRouteStub },
+          { path: 'business/clients', component: ClientsRouteStub },
         ]),
       ],
     }).compileComponents();
 
-    await TestBed.inject(Router).navigateByUrl('/admin/clients');
+    await TestBed.inject(Router).navigateByUrl('/business/clients');
     fixture = TestBed.createComponent(ClientsPageComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();

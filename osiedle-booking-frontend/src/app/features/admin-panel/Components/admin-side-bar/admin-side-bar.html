@@ -17,15 +17,12 @@
       </div>
     </header>
 
-    <section class="owner-card" aria-label="Profil salonu">
-      <span class="owner-label">Profil właściciela</span>
-      <span class="salon-name">Solo Barber Pro</span>
-    </section>
+    <app-business-switcher />
 
     <nav class="navigation" aria-label="Nawigacja administracyjna">
       <a
         class="navigation-link"
-        routerLink="/admin/calendar"
+        routerLink="/business/dashboard"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
@@ -59,7 +56,7 @@
 
       <a
         class="navigation-link"
-        routerLink="/admin/clients"
+        routerLink="/business/clients"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
@@ -78,7 +75,7 @@
 
       <a
         class="navigation-link"
-        routerLink="/admin/settings"
+        routerLink="/business/settings"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
@@ -98,7 +95,7 @@
 
       <a
         class="navigation-link"
-        routerLink="/admin/services"
+        routerLink="/business/services"
         routerLinkActive="is-active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
