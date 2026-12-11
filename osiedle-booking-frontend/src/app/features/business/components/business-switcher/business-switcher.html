@@ -1,0 +1,26 @@
+@if (businesses().length > 0) {
+  <section class="business-switcher" aria-label="Aktywny salon">
+    @if (businesses().length === 1) {
+      <span class="business-switcher__label">Aktywny salon</span>
+      <span class="business-switcher__name">
+        {{ activeBusiness()?.businessName ?? businesses()[0].businessName }}
+      </span>
+    } @else {
+      <label class="business-switcher__label" for="activeBusinessSelect">Aktywny salon</label>
+      <select
+        id="activeBusinessSelect"
+        class="business-switcher__select"
+        (change)="onBusinessChange($event)"
+      >
+        @for (business of businesses(); track business.businessId) {
+          <option
+            [value]="business.businessId"
+            [selected]="business.businessId === activeBusinessId()"
+          >
+            {{ business.businessName }}
+          </option>
+        }
+      </select>
+    }
+  </section>
+}
