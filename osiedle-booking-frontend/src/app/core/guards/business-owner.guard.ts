@@ -1,26 +1,7 @@
-import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { TokenService } from '../../features/auth/services/token.service';
-
-const BUSINESS_OWNER_ROLE = 'BusinessOwner';
+import { roleGuard, BUSINESS_OWNER_ROLE } from './role.guard';
 
 /**
- * Пускает в панель управления бизнесом только владельцев бизнеса.
- * Это UX-защита: настоящую проверку прав должен выполнять бекенд.
+ * Оставлен для обратной совместимости: пускает только владельцев бизнеса.
+ * Новый код может использовать roleGuard(BUSINESS_OWNER_ROLE) напрямую.
  */
-export const businessOwnerGuard: CanActivateFn = (_route, state) => {
-  const tokenService = inject(TokenService);
-  const router = inject(Router);
-
-  if (!tokenService.isAuthenticated()) {
-    return router.createUrlTree(['/login'], {
-      queryParams: { returnUrl: state.url },
-    });
-  }
-
-  if (tokenService.hasRole(BUSINESS_OWNER_ROLE)) {
-    return true;
-  }
-
-  return router.createUrlTree(['/']);
-};
+export const businessOwnerGuard = roleGuard(BUSINESS_OWNER_ROLE);
