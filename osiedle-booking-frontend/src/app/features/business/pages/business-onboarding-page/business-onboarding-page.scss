@@ -1,0 +1,140 @@
+:host {
+  display: block;
+}
+
+.onboarding-page {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: #f5f7fb;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.onboarding-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 1.75rem 2rem;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 10px 30px -5px rgb(15 23 42 / 6%),
+    0 4px 12px -2px rgb(15 23 42 / 3%);
+
+  &__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 0.875rem;
+    border-radius: 9999px;
+    background: #e6f6f3;
+    color: #008f73;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  &__header {
+    margin-bottom: 1.25rem;
+  }
+
+  &__title {
+    margin: 0 0 0.25rem;
+    color: #0f172a;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+}
+
+.onboarding-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+
+  &__error {
+    margin: 0;
+    color: #dc2626;
+    font-size: 0.85rem;
+  }
+
+  &__submit {
+    margin-top: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: #00a887;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: #009174;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  &__label {
+    color: #1e293b;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  &__control {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:focus {
+      border-color: #00a887;
+      outline: none;
+      box-shadow: 0 0 0 3px rgb(0 168 135 / 12%);
+    }
+
+    &--textarea {
+      resize: vertical;
+    }
+  }
+
+  &__error {
+    color: #dc2626;
+    font-size: 0.8rem;
+  }
+}

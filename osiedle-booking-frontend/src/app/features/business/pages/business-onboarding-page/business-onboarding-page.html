@@ -1,0 +1,85 @@
+<main class="onboarding-page">
+  <section class="onboarding-card">
+    <div class="onboarding-card__badge">Pierwszy salon</div>
+
+    <header class="onboarding-card__header">
+      <h1 class="onboarding-card__title">Utwórz swój pierwszy salon</h1>
+      <p class="onboarding-card__subtitle">
+        Dodaj podstawowe dane salonu, aby przejść do panelu biznesowego.
+      </p>
+    </header>
+
+    <form class="onboarding-form" [formGroup]="businessForm" (ngSubmit)="onSubmit()">
+      <div class="form-field">
+        <label for="businessName" class="form-field__label">Nazwa salonu</label>
+        <input
+          id="businessName"
+          type="text"
+          class="form-field__control"
+          formControlName="name"
+          placeholder="np. Studio Barberio"
+          autocomplete="organization"
+        />
+        @if (businessForm.controls.name.invalid && businessForm.controls.name.touched) {
+          <span class="form-field__error">Nazwa salonu jest wymagana.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="businessDescription" class="form-field__label">Opis</label>
+        <textarea
+          id="businessDescription"
+          class="form-field__control form-field__control--textarea"
+          formControlName="description"
+          placeholder="Opowiedz krótko o swoim salonie"
+          rows="3"
+        ></textarea>
+        @if (
+          businessForm.controls.description.invalid && businessForm.controls.description.touched
+        ) {
+          <span class="form-field__error">Opis musi mieć co najmniej 10 znaków.</span>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="businessCity" class="form-field__label">Miasto</label>
+          <input
+            id="businessCity"
+            type="text"
+            class="form-field__control"
+            formControlName="city"
+            placeholder="np. Warszawa"
+            autocomplete="address-level2"
+          />
+          @if (businessForm.controls.city.invalid && businessForm.controls.city.touched) {
+            <span class="form-field__error">Miasto jest wymagane.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="businessStreet" class="form-field__label">Ulica i numer</label>
+          <input
+            id="businessStreet"
+            type="text"
+            class="form-field__control"
+            formControlName="street"
+            placeholder="np. ul. Główna 10"
+            autocomplete="street-address"
+          />
+          @if (businessForm.controls.street.invalid && businessForm.controls.street.touched) {
+            <span class="form-field__error">Adres jest wymagany.</span>
+          }
+        </div>
+      </div>
+
+      @if (serverError()) {
+        <p class="onboarding-form__error" role="alert">{{ serverError() }}</p>
+      }
+
+      <button type="submit" class="onboarding-form__submit" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Tworzenie salonu…' : 'Utwórz salon' }}
+      </button>
+    </form>
+  </section>
+</main>
