@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { BusinessContextService } from '../../business/services/business-context.service';
 import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth.models';
 import { TokenService } from './token.service';
 
@@ -10,6 +11,7 @@ import { TokenService } from './token.service';
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenService = inject(TokenService);
+  private readonly businessContextService = inject(BusinessContextService);
 
   readonly isAuthenticated = this.tokenService.isAuthenticated;
 
@@ -35,6 +37,7 @@ export class AuthService {
 
   logout(): void {
     this.tokenService.clearTokens();
+    this.businessContextService.clear();
   }
 
   requestBookingOtp(payload: BookingOtpRequestDto): Observable<string> {
