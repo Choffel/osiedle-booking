@@ -283,7 +283,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         if (!await db.Employees.AnyAsync(e => e.Id == serviceEmployeeId))
         {
             db.Employees.Add(Employee.Create(
-                serviceEmployeeId, businessId: null, "Test", "Employee", "Barber",
+                serviceEmployeeId, businessId: null, workDaySchedule: null, "Test", "Employee", "Barber",
                 $"emp-{serviceEmployeeId.Value:N}@example.com"));
             await db.SaveChangesAsync();
         }
@@ -297,8 +297,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// Seeds the employee used by the booking endpoint tests and a 09:00-18:00 shift
-    /// for the requested date, since booking validation now reads real working hours.
+    /// Seeds the employee used by booking endpoint tests with a schedule for the requested weekday.
     /// Idempotent: the class fixture calls this once per test instance.
     /// </summary>
     public async Task SeedBookingStaffAvailabilityAsync(DateOnly date)
@@ -310,13 +309,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         if (!await db.Employees.AnyAsync(e => e.Id == employeeId))
         {
             db.Employees.Add(Employee.Create(
-                employeeId, businessId: null, "Test", "Staff", "Barber", "staff@example.com"));
-        }
-
-        if (!await db.WorkingHours.AnyAsync(w => w.EmployeeId == employeeId && w.Date == date))
-        {
-            db.WorkingHours.Add(WorkingHours.Create(
-                employeeId, date, new TimeOnly(9, 0), new TimeOnly(18, 0)));
+                employeeId,
+                businessId: null,
+                workDaySchedule: new WorkDaySchedule(date.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(18, 0)),
+                "Test",
+                "Staff",
+                "Barber",
+                "staff@example.com"));
         }
 
         await db.SaveChangesAsync();

@@ -64,8 +64,7 @@ public class BookingService : IBookingService
             ct);
         if (barberWorkHours.IsFailure)
             return Result<IReadOnlyList<TimeSlot>>.Failure(barberWorkHours.Error);
-        var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
-            barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
+        var timeSlot = barberWorkHours.Value.ToTimeSlot(request.Date);
         
         var occupiedSlots = availableSlots
             .Where(b => b.Status == BookingStatus.Confirmed)
@@ -77,7 +76,7 @@ public class BookingService : IBookingService
             occupiedSlots,
             serviceInfo.Value.Duration,
             new TimeSpan(0, 10, 0)
-            );
+        );
         
         var result = Result<IReadOnlyList<TimeSlot>>.Success(freeSlots);
         
@@ -107,8 +106,8 @@ public class BookingService : IBookingService
                 ct);
             if (barberWorkHours.IsFailure)
                 return Result.Failure(barberWorkHours.Error);
-            var timeSlot = TimeSlot.ConvertBarberWorksHoursToTimeSlot(barberWorkHours.Value.Date,
-                barberWorkHours.Value.StartTime, barberWorkHours.Value.EndTime);
+            var timeSlot = barberWorkHours.Value.ToTimeSlot(
+                DateOnly.FromDateTime(request.StartTime));
             
             if(await _bookingRepository.HasOverlappingAsync(StaffId.From(request.StaffId), slot, ct) ||
                !await _slotCalculator.RelevantSlot(slot, timeSlot, ct))
