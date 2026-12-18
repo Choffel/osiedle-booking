@@ -26,3 +26,4 @@ _ReSharper.*/
 ## --- OS Generated ---
 .DS_Store
 Thumbs.db
+.fake
