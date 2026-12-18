@@ -20,7 +20,6 @@ using DomainUser = Users.Domain.Entity.User.User;
 using BusinessIdValue = Business.Domain.ValueObjects.BusinessId;
 using EmployeeIdValue = Business.Domain.ValueObjects.EmployeeId;
 using BookableServiceIdValue = Business.Domain.ValueObject.BookableServiceId;
-using WorkingHoursIdValue = Business.Domain.ValueObjects.WorkingHoursId;
 using BookingBusinessId = Bookings.Domain.Entities.Booking.Value_objects.BusinessId;
 using BookingServiceId = Bookings.Domain.Entities.Booking.Value_objects.ServiceId;
 using BookingStaffId = Bookings.Domain.Entities.Booking.Value_objects.StaffId;
@@ -163,17 +162,22 @@ public sealed class DevelopmentDataSeeder
             }
         }
 
+        var seededWorkDay = DateOnly.FromDateTime(DateTime.UtcNow.Date.AddDays(1)).DayOfWeek;
         var employeesToSeed = new[]
         {
             Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid),
+                new WorkDaySchedule(seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0)),
                 "Katarzyna", "Nowak", "Stylistka", "kasia@pracownia.local"),
             Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid),
+                new WorkDaySchedule(seededWorkDay, new TimeOnly(10, 0), new TimeOnly(18, 0)),
                 "Tomasz", "Lis", "Barber", "tomasz@pracownia.local"),
             Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId),
+                new WorkDaySchedule(seededWorkDay, new TimeOnly(8, 0), new TimeOnly(16, 0)),
                 "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local"),
             Employee.Create(
                 EmployeeIdValue.From(SoloEmployeeGuid),
                 null,
+                new WorkDaySchedule(seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0)),
                 "Jan",
                 "Samozatrudniony",
                 "Właściciel",
@@ -184,9 +188,16 @@ public sealed class DevelopmentDataSeeder
 
         foreach (var employee in employeesToSeed)
         {
-            if (!await db.Employees.AnyAsync(existing => existing.Id == employee.Id, cancellationToken))
+            var existingEmployee = await db.Employees
+                .SingleOrDefaultAsync(existing => existing.Id == employee.Id, cancellationToken);
+            if (existingEmployee is null)
             {
                 db.Employees.Add(employee);
+            }
+            else
+            {
+                foreach (var schedule in employee.WorkDaySchedules)
+                    existingEmployee.SetWorkDaySchedule(schedule);
             }
         }
         await db.SaveChangesAsync(cancellationToken);
@@ -214,42 +225,6 @@ public sealed class DevelopmentDataSeeder
             else
             {
                 existing.AddToBusiness(service.BusinessId!.Value);
-            }
-        }
-
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var firstWorkingHoursId = WorkingHoursIdValue.From(Guid.Parse("70000000-0000-0000-0000-000000000001"));
-        var workingHoursToSeed = new[]
-        {
-            WorkingHours.Create(firstWorkingHoursId,
-                EmployeeIdValue.From(EmployeeGuid), today, new TimeOnly(9, 0), new TimeOnly(17, 0)),
-            WorkingHours.Create(WorkingHoursIdValue.From(Guid.Parse("70000000-0000-0000-0000-000000000002")),
-                EmployeeIdValue.From(SecondEmployeeId), today, new TimeOnly(10, 0), new TimeOnly(18, 0)),
-            WorkingHours.Create(WorkingHoursIdValue.From(Guid.Parse("70000000-0000-0000-0000-000000000003")),
-                EmployeeIdValue.From(SecondBusinessEmployeeId), today, new TimeOnly(8, 0), new TimeOnly(16, 0))
-        };
-
-        foreach (var hours in workingHoursToSeed)
-        {
-            if (!await db.WorkingHours.AnyAsync(existing => existing.Id == hours.Id, cancellationToken))
-            {
-                db.WorkingHours.Add(hours);
-            }
-        }
-
-        foreach (var dayOffset in Enumerable.Range(0, 14))
-        {
-            var date = today.AddDays(dayOffset);
-            var workingHoursId = WorkingHoursIdValue.From(
-                Guid.Parse($"70000000-0000-0000-0000-{date:yyyyMMdd}0000"));
-            if (!await db.WorkingHours.AnyAsync(existing => existing.Id == workingHoursId, cancellationToken))
-            {
-                db.WorkingHours.Add(WorkingHours.Create(
-                    workingHoursId,
-                    EmployeeIdValue.From(SoloEmployeeGuid),
-                    date,
-                    new TimeOnly(9, 0),
-                    new TimeOnly(17, 0)));
             }
         }
 

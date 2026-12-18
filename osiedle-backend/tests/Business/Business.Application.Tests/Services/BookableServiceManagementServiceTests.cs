@@ -36,7 +36,7 @@ public class BookableServiceManagementServiceTests
     {
         var ownerId = UserId.New();
         var employee = Employee.Create(
-            null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
+            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
         var dto = new CreateBookableServiceDto(
             employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository
@@ -64,7 +64,7 @@ public class BookableServiceManagementServiceTests
     public async Task CreateBookableServiceAsync_RequiresBusinessEmployeesToUseBusinessFlow()
     {
         var employee = Employee.Create(
-            BusinessId.New(), "Jan", "Kowalski", "Barber", "jan@example.com");
+            BusinessId.New(), null, "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
             employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(45));
         _employeeRepository

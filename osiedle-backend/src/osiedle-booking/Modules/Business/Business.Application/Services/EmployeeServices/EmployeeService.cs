@@ -33,6 +33,13 @@ public class EmployeeService : IEmployeeManagementService
     {
         var businessId = BusinessId.FromNullable(dto.BusinessId);
 
+        var schedule = dto.WorkingHours is null
+            ? (WorkDaySchedule?)null
+            : new WorkDaySchedule(
+                dto.WorkingHours.Day,
+                dto.WorkingHours.StartTime,
+                dto.WorkingHours.EndTime);
+
         if (businessId is not null)
         {
             var business = await _businessRepository.GetBusinessByIdAsync(businessId.Value, ct);
@@ -44,6 +51,7 @@ public class EmployeeService : IEmployeeManagementService
 
         var employee = Employee.Create(
             businessId,
+            schedule,
             dto.FirstName,
             dto.LastName,
             dto.Position,
@@ -56,7 +64,6 @@ public class EmployeeService : IEmployeeManagementService
         {
             return Result.Failure<EmployeeId>(EmployeeErrors.AlreadyExists);
         }
-
         _employeeRepository.AddEmployee(employee);
 
         await _unitOfWork.SaveChangesAsync(ct);
@@ -76,8 +83,16 @@ public class EmployeeService : IEmployeeManagementService
         if (await _employeeRepository.ExistsByUserIdAndBusinessIdAsync(currentUserId, businessId, ct))
             return Result.Failure<EmployeeId>(EmployeeErrors.AlreadyExists);
 
+        var schedule = dto.WorkingHours is null
+            ? (WorkDaySchedule?)null
+            : new WorkDaySchedule(
+                dto.WorkingHours.Day,
+                dto.WorkingHours.StartTime,
+                dto.WorkingHours.EndTime);
+
         var employee = Employee.Create(
             businessId,
+            schedule,
             dto.FirstName,
             dto.LastName,
             dto.Position,

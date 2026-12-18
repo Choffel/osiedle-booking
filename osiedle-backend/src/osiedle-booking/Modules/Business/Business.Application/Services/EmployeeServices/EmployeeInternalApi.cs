@@ -1,4 +1,5 @@
 using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.Errors;
 using Business.Domain.ValueObjects;
@@ -56,19 +57,19 @@ public class EmployeeInternalApi : IEmployeeInternalApi
         {
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
-        
-        var workingHours = await _employeeWorkingHoursRepository.GetWorkingHoursByDateAsync(employeeId, date, ct);
-        
-        if (workingHours is null)
+
+        var workingHours = await _employeeWorkingHoursRepository.GetWorkDaySchedulesAsync(employeeId, date, ct);
+
+        if (workingHours is not { } schedule)
         {
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
-        
+
         var result = new WorkingHoursDto(
-            workingHours.Date,
-            workingHours.StartTime,
-            workingHours.EndTime);
-        
+            schedule.Day,
+            schedule.StartTime,
+            schedule.EndTime);
+
         return Result.Success(result);
     }
 }

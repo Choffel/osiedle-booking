@@ -109,9 +109,9 @@ public class EmployeeInternalApiTests
             .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         _workingHoursRepository
-            .Setup(r => r.GetWorkingHoursByDateAsync(
+            .Setup(r => r.GetWorkDaySchedulesAsync(
                 It.IsAny<EmployeeId>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((WorkingHours?)null);
+            .ReturnsAsync((WorkDaySchedule?)null);
 
         var result = await _sut.GetWorkingHoursAsync(employeeId, new DateOnly(2026, 10, 23));
 
@@ -124,21 +124,21 @@ public class EmployeeInternalApiTests
     {
         var date = new DateOnly(2026, 10, 23);
         var employee = Business.Domain.Aggregates.Employee.Create(
-            null, "Jan", "Kowalski", "Barber", "jan@example.com");
-        var workingHours = WorkingHours.Create(employee.Id, date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+            null, null, "Jan", "Kowalski", "Barber", "jan@example.com");
+        var schedule = new WorkDaySchedule(date.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         _employeeRepository
             .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         _workingHoursRepository
-            .Setup(r => r.GetWorkingHoursByDateAsync(
+            .Setup(r => r.GetWorkDaySchedulesAsync(
                 It.IsAny<EmployeeId>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(workingHours);
+            .ReturnsAsync(schedule);
 
         var result = await _sut.GetWorkingHoursAsync(employee.Id, date);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(date, result.Value.Date);
+        Assert.Equal(date.DayOfWeek, result.Value.Day);
         Assert.Equal(new TimeOnly(9, 0), result.Value.StartTime);
         Assert.Equal(new TimeOnly(17, 0), result.Value.EndTime);
     }

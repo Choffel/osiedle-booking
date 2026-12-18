@@ -32,7 +32,6 @@ public static class DependencyInjection
         #region Internal API
         services.AddScoped<IBookableServiceInternalApi, BookableServiceInternalApi>();
         services.AddScoped<IEmployeeInternalApi, EmployeeInternalApi>();
-        services.AddScoped<IBusinessInternalApi, BusinessInternalApi>();
         #endregion
 
         #region Repositories
@@ -51,7 +50,6 @@ public static class DependencyInjection
         #region Services
         services.AddScoped<IBookableServiceManagementService, BookableServiceManagementService>();
         services.AddScoped<IEmployeeManagementService, EmployeeService>();
-        services.AddScoped<IEmployeeWorkingHoursService, EmployeeWorkingHoursService>();
         services.AddScoped<IBusinessManagementService, BusinessService>();
         return services;
         
