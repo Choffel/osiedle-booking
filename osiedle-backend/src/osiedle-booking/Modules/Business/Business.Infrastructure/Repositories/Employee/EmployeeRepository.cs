@@ -1,5 +1,6 @@
 using Business.Application.DTOs.EmployeeDTOs;
 using Business.Application.Interfaces.Employee;
+using Business.Domain.Entities;
 using Business.Domain.ValueObjects;
 using Business.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -84,5 +85,27 @@ public class EmployeeRepository : IEmployeeRepository
     public void AddEmployee(Domain.Aggregates.Employee employee)
     {
         _context.Employees.Add(employee);
+    }
+
+    public Task<WorkingHours?> GetWorkingHoursAsync(EmployeeId employeeId, DateOnly date, CancellationToken ct = default)
+    {
+        return _context.WorkingHours
+            .AsNoTracking()
+            .FirstOrDefaultAsync(w => w.EmployeeId == employeeId && w.DayOfWeek == date.DayOfWeek, ct);
+    }
+
+    public async Task<WorkingHours?> SetWorkingHoursAsync(WorkingHours workingHours, CancellationToken ct = default)
+    {
+        var existing = await _context.WorkingHours.FirstOrDefaultAsync(w => w.EmployeeId == workingHours.EmployeeId 
+        && w.DayOfWeek == workingHours.DayOfWeek, ct);
+
+        if(existing is null)
+        {
+            _context.WorkingHours.Add(workingHours);
+        }
+
+        existing.UpdateTime(workingHours.StartTime, workingHours.EndTime);
+
+        return existing;
     }
 }

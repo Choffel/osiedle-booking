@@ -23,6 +23,9 @@ public interface IEmployeeRepository
     Task<EmployeeShortInfoDto?> GetShortInfoAsync(EmployeeId employeeId, CancellationToken ct = default);
 
     Task<WorkingHours?> GetWorkingHoursAsync(EmployeeId employeeId, DateOnly date, CancellationToken ct = default);
+
+    Task<WorkingHours?> SetWorkingHoursAsync(WorkingHours workingHours, CancellationToken ct = default);
+
     
     void AddEmployee(Domain.Aggregates.Employee employee);
 }
