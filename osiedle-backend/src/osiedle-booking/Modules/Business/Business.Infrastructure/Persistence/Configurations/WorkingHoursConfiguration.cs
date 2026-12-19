@@ -1,3 +1,4 @@
+using Business.Domain.Aggregates;
 using Business.Domain.Entities;
 using Business.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -24,10 +25,21 @@ public class WorkingHoursConfiguration : IEntityTypeConfiguration<WorkingHours>
                 value => EmployeeId.From(value))
             .IsRequired();
 
-        builder.Property(x => x.Date).IsRequired();
+        builder.Property(x => x.EmployeeId)
+            .HasConversion(
+                id => id.Value,
+                value => EmployeeId.From(value))
+            .IsRequired();
+
+        builder.Property(x => x.DayOfWeek).IsRequired();
         builder.Property(x => x.StartTime).IsRequired();
         builder.Property(x => x.EndTime).IsRequired();
 
-        builder.HasIndex(x => new { x.EmployeeId, x.Date }).IsUnique();
+        builder.HasOne<Employee>()
+            .WithMany()
+            .HasForeignKey(x => x.EmployeeId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => new { x.EmployeeId, x.DayOfWeek }).IsUnique();
     }
 }
