@@ -25,6 +25,6 @@ public readonly record struct WorkDaySchedule
         if (date.DayOfWeek != Day)
             throw new ArgumentException($"The provided date {date} does not match the scheduled day {Day}.", nameof(date));
 
-        workingHours = WorkingHours.Create(employeeId, date, StartTime, EndTime);
+        workingHours = WorkingHours.Create(employeeId, Day, StartTime, EndTime);
     }
 }
