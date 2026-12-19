@@ -118,7 +118,7 @@ public class BusinessServiceTests
     public async Task AddBookableServiceToBusinessAsync_AddsServiceToBusinessAndEmployee()
     {
         var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation);
-        var employee = Employee.Create(business.Id, null, "Jan", "Kowalski", "Barber", "jan@example.com");
+        var employee = Employee.Create(business.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
             employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
 
@@ -148,7 +148,7 @@ public class BusinessServiceTests
     {
         var ownerId = UserId.New();
         var business = BusinessAggregate.Create("Salon", ownerId, "Description", ValidLocation);
-        var employee = Employee.Create(null, null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
+        var employee = Employee.Create(null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerId);
         var dto = new CreateBookableServiceDto(
             employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
         _businessRepository
@@ -176,7 +176,7 @@ public class BusinessServiceTests
     {
         var business = BusinessAggregate.Create("Salon", UserId.New(), "Description", ValidLocation);
         var otherBusiness = BusinessAggregate.Create("Other Salon", UserId.New(), "Description", ValidLocation);
-        var employee = Employee.Create(otherBusiness.Id, null, "Jan", "Kowalski", "Barber", "jan@example.com");
+        var employee = Employee.Create(otherBusiness.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
         var dto = new CreateBookableServiceDto(
             employee.Id.Value, "Haircut", "Description", 50m, TimeSpan.FromMinutes(30));
         _businessRepository

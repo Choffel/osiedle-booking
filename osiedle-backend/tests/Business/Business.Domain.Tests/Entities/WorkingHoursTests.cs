@@ -5,7 +5,7 @@ namespace Business.Domain.Tests.Entities;
 
 public class WorkingHoursTests
 {
-    private static readonly DateOnly Date = new(2026, 10, 23);
+    private static readonly DayOfWeek Day = DayOfWeek.Friday;
 
     [Fact]
     public void Create_WithValidRange_InitializesEntity()
@@ -13,11 +13,11 @@ public class WorkingHoursTests
         var employeeId = EmployeeId.New();
         var before = DateTime.UtcNow;
 
-        var workingHours = WorkingHours.Create(employeeId, Date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+        var workingHours = WorkingHours.Create(employeeId, Day, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         Assert.NotEqual(Guid.Empty, workingHours.Id.Value);
         Assert.Equal(employeeId, workingHours.EmployeeId);
-        Assert.Equal(Date, workingHours.Date);
+        Assert.Equal(Day, workingHours.DayOfWeek);
         Assert.Equal(new TimeOnly(9, 0), workingHours.StartTime);
         Assert.Equal(new TimeOnly(17, 0), workingHours.EndTime);
         Assert.InRange(workingHours.CreatedAt, before, DateTime.UtcNow);
@@ -31,7 +31,7 @@ public class WorkingHoursTests
     {
         Assert.Throws<ArgumentException>(() => WorkingHours.Create(
             EmployeeId.New(),
-            Date,
+            Day,
             new TimeOnly(startHour, startMinute),
             new TimeOnly(endHour, endMinute)));
     }
@@ -39,7 +39,7 @@ public class WorkingHoursTests
     [Fact]
     public void UpdateTime_WithValidRange_UpdatesFieldsAndSetsUpdatedAt()
     {
-        var workingHours = WorkingHours.Create(EmployeeId.New(), Date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+        var workingHours = WorkingHours.Create(EmployeeId.New(), Day, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         workingHours.UpdateTime(new TimeOnly(10, 30), new TimeOnly(18, 30));
 
@@ -53,7 +53,7 @@ public class WorkingHoursTests
     [InlineData(10, 0, 10, 0)]
     public void UpdateTime_WithInvalidRange_Throws(int startHour, int startMinute, int endHour, int endMinute)
     {
-        var workingHours = WorkingHours.Create(EmployeeId.New(), Date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+        var workingHours = WorkingHours.Create(EmployeeId.New(), Day, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         Assert.Throws<ArgumentException>(() =>
             workingHours.UpdateTime(new TimeOnly(startHour, startMinute), new TimeOnly(endHour, endMinute)));

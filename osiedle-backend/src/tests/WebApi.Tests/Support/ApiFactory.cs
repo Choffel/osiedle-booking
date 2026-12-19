@@ -283,7 +283,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         if (!await db.Employees.AnyAsync(e => e.Id == serviceEmployeeId))
         {
             db.Employees.Add(Employee.Create(
-                serviceEmployeeId, businessId: null, workDaySchedule: null, "Test", "Employee", "Barber",
+                serviceEmployeeId, businessId: null, "Test", "Employee", "Barber",
                 $"emp-{serviceEmployeeId.Value:N}@example.com"));
             await db.SaveChangesAsync();
         }
@@ -311,7 +311,6 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             db.Employees.Add(Employee.Create(
                 employeeId,
                 businessId: null,
-                workDaySchedule: new WorkDaySchedule(date.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(18, 0)),
                 "Test",
                 "Staff",
                 "Barber",
@@ -319,6 +318,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         }
 
         await db.SaveChangesAsync();
+
+        if (!await db.WorkingHours.AnyAsync(w => w.EmployeeId == employeeId && w.DayOfWeek == date.DayOfWeek))
+        {
+            db.WorkingHours.Add(WorkingHours.Create(
+                employeeId,
+                date.DayOfWeek,
+                new TimeOnly(9, 0),
+                new TimeOnly(18, 0)));
+            await db.SaveChangesAsync();
+        }
     }
 
     // ---------- misc ----------
