@@ -51,7 +51,6 @@ public class EmployeeService : IEmployeeManagementService
 
         var employee = Employee.Create(
             businessId,
-            schedule,
             dto.FirstName,
             dto.LastName,
             dto.Position,
@@ -92,7 +91,6 @@ public class EmployeeService : IEmployeeManagementService
 
         var employee = Employee.Create(
             businessId,
-            schedule,
             dto.FirstName,
             dto.LastName,
             dto.Position,

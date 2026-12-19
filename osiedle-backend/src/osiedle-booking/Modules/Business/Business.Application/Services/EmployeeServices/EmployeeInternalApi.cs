@@ -10,12 +10,10 @@ namespace Business.Application.Services.EmployeeServices;
 public class EmployeeInternalApi : IEmployeeInternalApi
 {
     private readonly IEmployeeRepository _employeeRepository;
-    private readonly IEmployeeWorkingHoursRepository _employeeWorkingHoursRepository;
 
-    public EmployeeInternalApi(IEmployeeRepository employeeRepository, IEmployeeWorkingHoursRepository employeeWorkingHoursRepository)
+    public EmployeeInternalApi(IEmployeeRepository employeeRepository)
     {
         _employeeRepository = employeeRepository;
-        _employeeWorkingHoursRepository = employeeWorkingHoursRepository;
     }
 
     public Task<bool> ExistsEmployeeAsync(EmployeeId employeeId, CancellationToken ct = default)
