@@ -8,10 +8,12 @@ namespace Business.Domain.Aggregates;
 
 public class Employee : AggregateRoot<EmployeeId>
 {
-    public WorkDaySchedule? WorkDaySchedule { get; private set; } = null;
+   // public WorkDaySchedule? WorkDaySchedule { get; private set; } = null;
     public string FirstName { get; private set; }
     
     public string LastName { get; private set; }
+
+    public WorkingHoursId? WorkingHoursId { get; private set; } = null;
     
     //  public string? Review { get; private set; }
     
@@ -28,25 +30,20 @@ public class Employee : AggregateRoot<EmployeeId>
     private readonly List<BookableService> _bookableServices = new();
     public IReadOnlyCollection<BookableService> BookableServices => _bookableServices;
     
-    private readonly List<WorkDaySchedule> _workDaySchedules = new();
-    public IReadOnlyCollection<WorkDaySchedule> WorkDaySchedules => _workDaySchedules;
+    // private readonly List<WorkDaySchedule> _workDaySchedules = new();
+    // public IReadOnlyCollection<WorkDaySchedule> WorkDaySchedules => _workDaySchedules;
 
     private Employee(){}
     
     
     private Employee(
-        EmployeeId id, BusinessId? businessId, UserId? userId, WorkDaySchedule? workDaySchedule,
+        EmployeeId id, BusinessId? businessId, UserId? userId,
         string firstName, 
         string lastName, 
         string position,
         string email
         ) : base(id)
     {
-        BusinessId = businessId;
-        UserId = userId;
-        WorkDaySchedule = workDaySchedule;
-        if (workDaySchedule is { } schedule)
-            _workDaySchedules.Add(schedule);
         ValidateAndAssign(firstName, lastName, position, email);
     }
     
@@ -70,18 +67,6 @@ public class Employee : AggregateRoot<EmployeeId>
             return;
 
         _bookableServices.Add(service);
-        UpdatedAt = DateTime.UtcNow;
-    }
-
-    public void SetWorkDaySchedule(WorkDaySchedule schedule)
-    {
-        var existingIndex = _workDaySchedules.FindIndex(existing => existing.Day == schedule.Day);
-        if (existingIndex >= 0)
-            _workDaySchedules[existingIndex] = schedule;
-        else
-            _workDaySchedules.Add(schedule);
-
-        WorkDaySchedule = schedule;
         UpdatedAt = DateTime.UtcNow;
     }
 
@@ -129,17 +114,16 @@ public class Employee : AggregateRoot<EmployeeId>
         return email.Trim().ToLowerInvariant();
     }
     
-    //can UserId be null?
-    public static Employee Create(BusinessId? businessId,
-        WorkDaySchedule? workDaySchedule, string firstName,
-        string lastName, string position, string email, UserId? userId = null)
+
+    public static Employee Create(BusinessId? businessId, string firstName,
+        string lastName, string position,string email, UserId? userId = null)
     {
         var employeeId = EmployeeId.New();
-        return new Employee(employeeId, businessId, userId, workDaySchedule, firstName, lastName, position, email);
+        return new Employee(employeeId, businessId,userId,  firstName, lastName, position, email);
     }
 
     public static Employee Create(EmployeeId id, BusinessId? businessId,
-        WorkDaySchedule? workDaySchedule, string firstName, string lastName,
+        string firstName, string lastName,
         string position, string email, UserId? userId = null)
-        => new(id, businessId, userId, workDaySchedule, firstName, lastName, position, email);
+        => new(id, businessId, userId, firstName, lastName, position, email);
 }
