@@ -90,7 +90,6 @@ public class EmployeeRepository : IEmployeeRepository
     public Task<WorkingHours?> GetWorkingHoursAsync(EmployeeId employeeId, DateOnly date, CancellationToken ct = default)
     {
         return _context.WorkingHours
-            .AsNoTracking()
             .FirstOrDefaultAsync(w => w.EmployeeId == employeeId && w.DayOfWeek == date.DayOfWeek, ct);
     }
 

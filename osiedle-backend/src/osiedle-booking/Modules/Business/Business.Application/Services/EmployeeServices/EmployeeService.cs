@@ -35,13 +35,7 @@ public class EmployeeService : IEmployeeManagementService
     {
         var businessId = BusinessId.FromNullable(dto.BusinessId);
 
-        var schedule = dto.WorkingHours is null
-            ? (WorkDaySchedule?)null
-            : new WorkDaySchedule(
-                dto.WorkingHours.Day,
-                dto.WorkingHours.StartTime,
-                dto.WorkingHours.EndTime);
-
+    
         if (businessId is not null)
         {
             var business = await _businessRepository.GetBusinessByIdAsync(businessId.Value, ct);
@@ -208,5 +202,28 @@ public class EmployeeService : IEmployeeManagementService
         await _unitOfWork.SaveChangesAsync(ct);
 
         return Result.Success(new WorkingHoursDto(saved.DayOfWeek, saved.StartTime, saved.EndTime));
+    }
+
+    public async Task<Result<WorkingHoursDto>> GetWorkingHoursOfEmployeeAsync(UserId currentUserId, EmployeeId employeeId, DateOnly date, CancellationToken ct)
+    {
+        var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
+
+        if(employee == null)
+        {
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
+        }
+
+        var canManage = await CanManageAsync(employee, currentUserId, ct);
+        if (!canManage)
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.Forbidden);
+
+        var workingHours = await _employeeRepository.GetWorkingHoursAsync(employeeId, date, ct);
+
+        if(workingHours == null)
+        {
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.WorkingHoursNotFound);
+        }
+
+        return Result.Success(new WorkingHoursDto(workingHours.DayOfWeek, workingHours.StartTime, workingHours.EndTime));
     }
 }

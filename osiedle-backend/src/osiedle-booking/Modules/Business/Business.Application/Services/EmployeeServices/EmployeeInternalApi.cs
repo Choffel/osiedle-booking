@@ -56,17 +56,17 @@ public class EmployeeInternalApi : IEmployeeInternalApi
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
 
-        var workingHours = await _employeeWorkingHoursRepository.GetWorkDaySchedulesAsync(employeeId, date, ct);
+        var workingHours = await _employeeRepository.GetWorkingHoursAsync(employeeId, date, ct);
 
-        if (workingHours is not { } schedule)
+        if (workingHours is null)
         {
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
 
         var result = new WorkingHoursDto(
-            schedule.Day,
-            schedule.StartTime,
-            schedule.EndTime);
+            workingHours.DayOfWeek,
+            workingHours.StartTime,
+            workingHours.EndTime);
 
         return Result.Success(result);
     }

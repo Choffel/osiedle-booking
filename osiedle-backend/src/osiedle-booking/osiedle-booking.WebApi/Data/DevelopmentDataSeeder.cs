@@ -166,24 +166,19 @@ public sealed class DevelopmentDataSeeder
         var employeesToSeed = new[]
         {
             Employee.Create(EmployeeIdValue.From(EmployeeGuid), BusinessIdValue.From(BusinessGuid),
-                new WorkDaySchedule(seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0)),
                 "Katarzyna", "Nowak", "Stylistka", "kasia@pracownia.local"),
             Employee.Create(EmployeeIdValue.From(SecondEmployeeId), BusinessIdValue.From(BusinessGuid),
-                new WorkDaySchedule(seededWorkDay, new TimeOnly(10, 0), new TimeOnly(18, 0)),
                 "Tomasz", "Lis", "Barber", "tomasz@pracownia.local"),
             Employee.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), BusinessIdValue.From(SecondBusinessId),
-                new WorkDaySchedule(seededWorkDay, new TimeOnly(8, 0), new TimeOnly(16, 0)),
                 "Ewa", "Mazur", "Masażystka", "ewa@harmonia.local"),
             Employee.Create(
                 EmployeeIdValue.From(SoloEmployeeGuid),
-                null,
-                new WorkDaySchedule(seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+                BusinessIdValue.From(SoloBusinessGuid),
                 "Jan",
                 "Samozatrudniony",
                 "Właściciel",
                 "solo@osiedle-booking.local",
                 UserId.From(SoloOwnerId))
-            
         };
 
         foreach (var employee in employeesToSeed)
@@ -194,12 +189,35 @@ public sealed class DevelopmentDataSeeder
             {
                 db.Employees.Add(employee);
             }
+        }
+        await db.SaveChangesAsync(cancellationToken);
+
+        var workingHoursToSeed = new[]
+        {
+            WorkingHours.Create(EmployeeIdValue.From(EmployeeGuid), seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0)),
+            WorkingHours.Create(EmployeeIdValue.From(SecondEmployeeId), seededWorkDay, new TimeOnly(10, 0), new TimeOnly(18, 0)),
+            WorkingHours.Create(EmployeeIdValue.From(SecondBusinessEmployeeId), seededWorkDay, new TimeOnly(8, 0), new TimeOnly(16, 0)),
+            WorkingHours.Create(EmployeeIdValue.From(SoloEmployeeGuid), seededWorkDay, new TimeOnly(9, 0), new TimeOnly(17, 0))
+        };
+
+        foreach (var workingHours in workingHoursToSeed)
+        {
+            var existing = await db.WorkingHours
+                .SingleOrDefaultAsync(
+                    candidate => candidate.EmployeeId == workingHours.EmployeeId
+                                 && candidate.DayOfWeek == workingHours.DayOfWeek,
+                    cancellationToken);
+
+            if (existing is null)
+            {
+                db.WorkingHours.Add(workingHours);
+            }
             else
             {
-                foreach (var schedule in employee.WorkDaySchedules)
-                    existingEmployee.SetWorkDaySchedule(schedule);
+                existing.UpdateTime(workingHours.StartTime, workingHours.EndTime);
             }
         }
+
         await db.SaveChangesAsync(cancellationToken);
 
         var servicesToSeed = new[]
