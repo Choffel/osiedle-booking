@@ -26,4 +26,7 @@ public interface IEmployeeManagementService
 
     Task<Result<WorkingHoursDto>> SetWorkingHoursToEmployeeAsync(UserId currentUserId, EmployeeId employeeId,
      WorkingHoursDto dto, CancellationToken ct);
+
+     Task<Result<WorkingHoursDto>> GetWorkingHoursOfEmployeeAsync(UserId currentUserId, EmployeeId employeeId,
+     DateOnly date, CancellationToken ct);
 }
