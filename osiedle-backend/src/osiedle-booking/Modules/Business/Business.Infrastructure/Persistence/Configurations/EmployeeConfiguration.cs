@@ -18,6 +18,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
         
         builder.HasKey(e => e.Id);
 
+        builder.Ignore(e => e.WorkingHoursId);
+
         builder.Property(e => e.Id)
             .HasConversion(
                 id => id.Value,
