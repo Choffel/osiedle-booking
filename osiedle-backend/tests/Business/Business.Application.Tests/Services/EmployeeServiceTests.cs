@@ -187,7 +187,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Jan", "Kowalski", "Barber", "Great", "taken@example.com");
 
         _employeeRepository
@@ -210,7 +210,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Jan", "Kowalski", "Barber", "Great", "  JAN@Example.COM  ");
 
         _employeeRepository
@@ -234,7 +234,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
         var dto = new UpdateEmployeeProfileDto("Adam", "Nowak", "Stylist", "Very good", "adam@example.com");
 
         _employeeRepository
@@ -275,7 +275,7 @@ public class EmployeeServiceTests
     {
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", currentUserId);
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
@@ -312,7 +312,7 @@ public class EmployeeServiceTests
         var ownerUserId = UserId.New();
         var currentUserId = UserId.New();
         var employee = EmployeeAggregate.Create(
-            null, null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerUserId);
+            null, "Jan", "Kowalski", "Barber", "jan@example.com", ownerUserId);
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))
@@ -336,7 +336,7 @@ public class EmployeeServiceTests
         var business = Business.Domain.Aggregates.Business.Create(
             "Salon", ownerUserId, "Description", Location.Create("Warsaw", "Location"));
         var employee = EmployeeAggregate.Create(
-            business.Id, null, "Jan", "Kowalski", "Barber", "jan@example.com");
+            business.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         _employeeRepository
             .Setup(r => r.GetEmployeeByIdAsync(employee.Id, It.IsAny<CancellationToken>()))

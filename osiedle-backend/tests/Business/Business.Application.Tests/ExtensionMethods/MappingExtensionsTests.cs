@@ -36,7 +36,7 @@ public class MappingExtensionsTests
     {
         var businessId = BusinessId.New();
         var employee = EmployeeAggregate.Create(
-            businessId, null, "Jan", "Kowalski", "Barber", "jan@example.com");
+            businessId, "Jan", "Kowalski", "Barber", "jan@example.com");
 
         var dto = employee.ToResponseDto();
 

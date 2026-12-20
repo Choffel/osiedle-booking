@@ -44,6 +44,8 @@ public class Employee : AggregateRoot<EmployeeId>
         string email
         ) : base(id)
     {
+        BusinessId = businessId;
+        UserId = userId;
         ValidateAndAssign(firstName, lastName, position, email);
     }
     
