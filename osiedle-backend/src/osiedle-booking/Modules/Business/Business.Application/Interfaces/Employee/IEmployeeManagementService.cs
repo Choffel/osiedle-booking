@@ -1,4 +1,5 @@
 ﻿using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Domain.ValueObjects;
 using osiedle_booking.BuildingBlocks;
 using osiedle_booking.BuildingBlocks.ValueObjects;
@@ -22,4 +23,10 @@ public interface IEmployeeManagementService
     Task<Result> UpdateProfileAsync(UserId currentUserId, EmployeeId employeeId, UpdateEmployeeProfileDto dto, CancellationToken ct);
     
     Task<Result> DeactivateEmployeeAsync(UserId currentUserId, EmployeeId employeeId, CancellationToken ct);
+
+    Task<Result<WorkingHoursDto>> SetWorkingHoursToEmployeeAsync(UserId currentUserId, EmployeeId employeeId,
+     WorkingHoursDto dto, CancellationToken ct);
+
+     Task<Result<WorkingHoursDto>> GetWorkingHoursOfEmployeeAsync(UserId currentUserId, EmployeeId employeeId,
+     DateOnly date, CancellationToken ct);
 }

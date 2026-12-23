@@ -7,7 +7,7 @@ public class WorkingHours : Entity<WorkingHoursId>
 {
     public EmployeeId EmployeeId { get; private set; }
     
-    public DateOnly Date { get; private set; }
+    public DayOfWeek DayOfWeek { get; private set; }
     
     public TimeOnly StartTime { get; private set; }
     
@@ -15,26 +15,27 @@ public class WorkingHours : Entity<WorkingHoursId>
     
     private WorkingHours() { }
     
-    private WorkingHours(WorkingHoursId id, EmployeeId employeeId, DateOnly date, TimeOnly startTime, TimeOnly endTime) : base(id)
+    private WorkingHours(WorkingHoursId id, EmployeeId employeeId, DayOfWeek dayOfWeek, 
+    TimeOnly startTime, TimeOnly endTime) : base(id)
     {
         if (endTime <= startTime)
             throw new ArgumentException("End time must be after start time.", nameof(endTime));
         
         EmployeeId = employeeId;
-        Date = date;
+        DayOfWeek = dayOfWeek;
         StartTime = startTime;
         EndTime = endTime;
     }
     
-    public static WorkingHours Create(EmployeeId employeeId, DateOnly date, TimeOnly startTime, TimeOnly endTime)
+    public static WorkingHours Create(EmployeeId employeeId, DayOfWeek dayOfWeek, TimeOnly startTime, TimeOnly endTime)
     {
         var id = WorkingHoursId.New();
-        return new WorkingHours(id, employeeId, date, startTime, endTime);
+        return new WorkingHours(id, employeeId, dayOfWeek, startTime, endTime);
     }
 
-    public static WorkingHours Create(WorkingHoursId id, EmployeeId employeeId, DateOnly date,
+    public static WorkingHours Create(WorkingHoursId id, EmployeeId employeeId, DayOfWeek dayOfWeek,
         TimeOnly startTime, TimeOnly endTime)
-        => new(id, employeeId, date, startTime, endTime);
+        => new(id, employeeId, dayOfWeek, startTime, endTime);
     
     public void UpdateTime(TimeOnly startTime, TimeOnly endTime)
     {

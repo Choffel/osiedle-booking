@@ -26,8 +26,8 @@ public class BookingsControllerTests : IClassFixture<ApiFactory>
     {
         _factory = factory;
         _client = factory.CreateClient();
-        _serviceId = factory.SeedBookableServiceAsync().GetAwaiter().GetResult();
         factory.SeedBookingStaffAvailabilityAsync(_date).GetAwaiter().GetResult();
+        _serviceId = factory.SeedBookableServiceAsync().GetAwaiter().GetResult();
     }
 
     private string At(int hour, int minute) => Dt(hour, minute).ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);

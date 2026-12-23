@@ -6,12 +6,14 @@ using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Domain.Aggregates;
 
-
 public class Employee : AggregateRoot<EmployeeId>
 {
+   // public WorkDaySchedule? WorkDaySchedule { get; private set; } = null;
     public string FirstName { get; private set; }
     
     public string LastName { get; private set; }
+
+    public WorkingHoursId? WorkingHoursId { get; private set; } = null;
     
     //  public string? Review { get; private set; }
     
@@ -28,6 +30,9 @@ public class Employee : AggregateRoot<EmployeeId>
     private readonly List<BookableService> _bookableServices = new();
     public IReadOnlyCollection<BookableService> BookableServices => _bookableServices;
     
+    // private readonly List<WorkDaySchedule> _workDaySchedules = new();
+    // public IReadOnlyCollection<WorkDaySchedule> WorkDaySchedules => _workDaySchedules;
+
     private Employee(){}
     
     
@@ -111,14 +116,16 @@ public class Employee : AggregateRoot<EmployeeId>
         return email.Trim().ToLowerInvariant();
     }
     
-    public static Employee Create(BusinessId? businessId, string firstName, string lastName, string position, string email, UserId? userId = null)
+
+    public static Employee Create(BusinessId? businessId, string firstName,
+        string lastName, string position,string email, UserId? userId = null)
     {
         var employeeId = EmployeeId.New();
-        return new Employee(employeeId, businessId, userId, firstName, lastName, position, email);
+        return new Employee(employeeId, businessId,userId,  firstName, lastName, position, email);
     }
 
-    public static Employee Create(EmployeeId id, BusinessId? businessId, string firstName, string lastName,
+    public static Employee Create(EmployeeId id, BusinessId? businessId,
+        string firstName, string lastName,
         string position, string email, UserId? userId = null)
         => new(id, businessId, userId, firstName, lastName, position, email);
-    
 }

@@ -14,8 +14,8 @@ public class SmokeTests : IClassFixture<ApiFactory>
     public async Task Host_Starts_And_AvailableSlots_ReturnsFullSchedule()
     {
         var date = new DateOnly(2026, 12, 1);
-        var serviceId = await _factory.SeedBookableServiceAsync();
         await _factory.SeedBookingStaffAvailabilityAsync(date);
+        var serviceId = await _factory.SeedBookableServiceAsync();
         using var client = _factory.CreateClient();
 
         var response = await client.GetAsync(

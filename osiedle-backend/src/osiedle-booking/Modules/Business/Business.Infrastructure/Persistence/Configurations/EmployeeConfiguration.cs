@@ -2,6 +2,9 @@
 using Business.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 
 namespace Business.Infrastructure.Persistence.Configurations;
@@ -14,6 +17,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         
         builder.HasKey(e => e.Id);
+
+        builder.Ignore(e => e.WorkingHoursId);
 
         builder.Property(e => e.Id)
             .HasConversion(
@@ -53,15 +58,16 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .HasConversion<string>()
             .HasMaxLength(50);
 
-        
+         
         builder.HasQueryFilter(e => e.DeletedAt == null);
 
         
         builder.HasMany(e => e.BookableServices)
             .WithOne() 
             .HasForeignKey(s => s.EmployeeId)
-            .OnDelete(DeleteBehavior.Cascade); 
-        
+            .OnDelete(DeleteBehavior.Cascade);
+
+            
         builder.Navigation(e => e.BookableServices)
             .UsePropertyAccessMode(PropertyAccessMode.Field);
     }

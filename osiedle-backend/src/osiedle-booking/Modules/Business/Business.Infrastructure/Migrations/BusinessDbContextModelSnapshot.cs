@@ -190,8 +190,8 @@ namespace Business.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -210,7 +210,7 @@ namespace Business.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EmployeeId", "Date")
+                    b.HasIndex("EmployeeId", "DayOfWeek")
                         .IsUnique();
 
                     b.ToTable("WorkingHours", (string)null);
@@ -224,6 +224,15 @@ namespace Business.Infrastructure.Migrations
 
                     b.HasOne("Business.Domain.Aggregates.Employee", null)
                         .WithMany("BookableServices")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Business.Domain.Entities.WorkingHours", b =>
+                {
+                    b.HasOne("Business.Domain.Aggregates.Employee", null)
+                        .WithMany()
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

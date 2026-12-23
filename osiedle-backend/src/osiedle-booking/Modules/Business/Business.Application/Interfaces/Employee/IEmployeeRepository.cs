@@ -1,4 +1,5 @@
 using Business.Application.DTOs.EmployeeDTOs;
+using Business.Domain.Entities;
 using Business.Domain.ValueObjects;
 using osiedle_booking.BuildingBlocks.ValueObjects;
 
@@ -20,6 +21,11 @@ public interface IEmployeeRepository
     Task<EmployeeStatusDto?> GetStatusAsync(EmployeeId employeeId, CancellationToken ct = default);
     
     Task<EmployeeShortInfoDto?> GetShortInfoAsync(EmployeeId employeeId, CancellationToken ct = default);
+
+    Task<WorkingHours?> GetWorkingHoursAsync(EmployeeId employeeId, DateOnly date, CancellationToken ct = default);
+
+    Task<WorkingHours?> SetWorkingHoursAsync(WorkingHours workingHours, CancellationToken ct = default);
+
     
     void AddEmployee(Domain.Aggregates.Employee employee);
 }

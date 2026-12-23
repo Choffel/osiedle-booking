@@ -20,3 +20,5 @@ osiedle-backend/src/osiedle-booking/osiedle-booking.sln.DotSettings.user
 /.idea
 /osiedle-booking-frontend/.angular
 /osiedle-booking-frontend/dist
+
+.fake

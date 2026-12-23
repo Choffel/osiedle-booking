@@ -6,7 +6,6 @@ using Business.Application.Services.BookableItemServices;
 using Business.Application.Services.BusinessServices;
 using Business.Application.Services.EmployeeServices;
 using Business.Infrastructure.Persistence;
-using Business.Infrastructure.Repositories;
 using Business.Infrastructure.Repositories.BookableService;
 using Business.Infrastructure.Repositories.Business;
 using Business.Infrastructure.Repositories.Employee;
@@ -32,14 +31,12 @@ public static class DependencyInjection
         #region Internal API
         services.AddScoped<IBookableServiceInternalApi, BookableServiceInternalApi>();
         services.AddScoped<IEmployeeInternalApi, EmployeeInternalApi>();
-        services.AddScoped<IBusinessInternalApi, BusinessInternalApi>();
         #endregion
 
         #region Repositories
         services.AddScoped<IBookableServiceRepository, BookableServiceRepository>();
         services.AddScoped<IBookableServiceReadRepository, BookableServiceReadRepository>();
         services.AddScoped<IEmployeeRepository, EmployeeRepository>();
-        services.AddScoped<IEmployeeWorkingHoursRepository, EmployeeWorkingHoursRepository>();
         services.AddScoped<IBusinessRepository, BusinessRepository>();
         services.AddScoped<IBusinessReadRepository, BusinessReadRepository>();
         #endregion
@@ -51,7 +48,6 @@ public static class DependencyInjection
         #region Services
         services.AddScoped<IBookableServiceManagementService, BookableServiceManagementService>();
         services.AddScoped<IEmployeeManagementService, EmployeeService>();
-        services.AddScoped<IEmployeeWorkingHoursService, EmployeeWorkingHoursService>();
         services.AddScoped<IBusinessManagementService, BusinessService>();
         return services;
         

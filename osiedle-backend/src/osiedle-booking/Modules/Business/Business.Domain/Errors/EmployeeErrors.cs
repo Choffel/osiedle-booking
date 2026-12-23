@@ -21,4 +21,7 @@ public static class EmployeeErrors
 
     public static readonly Error Forbidden =
         Error.Forbidden("Employee.Forbidden", "You cannot manage this employee");
+
+    public static readonly Error WorkingHoursNotFound =
+        Error.NotFound("Employee.WorkingHoursNotFound", "Working hours for the given date were not found");
 }

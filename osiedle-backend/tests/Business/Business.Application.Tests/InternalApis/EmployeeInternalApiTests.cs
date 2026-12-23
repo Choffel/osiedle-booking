@@ -11,12 +11,11 @@ namespace Business.Application.Tests.InternalApis;
 public class EmployeeInternalApiTests
 {
     private readonly Mock<IEmployeeRepository> _employeeRepository = new();
-    private readonly Mock<IEmployeeWorkingHoursRepository> _workingHoursRepository = new();
     private readonly EmployeeInternalApi _sut;
 
     public EmployeeInternalApiTests()
     {
-        _sut = new EmployeeInternalApi(_employeeRepository.Object, _workingHoursRepository.Object);
+        _sut = new EmployeeInternalApi(_employeeRepository.Object);
     }
 
     [Fact]
@@ -108,8 +107,8 @@ public class EmployeeInternalApiTests
         _employeeRepository
             .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _workingHoursRepository
-            .Setup(r => r.GetWorkingHoursByDateAsync(
+        _employeeRepository
+            .Setup(r => r.GetWorkingHoursAsync(
                 It.IsAny<EmployeeId>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((WorkingHours?)null);
 
@@ -125,20 +124,20 @@ public class EmployeeInternalApiTests
         var date = new DateOnly(2026, 10, 23);
         var employee = Business.Domain.Aggregates.Employee.Create(
             null, "Jan", "Kowalski", "Barber", "jan@example.com");
-        var workingHours = WorkingHours.Create(employee.Id, date, new TimeOnly(9, 0), new TimeOnly(17, 0));
+        var workingHours = WorkingHours.Create(employee.Id, date.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(17, 0));
 
         _employeeRepository
             .Setup(r => r.ExistsEmployeeAsync(It.IsAny<EmployeeId>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        _workingHoursRepository
-            .Setup(r => r.GetWorkingHoursByDateAsync(
+        _employeeRepository
+            .Setup(r => r.GetWorkingHoursAsync(
                 It.IsAny<EmployeeId>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(workingHours);
 
         var result = await _sut.GetWorkingHoursAsync(employee.Id, date);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal(date, result.Value.Date);
+        Assert.Equal(date.DayOfWeek, result.Value.Day);
         Assert.Equal(new TimeOnly(9, 0), result.Value.StartTime);
         Assert.Equal(new TimeOnly(17, 0), result.Value.EndTime);
     }

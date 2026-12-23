@@ -1,9 +1,11 @@
 ﻿using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Application.ExtensionMethods;
 using Business.Application.Interfaces;
 using Business.Application.Interfaces.Business;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.Aggregates;
+using Business.Domain.Entities;
 using Business.Domain.Enums;
 using Business.Domain.Errors;
 using Business.Domain.ValueObjects;
@@ -33,6 +35,7 @@ public class EmployeeService : IEmployeeManagementService
     {
         var businessId = BusinessId.FromNullable(dto.BusinessId);
 
+    
         if (businessId is not null)
         {
             var business = await _businessRepository.GetBusinessByIdAsync(businessId.Value, ct);
@@ -56,7 +59,6 @@ public class EmployeeService : IEmployeeManagementService
         {
             return Result.Failure<EmployeeId>(EmployeeErrors.AlreadyExists);
         }
-
         _employeeRepository.AddEmployee(employee);
 
         await _unitOfWork.SaveChangesAsync(ct);
@@ -169,13 +171,59 @@ public class EmployeeService : IEmployeeManagementService
 
     private async Task<bool> CanManageAsync(Employee employee, UserId currentUserId, CancellationToken ct)
     {
-        if (employee.BusinessId is not null)
+        if (employee.UserId == currentUserId)
+            return true;
+
+        if (employee.BusinessId is null)
+            return false;
+
+        var business = await _businessRepository.GetBusinessByIdAsync(employee.BusinessId.Value, ct);
+
+        return business?.OwnerId == currentUserId;
+}   
+
+    public async Task<Result<WorkingHoursDto>> SetWorkingHoursToEmployeeAsync(UserId currentUserId, EmployeeId employeeId, WorkingHoursDto dto, 
+    CancellationToken ct)
+    {
+        var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
+        if (employee == null)
         {
-            var businessId = employee.BusinessId.Value;
-            var business = await _businessRepository.GetBusinessByIdAsync(businessId, ct);
-            return business?.OwnerId == currentUserId;
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
 
-        return employee.UserId == currentUserId;
+        var canManage = await CanManageAsync(employee, currentUserId, ct);
+        if (!canManage)
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.Forbidden);
+
+        var workingHours = WorkingHours.Create(employeeId, dto.Day, dto.StartTime, dto.EndTime);
+
+        var saved = await _employeeRepository.SetWorkingHoursAsync(workingHours, ct);
+
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        return Result.Success(new WorkingHoursDto(saved.DayOfWeek, saved.StartTime, saved.EndTime));
+    }
+
+    public async Task<Result<WorkingHoursDto>> GetWorkingHoursOfEmployeeAsync(UserId currentUserId, EmployeeId employeeId, DateOnly date, CancellationToken ct)
+    {
+        var employee = await _employeeRepository.GetEmployeeByIdAsync(employeeId, ct);
+
+        if(employee == null)
+        {
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
+        }
+
+        var canManage = await CanManageAsync(employee, currentUserId, ct);
+        if (!canManage)
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.Forbidden);
+
+        var workingHours = await _employeeRepository.GetWorkingHoursAsync(employeeId, date, ct);
+
+        if(workingHours == null)
+        {
+            return Result.Failure<WorkingHoursDto>(EmployeeErrors.WorkingHoursNotFound);
+        }
+
+        return Result.Success(new WorkingHoursDto(workingHours.DayOfWeek, workingHours.StartTime, workingHours.EndTime));
     }
 }

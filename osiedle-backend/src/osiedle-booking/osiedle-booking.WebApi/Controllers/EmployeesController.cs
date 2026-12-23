@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObjects;
 using Microsoft.AspNetCore.Authorization;
@@ -15,14 +16,11 @@ namespace osiedle_booking.WebApi.Controllers;
 public class EmployeesController : ControllerBase
 {
     private readonly IEmployeeManagementService _employeeManagementService;
-    private readonly IEmployeeWorkingHoursService _employeeWorkingHoursService;
-
+    
     public EmployeesController(
-        IEmployeeManagementService employeeManagementService,
-        IEmployeeWorkingHoursService employeeWorkingHoursService)
+        IEmployeeManagementService employeeManagementService)
     {
         _employeeManagementService = employeeManagementService;
-        _employeeWorkingHoursService = employeeWorkingHoursService;
     }
 
     [HttpPost]
@@ -93,26 +91,39 @@ public class EmployeesController : ControllerBase
     }
 
     [HttpPut("{employeeId:guid}/working-hours")]
-    public async Task<ActionResult> SetWorkingHoursAsync(
+    public async Task<ActionResult<WorkingHoursDto>> SetWorkingHoursAsync(
         Guid employeeId,
-        [FromBody] SetWorkingHoursDto dto,
+        [FromBody] WorkingHoursDto dto,
         CancellationToken ct = default)
     {
         var employee = EmployeeId.From(employeeId);
         var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
 
-        return (await _employeeWorkingHoursService.SetWorkingHoursAsync(userId, employee, dto, ct)).ToActionResult();
+        return (await _employeeManagementService.SetWorkingHoursToEmployeeAsync(userId, employee, dto, ct)).ToActionResult();
     }
 
-    [HttpDelete("{employeeId:guid}/working-hours")]
-    public async Task<ActionResult> ClearWorkingHoursAsync(
+    // [HttpDelete("{employeeId:guid}/working-hours")]
+    // public async Task<ActionResult> ClearWorkingHoursAsync(
+    //     Guid employeeId,
+    //     [FromQuery] DateOnly date,
+    //     CancellationToken ct = default)
+    // {
+    //     var employee = EmployeeId.From(employeeId);
+    //     var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+
+    //     return (await _employeeManagementService.(userId, employee, date, ct)).ToActionResult();
+    // }
+
+    [HttpGet("{employeeId:guid}/working-hours")]
+    public async Task<ActionResult<WorkingHoursDto>> GetWorkingHoursAsync(
         Guid employeeId,
         [FromQuery] DateOnly date,
         CancellationToken ct = default)
     {
         var employee = EmployeeId.From(employeeId);
         var userId = UserId.From(Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
-
-        return (await _employeeWorkingHoursService.ClearWorkingHoursAsync(userId, employee, date, ct)).ToActionResult();
+        
+        return (await _employeeManagementService.GetWorkingHoursOfEmployeeAsync(userId, 
+        employee, date, ct)).ToActionResult();
     }
 }

@@ -1,6 +1,4 @@
-﻿using Business.Domain.ValueObject;
-using Business.Domain.ValueObjects;
-using osiedle_booking.BuildingBlocks.ValueObjects;
+﻿using Business.Application.DTOs.WorkingHoursDTOs;
 
 namespace Business.Application.DTOs.EmployeeDTOs;
 
@@ -9,5 +7,6 @@ public record EmployeeCreateDto(
     string FirstName,
     string LastName,
     string Position,
-    string Email
+    string Email,
+    WorkingHoursDto? WorkingHours = null
     );

@@ -1,4 +1,5 @@
 using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.Errors;
 using Business.Domain.ValueObjects;
@@ -9,12 +10,10 @@ namespace Business.Application.Services.EmployeeServices;
 public class EmployeeInternalApi : IEmployeeInternalApi
 {
     private readonly IEmployeeRepository _employeeRepository;
-    private readonly IEmployeeWorkingHoursRepository _employeeWorkingHoursRepository;
 
-    public EmployeeInternalApi(IEmployeeRepository employeeRepository, IEmployeeWorkingHoursRepository employeeWorkingHoursRepository)
+    public EmployeeInternalApi(IEmployeeRepository employeeRepository)
     {
         _employeeRepository = employeeRepository;
-        _employeeWorkingHoursRepository = employeeWorkingHoursRepository;
     }
 
     public Task<bool> ExistsEmployeeAsync(EmployeeId employeeId, CancellationToken ct = default)
@@ -56,19 +55,19 @@ public class EmployeeInternalApi : IEmployeeInternalApi
         {
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
-        
-        var workingHours = await _employeeWorkingHoursRepository.GetWorkingHoursByDateAsync(employeeId, date, ct);
-        
+
+        var workingHours = await _employeeRepository.GetWorkingHoursAsync(employeeId, date, ct);
+
         if (workingHours is null)
         {
             return Result.Failure<WorkingHoursDto>(EmployeeErrors.NotFound);
         }
-        
+
         var result = new WorkingHoursDto(
-            workingHours.Date,
+            workingHours.DayOfWeek,
             workingHours.StartTime,
             workingHours.EndTime);
-        
+
         return Result.Success(result);
     }
 }

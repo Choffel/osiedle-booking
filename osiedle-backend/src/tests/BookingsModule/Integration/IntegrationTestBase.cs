@@ -10,6 +10,7 @@ using Bookings.Infrastructure.Repositories;
 using Bookings.Infrastructure.Repositories.Booking;
 using Business.Application.DTOs.BookableServiceDTOs;
 using Business.Application.DTOs.EmployeeDTOs;
+using Business.Application.DTOs.WorkingHoursDTOs;
 using Business.Application.Interfaces.BookableService;
 using Business.Application.Interfaces.Employee;
 using Business.Domain.ValueObject;
@@ -60,8 +61,7 @@ public sealed class FakeBookableServiceApi : IBookableServiceInternalApi
 }
 
 /// <summary>
-/// Booking flows under test never read working hours (the code path is commented out in
-/// BookingService), so any unexpected call fails loudly instead of silently faking data.
+/// Provides predictable working hours for booking flow tests.
 /// </summary>
 public sealed class FakeEmployeeInternalApi : IEmployeeInternalApi
 {
@@ -78,7 +78,7 @@ public sealed class FakeEmployeeInternalApi : IEmployeeInternalApi
     public Task<Result<WorkingHoursDto>> GetWorkingHoursAsync(
         EmployeeId employeeId, DateOnly date, CancellationToken ct) =>
         Task.FromResult(Result<WorkingHoursDto>.Success(
-            new WorkingHoursDto(date, new TimeOnly(9, 0), new TimeOnly(18, 0))));
+            new WorkingHoursDto(date.DayOfWeek, new TimeOnly(9, 0), new TimeOnly(18, 0))));
 }
 
 /// <summary>
