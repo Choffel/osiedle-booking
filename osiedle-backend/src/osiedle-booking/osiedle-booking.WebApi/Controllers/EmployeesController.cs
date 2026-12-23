@@ -18,8 +18,7 @@ public class EmployeesController : ControllerBase
     private readonly IEmployeeManagementService _employeeManagementService;
     
     public EmployeesController(
-        IEmployeeManagementService employeeManagementService,
-        IEmployeeWorkingHoursService employeeWorkingHoursService)
+        IEmployeeManagementService employeeManagementService)
     {
         _employeeManagementService = employeeManagementService;
     }
