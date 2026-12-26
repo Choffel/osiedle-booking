@@ -64,6 +64,23 @@ namespace Business.Infrastructure.Migrations
                                 .HasColumnType("character varying(100)")
                                 .HasColumnName("location_city");
 
+                            b1.Property<string>("HouseNumber")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("location_house_number");
+
+                            b1.Property<string>("LocationDescription")
+                                .HasMaxLength(500)
+                                .HasColumnType("character varying(500)")
+                                .HasColumnName("location_description");
+
+                            b1.Property<string>("PostalCode")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("location_postal_code");
+
                             b1.Property<string>("Street")
                                 .IsRequired()
                                 .HasMaxLength(200)

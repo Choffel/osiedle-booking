@@ -16,7 +16,7 @@ public class MappingExtensionsTests
     public void ToResponseDto_MapsBusinessFields()
     {
         var ownerId = UserId.New();
-        var location = Location.Create("Warsaw", "Main Street 1");
+        var location = Location.Create("Warsaw", "Main Street 1", "00-001", "1", null);
         var business = BusinessAggregate.Create("Beauty Salon", ownerId, "Description", location);
 
         var dto = business.ToResponseDto();
@@ -25,7 +25,7 @@ public class MappingExtensionsTests
         Assert.Equal(ownerId.Value, dto.OwnerId);
         Assert.Equal(business.Name, dto.Name);
         Assert.Equal(business.Description, dto.Description);
-        Assert.Equal(new LocationDto("Warsaw", "Main Street 1"), dto.Location);
+        Assert.Equal(new LocationDto("Warsaw", "Main Street 1", "00-001", "1", null), dto.Location);
         Assert.Equal(nameof(BusinessStatus.Pending), dto.Status);
         Assert.Equal(business.CreatedAt, dto.CreatedAt);
         Assert.Equal(business.UpdatedAt, dto.UpdatedAt);
