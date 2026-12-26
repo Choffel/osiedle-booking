@@ -1,343 +1,137 @@
-<div [class.register-card]="!embedded()" [class.register-card--embedded]="embedded()">
-  @if (!embedded()) {
-    <div class="register-card__badge">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        <path d="m9 12 2 2 4-4" />
+<main class="register-page">
+  <section class="register-card" aria-labelledby="register-title">
+    <a class="register-card__close" href="/" aria-label="Zamknij">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="m18 6-12 12M6 6l12 12" />
       </svg>
-      <span>{{ business() ? 'Rejestracja biznesu' : 'Rejestracja klienta' }}</span>
-    </div>
+    </a>
 
-    <div class="register-card__header">
-      <h1 class="register-card__title">
-        {{
-          createdBusiness()
-            ? 'Biznes utworzony'
-            : isEmailConfirmed() && business()
-              ? 'Dane Twojego biznesu'
-              : isRegistered() && business()
-                ? 'Potwierdź adres e-mail'
-                : business()
-                  ? 'Utwórz konto biznesowe w Barberio'
-                  : 'Utwórz konto w Barberio'
-        }}
-      </h1>
-      <p class="register-card__subtitle">
-        {{
-          createdBusiness()
-            ? 'Możesz już korzystać z panelu biznesowego'
-            : isEmailConfirmed() && business()
-              ? 'Uzupełnij podstawowe informacje o salonie'
-              : isRegistered() && business()
-                ? 'Wpisz kod weryfikacyjny wysłany na Twoją skrzynkę'
-                : business()
-                  ? 'Podaj dane firmy, aby utworzyć konto biznesowe'
-                  : 'Podaj swoje dane, aby utworzyć konto'
-        }}
-      </p>
-    </div>
-  }
+    <header class="register-card__header">
+      <h1 class="register-card__title" id="register-title">Utwórz konto w Barberio</h1>
+      <p class="register-card__subtitle">Podaj swoje dane, aby utworzyć konto</p>
+    </header>
 
-  @if (isRegistered() && business()) {
-    @if (createdBusiness(); as created) {
-      <div class="email-confirmed-card">
-        <div class="email-confirmed-card__icon" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-        <h2 class="email-confirmed-card__title">Biznes „{{ created.name }}” został utworzony!</h2>
-        <p class="email-confirmed-card__text">
-          Konto biznesowe (<strong>{{ registeredEmail() }}</strong>) jest aktywne.
-          Możesz teraz dodawać usługi i pracowników.
-        </p>
-        <a routerLink="/" class="btn btn--primary email-confirmed-card__btn">
-          Przejdź do strony głównej
-        </a>
-      </div>
-    } @else if (isEmailConfirmed()) {
-      <form class="register-form" [formGroup]="businessForm" (ngSubmit)="onBusinessFormSubmit()">
-        <!-- Nazwa biznesu -->
-        <div class="form-field">
-          <label for="businessName" class="form-field__label">
-            Nazwa biznesu <span class="form-field__required">*</span>
-          </label>
-          <div class="input-wrapper">
-            <input
-              formControlName="name"
-              id="businessName"
-              type="text"
-              class="input-wrapper__control"
-              placeholder="np. Pracownia Urody"
-              autocomplete="organization"
-            />
-          </div>
-
-          @if (businessForm.controls.name.invalid && businessForm.controls.name.touched) {
-            <span class="form-field__error">Nazwa biznesu jest wymagana</span>
-          }
-        </div>
-
-        <!-- Adres -->
-        <div class="form-row">
-          <div class="form-field">
-            <label for="businessCity" class="form-field__label">
-              Miasto <span class="form-field__required">*</span>
-            </label>
-            <div class="input-wrapper">
-              <input
-                formControlName="city"
-                id="businessCity"
-                type="text"
-                class="input-wrapper__control"
-                placeholder="np. Warszawa"
-                autocomplete="address-level2"
-              />
-            </div>
-
-            @if (businessForm.controls.city.invalid && businessForm.controls.city.touched) {
-              <span class="form-field__error">Miasto jest wymagane</span>
-            }
-          </div>
-
-          <div class="form-field">
-            <label for="businessStreet" class="form-field__label">
-              Ulica i numer <span class="form-field__required">*</span>
-            </label>
-            <div class="input-wrapper">
-              <input
-                formControlName="street"
-                id="businessStreet"
-                type="text"
-                class="input-wrapper__control"
-                placeholder="np. ul. Główna 10"
-                autocomplete="street-address"
-              />
-            </div>
-
-            @if (businessForm.controls.street.invalid && businessForm.controls.street.touched) {
-              <span class="form-field__error">Adres jest wymagany</span>
-            }
-          </div>
-        </div>
-
-        <!-- Opis -->
-        <div class="form-field">
-          <label for="businessDescription" class="form-field__label">
-            Opis biznesu <span class="form-field__required">*</span>
-          </label>
-          <textarea
-            formControlName="description"
-            id="businessDescription"
-            rows="4"
-            class="input-wrapper__control form-field__textarea"
-            placeholder="Opowiedz klientom o swoim salonie"
-          ></textarea>
-
-          @if (businessForm.controls.description.invalid && businessForm.controls.description.touched) {
-            <span class="form-field__error">
-              Opis jest wymagany (minimum 10 znaków)
-            </span>
-          }
-        </div>
-
-        @if (businessError()) {
-          <div class="form-field__error">{{ businessError() }}</div>
-        }
-
-        <button type="submit" class="btn btn--primary business-form__submit" [disabled]="isCreatingBusiness()">
-          <span>{{ isCreatingBusiness() ? 'Tworzenie biznesu...' : 'Utwórz biznes' }}</span>
-          @if (!isCreatingBusiness()) {
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          }
-        </button>
-      </form>
-    } @else {
-      <app-booking-otp-auth
-        mode="email-confirmation"
-        [initialEmail]="registeredEmail()"
-        submitCodeLabel="Potwierdź konto biznesowe"
-        (editEmail)="isRegistered.set(false)"
-        (verified)="onBusinessEmailConfirmed()"
-      />
-
-      @if (isAuthenticating()) {
-        <p class="form-field__hint form-field__hint--plain">Logowanie do konta biznesowego...</p>
-      }
-
-      @if (serverError()) {
-        <div class="form-field__error">{{ serverError() }}</div>
-      }
-    }
-  } @else {
-    @if (isRegistered() && !embedded()) {
-      <div class="modal-backdrop">
-        <div class="modal-card" role="dialog" aria-modal="true">
-          <div class="modal-card__icon">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-          </div>
-          <h2 class="modal-card__title">Sprawdź swoją skrzynkę e-mail</h2>
-          <p class="modal-card__text">
-            Wysłaliśmy link potwierdzający na adres <strong>{{ registeredEmail() }}</strong>.
-            Kliknij go, aby aktywować konto i się zalogować.
-          </p>
-          <a routerLink="/login" class="btn btn--primary modal-card__btn">Przejdź do logowania</a>
-        </div>
-      </div>
-    }
-
-    <form class="register-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-      <!-- E-mail -->
+    <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
       <div class="form-field">
-        <label for="email" class="form-field__label">
+        <label class="form-field__label" for="register-email">
           Adres e-mail <span class="form-field__required">*</span>
         </label>
-        <div class="input-wrapper input-wrapper--left-icon">
-          <span class="input-wrapper__left-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="4" width="20" height="16" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-          </span>
+        <div class="input-wrapper input-wrapper--email">
           <input
-            formControlName="email"
-            id="email"
-            type="email"
+            id="register-email"
             class="input-wrapper__control"
-            [placeholder]="business() ? 'firma@barberio.pl' : 'klient@barberio.pl'"
+            type="email"
+            formControlName="email"
+            placeholder="np. jan.kowalski@email.com"
             autocomplete="email"
           />
+          <svg class="input-wrapper__icon input-wrapper__icon--left" width="17" height="14" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5" />
+            <path d="m2 3 8 6 8-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </div>
-
-        @if (registerForm.controls.email.invalid && registerForm.controls.email.touched) {
-          @if (registerForm.controls.email.hasError('required')) {
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+          @if (form.controls.email.hasError('required')) {
             <span class="form-field__error">Adres e-mail jest wymagany</span>
-          } @else if (registerForm.controls.email.hasError('email')) {
+          } @else if (form.controls.email.hasError('email')) {
             <span class="form-field__error">Wpisz poprawny adres e-mail</span>
           }
         }
       </div>
 
-      <!-- Imię + Nazwisko -->
-      <div class="form-row">
+      <div class="register-form__name-fields">
         <div class="form-field">
-          <label for="firstName" class="form-field__label">
+          <label class="form-field__label" for="register-first-name">
             Imię <span class="form-field__required">*</span>
           </label>
-          <div class="input-wrapper">
-            <input
-              formControlName="firstName"
-              id="firstName"
-              type="text"
-              class="input-wrapper__control"
-              placeholder="np. Jan"
-              autocomplete="given-name"
-            />
-          </div>
-
-          @if (registerForm.controls.firstName.invalid && registerForm.controls.firstName.touched) {
+          <input
+            id="register-first-name"
+            class="input-wrapper__control"
+            type="text"
+            formControlName="firstName"
+            placeholder="np. Jan"
+            autocomplete="given-name"
+          />
+          @if (form.controls.firstName.invalid && form.controls.firstName.touched) {
             <span class="form-field__error">Imię jest wymagane</span>
           }
         </div>
 
         <div class="form-field">
-          <label for="lastName" class="form-field__label">
+          <label class="form-field__label" for="register-last-name">
             Nazwisko <span class="form-field__required">*</span>
           </label>
-          <div class="input-wrapper">
-            <input
-              formControlName="lastName"
-              id="lastName"
-              type="text"
-              class="input-wrapper__control"
-              placeholder="np. Kowalski"
-              autocomplete="family-name"
-            />
-          </div>
-
-          @if (registerForm.controls.lastName.invalid && registerForm.controls.lastName.touched) {
+          <input
+            id="register-last-name"
+            class="input-wrapper__control"
+            type="text"
+            formControlName="lastName"
+            placeholder="np. Kowalski"
+            autocomplete="family-name"
+          />
+          @if (form.controls.lastName.invalid && form.controls.lastName.touched) {
             <span class="form-field__error">Nazwisko jest wymagane</span>
           }
         </div>
       </div>
 
-      <!-- Hasło -->
       <div class="form-field">
-        <label for="password" class="form-field__label">
+        <label class="form-field__label" for="register-password">
           Hasło <span class="form-field__required">*</span>
         </label>
-
-        <app-password-input
-          inputId="password"
-          placeholder="Wprowadź hasło"
-          autocomplete="new-password"
-          [control]="registerForm.controls.password"
-        />
-
-        <p class="form-field__hint form-field__hint--plain">
-          Hasło musi mieć co najmniej 8 znaków i zawierać co najmniej jedną cyfrę i jedną literę.
-        </p>
-
-        @if (registerForm.controls.password.invalid && registerForm.controls.password.touched) {
-          @if (registerForm.controls.password.hasError('required')) {
-            <span class="form-field__error">Hasło jest wymagane</span>
-          } @else if (registerForm.controls.password.hasError('minlength') || registerForm.controls.password.hasError('pattern')) {
-            <span class="form-field__error">Hasło nie spełnia wymagań bezpieczeństwa</span>
-          }
-        }
-      </div>
-
-      <!-- Regulamin checkbox -->
-      <div class="form-field">
-        <label class="checkbox-field">
+        <div class="input-wrapper input-wrapper--password">
           <input
-            type="checkbox"
-            formControlName="acceptTerms"
-            class="checkbox-field__input"
+            id="register-password"
+            class="input-wrapper__control"
+            type="password"
+            formControlName="password"
+            placeholder="Wprowadź hasło"
+            autocomplete="new-password"
           />
-          <span class="checkbox-field__text">
-            Akceptuję <a routerLink="/terms" target="_blank" class="legal-link">Regulamin</a> oraz oświadczam, że zapoznałem się z
-            <a routerLink="/privacy" target="_blank" class="legal-link">Polityką prywatności</a> serwisu Barberio.
-          </span>
-        </label>
-
-        @if (registerForm.controls.acceptTerms.invalid && registerForm.controls.acceptTerms.touched) {
-          <span class="form-field__error">Akceptacja regulaminu jest wymagana</span>
+          <svg class="input-wrapper__icon" width="19" height="15" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+            <path d="M2 10s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 10 2 10Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </div>
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          @if (form.controls.password.hasError('required')) {
+            <span class="form-field__error">Hasło jest wymagane</span>
+          } @else if (form.controls.password.hasError('minlength')) {
+            <span class="form-field__error">Hasło musi mieć co najmniej 8 znaków</span>
+          }
+        } @else {
+          <span class="form-field__hint">Hasło musi mieć co najmniej 8 znaków.</span>
         }
       </div>
 
-      @if (serverError()) {
-        <div class="form-field__error">{{ serverError() }}</div>
+      <div class="register-consent">
+        <span class="register-consent__checkbox" aria-hidden="true"></span>
+        <p class="register-consent__text">
+          Akceptuję <a href="/terms">Regulamin</a> oraz oświadczam, że zapoznałem się z
+          <a href="/privacy">Polityką prywatności</a> serwisu Barberio.
+        </p>
+      </div>
+
+      @if (error()) {
+        <p class="register-form__error" role="alert">{{ error() }}</p>
       }
 
-      <!-- Przyciski -->
-      <div class="register-form__actions" [class.register-form__actions--full]="embedded()">
-        @if (!embedded()) {
-          <a routerLink="/login" class="btn btn--secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 12H5" />
-              <path d="m12 19-7-7 7-7" />
-            </svg>
-            <span>Powrót</span>
-          </a>
-        }
-
-        <button type="submit" class="btn btn--primary" [disabled]="isLoading()">
-          <span>{{ isLoading() ? 'Tworzenie konta...' : submitLabel() }}</span>
-          @if (!isLoading()) {
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
+      <div class="register-form__actions">
+        <a class="register-button register-button--secondary" href="/login">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5m7 7-7-7 7-7" />
+          </svg>
+          Powrót
+        </a>
+        <button class="register-button register-button--primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Wysyłanie...' : 'Dalej' }}
+          @if (!loading()) {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7" />
             </svg>
           }
         </button>
       </div>
     </form>
-  }
-</div>
+  </section>
+</main>
