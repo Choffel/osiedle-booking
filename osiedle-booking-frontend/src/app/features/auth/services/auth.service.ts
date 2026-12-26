@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { LoginRequest, LoginResponse, RegisterRequest } from '../models/auth.models';
+import {BusinessRegisterRequest, LoginRequest, LoginResponse, RegisterRequest} from '../models/auth.models';
 import { TokenService } from './token.service';
 
 @Injectable({
@@ -27,11 +27,18 @@ export class AuthService {
     });
   }
 
-  registerBusiness(payload: RegisterRequest): Observable<string> {
+  registerWithOwnerRole(payload: RegisterRequest): Observable<string> {
     return this.http.post('/api/Authentication/register-business', payload, {
       responseType: 'text',
     });
   }
+
+  businessRegister(payload: BusinessRegisterRequest): Observable<string> {
+    return this.http.post('/api/Business/CreateBusinessAsync', payload, {
+      responseType: 'text',
+    });
+  }
+
 
   logout(): void {
     this.tokenService.clearTokens();

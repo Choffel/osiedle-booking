@@ -14,3 +14,12 @@ export interface RegisterRequest {
   email: string;
   password: string;
 }
+
+export interface BusinessRegisterRequest{
+  name: string;
+  description: string;
+  city: string;
+  street: string;
+  houseNumber: string;
+  postalCode: string;
+}

@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
 import { HomePageComponent } from './features/home/pages/home-page/home-page';
 import { SalonDetailsPageComponent } from './features/salon-details/pages/salon-details-page/salon-details-page';
-import { RegisterPageComponent } from './features/auth/pages/register-page/register-page';
-import { RegisterBusinessPageComponent } from './features/auth/pages/register-business-page/register-business-page';
+import { RegisterPage } from './features/auth/pages/register-page/register-page';
+import { RegisterBusinessPage } from './features/auth/pages/register-business-page/register-business-page';
 import { MainLayoutComponent } from './core/layouts/main-layout/main-layout';
 import { AuthLayoutComponent } from './core/layouts/auth-layout/auth-layout';
 import { UserFlowPageComponent } from './features/auth/pages/user-flow/user-flow';
@@ -44,8 +44,8 @@ export const routes: Routes = [
     path: '',
     component: AuthLayoutComponent,
     children: [
-      { path: 'register', component: RegisterPageComponent },
-      { path: 'auth/partner', component: RegisterBusinessPageComponent },
+      { path: 'register', component: RegisterPage },
+      { path: 'auth/partner', component: RegisterBusinessPage },
       { path: 'user-flow', component: UserFlowPageComponent },
       { path: 'login', component: LoginPageComponent },
       {
