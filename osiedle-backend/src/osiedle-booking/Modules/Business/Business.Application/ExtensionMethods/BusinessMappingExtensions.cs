@@ -15,7 +15,8 @@ public static class BusinessMappingExtensions
             business.OwnerId.Value,
             business.Name,
             business.Description,
-            new LocationDto(business.Location.City, business.Location.Street),
+            new LocationDto(business.Location.City, business.Location.Street, business.Location.PostalCode,
+            business.Location.HouseNumber, business.Location.LocationDescription),
             business.Status.ToString(),
             business.CreatedAt,
             business.UpdatedAt

@@ -137,19 +137,19 @@ public sealed class DevelopmentDataSeeder
                 "Pracownia Urody",
                 UserId.From(OwnerId),
                 "Kameralne studio stylizacji i pielęgnacji.",
-                Location.Create("Warszawa", "ul. Główna 10")),
+                Location.Create("Warszawa", "ul. Główna", "00-001", "10", null)),
             DomainBusiness.Create(
                 BusinessIdValue.From(SecondBusinessId),
                 "Studio Harmonia",
                 UserId.From(AdminId),
                 "Gabinet masażu i usług wellness.",
-                Location.Create("Kraków", "ul. Parkowa 5")),
+                Location.Create("Kraków", "ul. Parkowa", "30-001", "5", null)),
             DomainBusiness.Create(
                 BusinessIdValue.From(SoloBusinessGuid),
                 "Studio Solo",
                 UserId.From(SoloOwnerId),
                 "Jednoosobowy salon prowadzony przez właściciela.",
-                Location.Create("Warszawa", "ul. Samodzielna 1"))
+                Location.Create("Warszawa", "ul. Samodzielna", "00-001", "1", null))
         };
 
         foreach (var business in businessesToSeed)
