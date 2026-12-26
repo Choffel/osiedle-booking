@@ -13,7 +13,7 @@ using osiedle_booking.WebApi.Extensions;
 namespace osiedle_booking.WebApi.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/Business/[controller]")]
 [Authorize]
 public class BusinessesController : ControllerBase
 {
