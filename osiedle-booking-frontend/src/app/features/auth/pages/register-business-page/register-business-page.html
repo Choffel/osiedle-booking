@@ -1,0 +1,153 @@
+<main class="register-business-page">
+  <div class="register-business">
+    <section class="register-card" aria-labelledby="register-business-title">
+      <header class="register-card__header">
+        <h1 class="register-card__title" id="register-business-title">Zarejestruj swój biznes</h1>
+        <p class="register-card__subtitle">Uzupełnij podstawowe informacje, aby rozpocząć.</p>
+      </header>
+
+      <form class="register-form" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-field">
+          <label class="form-field__label" for="business-name">Nazwa / Imię</label>
+          <input
+            id="business-name"
+            class="form-field__control"
+            type="text"
+            formControlName="name"
+            placeholder="np. Kosa & Brzytwa lub Jan Kowalski"
+            autocomplete="organization"
+          />
+          @if (form.controls.name.invalid && form.controls.name.touched) {
+            <span class="form-field__error">Nazwa / Imię jest wymagane</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label class="form-field__label" for="business-description">Opis</label>
+          <textarea
+            id="business-description"
+            class="form-field__control form-field__control--textarea"
+            formControlName="description"
+            placeholder="Krótki opis Twojej działalności..."
+            rows="3"
+          ></textarea>
+          @if (form.controls.description.invalid && form.controls.description.touched) {
+            <span class="form-field__error">Opis jest wymagany</span>
+          }
+        </div>
+
+        <div class="register-form__row">
+          <div class="form-field">
+            <label class="form-field__label" for="business-city">Miasto</label>
+            <input
+              id="business-city"
+              class="form-field__control"
+              type="text"
+              formControlName="city"
+              placeholder="np. Warszawa"
+              autocomplete="address-level2"
+            />
+            @if (form.controls.city.invalid && form.controls.city.touched) {
+              <span class="form-field__error">Miasto jest wymagane</span>
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="business-street">Ulica</label>
+            <input
+              id="business-street"
+              class="form-field__control"
+              type="text"
+              formControlName="street"
+              placeholder="np. ul. Mokotowska 49"
+              autocomplete="address-line1"
+            />
+            @if (form.controls.street.invalid && form.controls.street.touched) {
+              <span class="form-field__error">Ulica jest wymagana</span>
+            }
+          </div>
+        </div>
+
+        <div class="register-form__row">
+          <div class="form-field">
+            <label class="form-field__label" for="business-postal-code">Kod pocztowy</label>
+            <input
+              id="business-postal-code"
+              class="form-field__control"
+              type="text"
+              formControlName="postalCode"
+              placeholder="np. 00-543"
+              autocomplete="postal-code"
+            />
+            @if (form.controls.postalCode.invalid && form.controls.postalCode.touched) {
+              <span class="form-field__error">Kod pocztowy jest wymagany</span>
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="business-house-number">Numer domu / lokalu</label>
+            <input
+              id="business-house-number"
+              class="form-field__control"
+              type="text"
+              formControlName="houseNumber"
+              placeholder="np. 49 / 2"
+              autocomplete="address-line2"
+            />
+            @if (form.controls.houseNumber.invalid && form.controls.houseNumber.touched) {
+              <span class="form-field__error">Numer domu / lokalu jest wymagany</span>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-field__label" for="business-location-description">
+            Opis lokalizacji <span class="form-field__optional">(opcjonalnie)</span>
+          </label>
+          <input
+            id="business-location-description"
+            class="form-field__control"
+            type="text"
+            placeholder="np. wejście od podwórza, 1. piętro"
+          />
+        </div>
+
+        <fieldset class="business-type">
+          <legend class="form-field__label">Forma działalności</legend>
+          <div class="business-type__options">
+            <label class="business-type__option">
+              <input class="business-type__radio" type="radio" name="business-type" value="solo" checked />
+              <span class="business-type__content">
+                <span class="business-type__title">Pracuję sam (konto Solo)</span>
+                <span class="business-type__description">Niezależny barber lub specjalista</span>
+              </span>
+            </label>
+            <label class="business-type__option">
+              <input class="business-type__radio" type="radio" name="business-type" value="salon" />
+              <span class="business-type__content">
+                <span class="business-type__title">To jest salon (mam zespół)</span>
+                <span class="business-type__description">Wiele stanowisk i kalendarzy</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        @if (error()) {
+          <p class="register-form__error" role="alert">{{ error() }}</p>
+        }
+
+        <button class="register-button" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Wysyłanie...' : 'Zarejestruj biznes' }}
+          @if (!loading()) {
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-7-7 7 7-7 7" />
+            </svg>
+          }
+        </button>
+      </form>
+    </section>
+
+    <p class="register-note">
+      Rejestrując konto, akceptujesz <a href="/terms">Regulamin</a> oraz
+      <a href="/privacy">Politykę prywatności</a> Barberio.
+    </p>
+  </div>
+</main>
