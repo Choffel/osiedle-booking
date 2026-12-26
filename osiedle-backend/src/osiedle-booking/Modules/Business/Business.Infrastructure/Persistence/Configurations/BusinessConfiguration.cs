@@ -52,6 +52,20 @@ public class BusinessConfiguration : IEntityTypeConfiguration<Business.Domain.Ag
                 .HasColumnName("location_street")
                 .HasMaxLength(200)
                 .IsRequired();
+
+            locationBuilder.Property(l => l.PostalCode)
+                .HasColumnName("location_postal_code")
+                .HasMaxLength(20)
+                .IsRequired();
+
+            locationBuilder.Property(l => l.HouseNumber)
+                .HasColumnName("location_house_number")
+                .HasMaxLength(20)
+                .IsRequired();
+
+            locationBuilder.Property(l => l.LocationDescription)
+                .HasColumnName("location_description")
+                .HasMaxLength(500);
         });
         
         builder.HasQueryFilter(b => b.Status == BusinessStatus.Active && b.DeletedAt == null);
