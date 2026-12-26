@@ -18,8 +18,8 @@ namespace Business.Application.Tests.Services;
 
 public class BusinessServiceTests
 {
-    private static readonly Location ValidLocation = Location.Create("Warsaw", "Main Street 1");
-    private static readonly LocationDto ValidLocationDto = new("Warsaw", "Main Street 1");
+    private static readonly Location ValidLocation = Location.Create("Warsaw", "Main Street 1", "00-001", "1", null);
+    private static readonly LocationDto ValidLocationDto = new("Warsaw", "Main Street 1", "00-001", "1", null);
 
     private readonly Mock<IBusinessRepository> _businessRepository = new();
     private readonly Mock<IBusinessReadRepository> _businessReadRepository = new();
@@ -200,7 +200,7 @@ public class BusinessServiceTests
     {
         var userId = UserId.New();
         var business = BusinessAggregate.Create("Old name", userId, "Old description", ValidLocation);
-        var newLocationDto = new LocationDto("Krakow", "New Street 2");
+        var newLocationDto = new LocationDto("Krakow", "New Street 2", "31-001", "2", null);
         var dto = new UpdateBusinessInfoDto(
             "New name", "New description", newLocationDto);
 

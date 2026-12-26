@@ -82,7 +82,7 @@ public class EmployeeServiceTests
         var dto = new EmployeeCreateDto(businessId, "Jan", "Kowalski", "Barber", "jan@example.com");
         EmployeeAggregate? added = null;
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", currentUserId, "Description", Location.Create("Warsaw", "Location"));
+            "Salon", currentUserId, "Description", Location.Create("Warsaw", "Location", "00-001", "1", null));
         businessId = business.Id;
         dto = dto with { BusinessId = businessId.Value };
 
@@ -110,7 +110,7 @@ public class EmployeeServiceTests
     {
         var ownerId = UserId.New();
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", ownerId, "Description", Location.Create("Warsaw", "Location"));
+            "Salon", ownerId, "Description", Location.Create("Warsaw", "Location", "00-001", "1", null));
         var dto = new EmployeeCreateDto(
             business.Id.Value, "Jan", "Kowalski", "Barber", "jan@example.com");
         EmployeeAggregate? added = null;
@@ -145,7 +145,7 @@ public class EmployeeServiceTests
     public async Task CreateBusinessOwnerEmployeeAsync_WhenCallerDoesNotOwnBusiness_ReturnsForbidden()
     {
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", UserId.New(), "Description", Location.Create("Warsaw", "Location"));
+            "Salon", UserId.New(), "Description", Location.Create("Warsaw", "Location", "00-001", "1", null));
         _businessRepository
             .Setup(r => r.GetBusinessByIdAsync(business.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(business);
@@ -334,7 +334,7 @@ public class EmployeeServiceTests
         var ownerUserId = UserId.New();
         var currentUserId = UserId.New();
         var business = Business.Domain.Aggregates.Business.Create(
-            "Salon", ownerUserId, "Description", Location.Create("Warsaw", "Location"));
+            "Salon", ownerUserId, "Description", Location.Create("Warsaw", "Location", "00-001", "1", null));
         var employee = EmployeeAggregate.Create(
             business.Id, "Jan", "Kowalski", "Barber", "jan@example.com");
 

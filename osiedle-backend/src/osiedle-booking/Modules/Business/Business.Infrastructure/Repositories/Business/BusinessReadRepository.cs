@@ -26,7 +26,7 @@ public class BusinessReadRepository : IBusinessReadRepository
                 b.OwnerId.Value,
                 b.Name,
                 b.Description,
-                new LocationDto(b.Location.City, b.Location.Street),
+                new LocationDto(b.Location.City, b.Location.Street, b.Location.PostalCode, b.Location.HouseNumber, b.Location.LocationDescription),
                 b.Status.ToString(),
                 b.CreatedAt,
                 b.UpdatedAt
@@ -47,7 +47,7 @@ public class BusinessReadRepository : IBusinessReadRepository
                 s.Name,
                 string.Empty,
                 s.Description,
-                new LocationDto(s.Location.City, s.Location.Street)
+                new LocationDto(s.Location.City, s.Location.Street, s.Location.PostalCode, s.Location.HouseNumber, s.Location.LocationDescription)
             ))
             .FirstOrDefaultAsync(ct);
 
