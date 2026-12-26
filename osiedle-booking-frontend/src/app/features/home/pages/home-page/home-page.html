@@ -1,32 +1,177 @@
-<app-hero-search />
-
-<main class="home-container">
-  <app-category-chips />
-  <section class="salons-section">
-    <div class="salons-section__container">
-
-      <div class="salons-section__header">
-        <div class="salons-section__title-group">
-          <span class="salons-section__badge">• WOLNE SLOTY BEZ CZEKANIA</span>
-          <h2 class="salons-section__title">Najbliższe wolne terminy w Warszawie</h2>
-          <p class="salons-section__subtitle">
-            Salony z potwierdzoną dostępnością na dziś. Wybierz dogodną godzinę i przejdź do rezerwacji.
-          </p>
+<main class="landing-page">
+  <section class="hero">
+    <div class="hero__container">
+      <div class="hero__copy">
+        <div class="hero__eyebrow">
+          <span class="hero__eyebrow-dot"></span>
+          Czysty grafik i rezerwacje dla barberów
         </div>
 
-        <a href="#" class="salons-section__map-link">
-          Pokaż mapę dostępności &rarr;
-        </a>
+        <h1>Lekki i prosty kalendarz dla Twojego salonu. Od 10 zł/mc.</h1>
+
+        <p class="hero__description">
+          Zarządzaj terminami, pokazuj galerię prac i dodawaj cały zespół bez limitów.<br />
+          Bez zbędnych komplikacji, bez prowizji od klientów i bez opłat przez stronę.
+        </p>
+
+        <div class="hero__form">
+          <button type="button" (click)="goTo('/auth/partner')">Rejestracja</button>
+        </div>
+
+        <div class="hero__trust">
+          <span><b>✓</b> Rejestracja w 30 sekund</span>
+          <span><b>✓</b> 0% prowizji od wizyt</span>
+          <span><b>✓</b> Bez karty i bez telefonu</span>
+        </div>
       </div>
 
-      <!-- Твоя готовая сетка с карточками -->
-      <div class="salons-grid">
-        @for (salonItem of salons(); track salonItem.businessId) {
-          <app-salon-card [salon]="salonItem" />
-        }
-      </div>
+      <div class="calendar-preview" aria-label="Podgląd kalendarza">
+        <div class="calendar-preview__header">
+          <div class="calendar-preview__business">
+            <span class="calendar-preview__avatar">B</span>
+            <div>
+              <strong>BarberStudio</strong>
+              <small>Twój grafik</small>
+            </div>
+          </div>
+          <span class="calendar-preview__status">Wszystko wolne</span>
+        </div>
 
+        <div class="calendar-preview__body">
+          <div class="day-row">
+            <span class="day-row__time">09:00</span>
+            <div class="day-row__slot">
+              <div><strong>Strzyżenie + stylizacja</strong><small>Anna K.</small></div>
+              <span class="day-row__status">Potwierdzona</span>
+            </div>
+          </div>
+          <div class="day-row">
+            <span class="day-row__time">11:30</span>
+            <div class="day-row__slot">
+              <div><strong>Skin fade</strong><small>Piotr M.</small></div>
+              <span class="day-row__status day-row__status--muted">Wizyta</span>
+            </div>
+          </div>
+          <div class="day-row">
+            <span class="day-row__time">14:00</span>
+            <div class="day-row__slot day-row__slot--available">
+              <div><strong>Wolny termin</strong><small>Kliknij, aby zarezerwować</small></div>
+              <span class="day-row__status day-row__status--available">Dostępny</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="calendar-preview__footer">
+          <span>Portfolio &amp; galeria włączona</span>
+          <span>Podgląd w komunikatorach</span>
+        </div>
+      </div>
     </div>
   </section>
-  <app-features-list />
+
+  <section class="features">
+    <div class="section-heading">
+      <span>CZYSTO I KONKRETNIE</span>
+      <h2>Wszystko, czego potrzebujesz na co dzień</h2>
+      <p>Bez przeładowanych funkcji, bez skomplikowanych szkoleń i bez ukrytych prowizji.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-card__icon">◷</div>
+        <h3>Zarządzanie grafikiem i godzinami</h3>
+        <p>Prosty kalendarz, przejrzyste wolne terminy i intuicyjne ustawianie dni pracy. Zmiana terminu jednym ruchem.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-card__icon">♟</div>
+        <h3>Nielimitowani pracownicy</h3>
+        <p>Dodawaj tylu członków zespołu, ilu potrzebujesz. W planie zespołowym nie ma żadnych limitów i dopłat za kolejne fotele.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-card__icon">▧</div>
+        <h3>Wgrywanie zdjęć i portfolio</h3>
+        <p>Pokaż swoje cięcia: dodawaj zdjęcia prac, galerię wnętrza salonu oraz własne zdjęcia w profilu każdego fryzjera.</p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-card__icon">◎</div>
+        <h3>Integracja z botami komunikatorów</h3>
+        <p>Dyskretna integracja pozwalająca klientom na szybki podgląd wolnych terminów bezpośrednio w komunikatorach.</p>
+      </article>
+      <article class="feature-card feature-card--wide">
+        <div class="feature-card__icon">$</div>
+        <h3>0% prowizji od rezerwacji</h3>
+        <p>Płacisz jedynie stały, niski abonament: 10 zł lub 30 zł miesięcznie. 100% zysku ze strzyżenia zostaje w Twojej kieszeni. Bez opłat transakcyjnych i bez pobierania opłat przez stronę.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="pricing">
+    <div class="section-heading">
+      <span>CENNIK BEZ NIESPODZIANEK</span>
+      <h2>Dwa proste plany abonamentowe</h2>
+      <p>0% prowizji od wizyt. 100% zysku zostaje w Twoim salonie. Płatność za wizyty odbywa się zawsze bezpośrednio na miejscu.</p>
+    </div>
+
+    <div class="pricing__grid">
+      <article class="plan">
+        <div class="plan__top">
+          <span class="plan__audience">DLA FREELANCERÓW</span>
+          <h3>Solo <strong>10 zł</strong><small>/miesiąc</small></h3>
+          <p>Dla pojedynczych barberów i fryzjerów ceniących prosty, własny kalendarz.</p>
+        </div>
+        <ul>
+          <li>Własny kalendarz i grafiki</li>
+          <li>Profil i portfolio salonu</li>
+          <li>Powiadomienia e-mail</li>
+          <li>Bez prowizji od wizyt</li>
+          <li>Darmowy okres próbny</li>
+        </ul>
+        <button type="button" class="plan__button plan__button--light" (click)="goTo('/auth/partner')">Wybierz plan Solo (10 zł)</button>
+      </article>
+
+      <article class="plan plan--featured">
+        <span class="plan__ribbon">PEŁNA SWOBODA</span>
+        <div class="plan__top">
+          <span class="plan__audience">DLA SALONÓW I STUDIÓW</span>
+          <h3>Salon <strong>30 zł</strong><small>/miesiąc</small></h3>
+          <p>Dla zespołów: dodawaj tylu pracowników, ilu chcesz – bez żadnych limitów i dopłat.</p>
+        </div>
+        <ul>
+          <li>Wszystko z planu Solo</li>
+          <li>Nielimitowani pracownicy</li>
+          <li>Wspólny grafik zespołu</li>
+          <li>Osobne profile fryzjerów</li>
+          <li>Priorytetowe wsparcie</li>
+        </ul>
+        <button type="button" class="plan__button" (click)="goTo('/auth/partner')">Wybierz plan Salon (30 zł)</button>
+      </article>
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Często zadawane pytania</h2>
+    <div class="faq__list">
+      <details open>
+        <summary>Czy są jakiekolwiek prowizje od moich klientów?</summary>
+        <p>Nie. Płacisz wyłącznie stały abonament (10 zł lub 30 zł). Wszystkie pieniądze od klientów trafiają bezpośrednio do Ciebie.</p>
+      </details>
+      <details>
+        <summary>Czy są płatności online przez stronę?</summary>
+        <p>Nie – system nie obsługuje bramek płatności. Klienci płacą za wizytę tradycyjnie u Ciebie w salonie (kartą, gotówką lub Blikiem przy fotelu).</p>
+      </details>
+      <details>
+        <summary>Co jest potrzebne do rejestracji?</summary>
+        <p>Wystarczy sam adres e-mail. Nie wymagamy podawania karty kredytowej ani numeru telefonu na starcie.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Zarejestruj swój salon</h2>
+    <p>Przekonaj się, jak lekki i wygodny może być grafik Twojego barbershopu.</p>
+    <div class="final-cta__actions">
+      <button type="button" (click)="goTo('/auth/partner')">Rejestracja</button>
+    </div>
+    <small>Darmowy okres próbny • Rezygnacja w dowolnym momencie</small>
+  </section>
 </main>
