@@ -49,11 +49,16 @@ export const routes: Routes = [
       { path: 'user-flow', component: UserFlowPageComponent },
       { path: 'login', component: LoginPageComponent },
       {
-        path: 'Authentication/confirm-email',
+        path: 'confirm-email',
         loadComponent: () =>
           import('./features/auth/pages/confirm-email-page-component/confirm-email-page-component').then(
             (m) => m.ConfirmEmailPageComponent,
           ),
+      },
+      // Временный редирект, если в письме всё ещё улетает старый путь
+      {
+        path: 'Authentication/confirm-email',
+        redirectTo: 'confirm-email',
       },
     ],
   },
