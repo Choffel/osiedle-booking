@@ -22,7 +22,7 @@ export class AuthService {
   }
 
   register(payload: RegisterRequest): Observable<string> {
-    return this.http.post('/api/Authentication/register', payload, {
+    return this.http.post('/api/Authentication/register-client', payload, {
       responseType: 'text',
     });
   }
