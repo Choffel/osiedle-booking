@@ -19,9 +19,6 @@ export class RegisterBusinessPage {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
 
-
-
-  //optional: add  street description f.e near shop
   readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
@@ -71,15 +68,17 @@ export class RegisterBusinessPage {
     this.loading.set(true);
     this.error.set(null);
 
+
+    //redirect to login page
     this.authService
       .businessRegister(payload)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: () => {
-          void this.router.navigate(['/Authentication/confirm-email']);
+          void this.router.navigate(['/Authentication/login']);
         },
         error: () => {
-          this.error.set('Не удалось отправить код');
+          this.error.set('Не удалось зарегистрировать бизнес');
         },
       });
   }
