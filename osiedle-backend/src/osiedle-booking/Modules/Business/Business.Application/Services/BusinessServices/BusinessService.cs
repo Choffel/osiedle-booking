@@ -49,7 +49,8 @@ public class BusinessService : IBusinessManagementService
         }
         
         
-        var location = Location.Create(createBusinessDto.Location.City, createBusinessDto.Location.Street);
+        var location = Location.Create(createBusinessDto.Location.City, createBusinessDto.Location.Street, createBusinessDto.Location.PostalCode, 
+            createBusinessDto.Location.HouseNumber, createBusinessDto.Location.LocationDescription);
 
         var business = Domain.Aggregates.Business.Create(
             createBusinessDto.Name, 
@@ -147,7 +148,12 @@ public class BusinessService : IBusinessManagementService
         if (business.OwnerId != userId)
             return Result<BusinessResponseDto>.Failure(BusinessErrors.Forbidden);
         
-        var newLocation = Location.Create(updateBusinessInfoDto.NewLocation.City, updateBusinessInfoDto.NewLocation.Street);
+        var newLocation = Location.Create(updateBusinessInfoDto.NewLocation.City,
+            updateBusinessInfoDto.NewLocation.Street,
+            updateBusinessInfoDto.NewLocation.PostalCode,
+            updateBusinessInfoDto.NewLocation.HouseNumber,
+            updateBusinessInfoDto.NewLocation.LocationDescription);
+
         business.UpdateInfo(updateBusinessInfoDto.NewName, updateBusinessInfoDto.NewDescription, newLocation);
         
         business.ChangeName(updateBusinessInfoDto.NewName);

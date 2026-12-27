@@ -10,7 +10,7 @@ namespace Business.Domain.Tests.Aggregates;
 public class BusinessTests
 {
     private static readonly UserId OwnerId = UserId.New();
-    private static readonly Location ValidLocation = Location.Create("Warsaw", "Main Street 1");
+    private static readonly Location ValidLocation = Location.Create("Warsaw", "Main Street 1", "00-001", "1", null);
 
     [Fact]
     public void Create_WithValidData_InitializesPendingAggregate()
@@ -66,7 +66,7 @@ public class BusinessTests
     public void UpdateInfo_UpdatesFieldsAndSetsUpdatedAt()
     {
         var business = BusinessAggregate.Create("Old name", OwnerId, "Old description", ValidLocation);
-        var newLocation = Location.Create("Krakow", "New Street 2");
+        var newLocation = Location.Create("Krakow", "New Street 2", "31-001", "2", null);
 
         business.UpdateInfo("New name", "New description", newLocation);
 
