@@ -1,5 +1,5 @@
 <div class="confirm-card">
-  @switch (status()) {
+  @switch (state()) {
     @case ('loading') {
       <div class="confirm-card__icon confirm-card__icon--loading">
         <div class="spinner"></div>
@@ -32,7 +32,56 @@
       </div>
       <h1 class="confirm-card__title">Nie udało się potwierdzić konta</h1>
       <p class="confirm-card__text">{{ errorMessage() }}</p>
-      <a routerLink="/login" class="btn btn--secondary confirm-card__btn">Wróć do logowania</a>
+      <button type="button" class="btn btn--secondary confirm-card__btn" (click)="state.set('idle')">
+        Wpisz kod ponownie
+      </button>
+    }
+
+    @default {
+      <h1 class="confirm-card__title">Potwierdź adres e-mail</h1>
+      <p class="confirm-card__text">
+        Wpisz kod lub token wysłany na Twój adres e-mail, aby aktywować konto w Barberio.
+      </p>
+
+      <form class="confirm-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="confirm-form__field">
+          <label class="confirm-form__label" for="confirm-email">Adres e-mail</label>
+          <input
+            id="confirm-email"
+            type="email"
+            class="confirm-form__input"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="name@example.com"
+          />
+        </div>
+
+        <div class="confirm-form__field">
+          <label class="confirm-form__label" for="confirm-code">Kod lub token aktywacyjny</label>
+          <input
+            id="confirm-code"
+            type="text"
+            class="confirm-form__input"
+            formControlName="code"
+            autocomplete="one-time-code"
+            placeholder="Wklej kod z wiadomości"
+          />
+        </div>
+
+        @if (errorMessage()) {
+          <p class="confirm-form__error">{{ errorMessage() }}</p>
+        }
+
+        <button
+          type="submit"
+          class="btn btn--primary confirm-card__btn"
+          [disabled]="isSubmitting()"
+        >
+          {{ isSubmitting() ? 'Sprawdzanie...' : 'Potwierdź konto' }}
+        </button>
+      </form>
+
+      <a routerLink="/login" class="confirm-card__link">Wróć do logowania</a>
     }
   }
 </div>
