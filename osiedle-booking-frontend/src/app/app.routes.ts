@@ -45,6 +45,13 @@ export const routes: Routes = [
     component: AuthLayoutComponent,
     children: [
       { path: 'register', component: RegisterPage },
+      {
+        path: 'auth/owner-register',
+        loadComponent: () =>
+          import('./features/auth/pages/owner-registration-page/owner-registration').then(
+            (m) => m.OwnerRegistration,
+          ),
+      },
       { path: 'auth/partner', component: RegisterBusinessPage },
       { path: 'user-flow', component: UserFlowPageComponent },
       { path: 'login', component: LoginPageComponent },
@@ -55,10 +62,15 @@ export const routes: Routes = [
             (m) => m.ConfirmEmailPageComponent,
           ),
       },
-      // Временный редирект, если в письме всё ещё улетает старый путь
       {
         path: 'Authentication/confirm-email',
         redirectTo: 'confirm-email',
+        pathMatch: 'full',
+      },
+      {
+        path: 'Authentication/login',
+        redirectTo: 'login',
+        pathMatch: 'full',
       },
     ],
   },

@@ -7,6 +7,34 @@ import { AuthService } from '../../services/auth.service';
 
 type ConfirmState = 'idle' | 'submitting' | 'success' | 'error';
 
+const ALLOWED_RETURN_PREFIXES = ['/register-business', '/login', '/Authentication/login'] as const;
+
+function sanitizeReturnUrl(rawUrl: string | null | undefined, fallback = '/login'): string {
+  if (!rawUrl) return fallback;
+
+  const trimmed = rawUrl.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) {
+    return fallback;
+  }
+
+  if (/[\u0000-\u001F\u007F\\]/.test(trimmed)) {
+    return fallback;
+  }
+
+  try {
+    const parsed = new URL(trimmed, 'http://localhost');
+    if (parsed.origin !== 'http://localhost') return fallback;
+
+    const isAllowed = ALLOWED_RETURN_PREFIXES.some(
+      (prefix) => parsed.pathname === prefix || parsed.pathname.startsWith(`${prefix}/`),
+    );
+
+    return isAllowed ? `${parsed.pathname}${parsed.search}${parsed.hash}` : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 @Component({
   imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-confirm-email-page-component',
@@ -24,6 +52,8 @@ export class ConfirmEmailPageComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly isSubmitting = computed(() => this.state() === 'submitting');
 
+  private returnUrl = '/login';
+
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     code: ['', [Validators.required, Validators.minLength(6)]],
@@ -34,6 +64,7 @@ export class ConfirmEmailPageComponent implements OnInit {
     const email = query.get('email')?.trim() ?? '';
     const token = query.get('token')?.trim() ?? '';
 
+    this.returnUrl = sanitizeReturnUrl(query.get('returnUrl'), '/login');
     this.form.patchValue({ email, code: token });
 
     // Если пришли по ссылке с обоими параметрами — можно сразу подтвердить
@@ -71,7 +102,7 @@ export class ConfirmEmailPageComponent implements OnInit {
           this.state.set('success');
 
           const timerId = setTimeout(() => {
-            void this.router.navigateByUrl('/login');
+            void this.router.navigateByUrl(this.returnUrl);
           }, 2000);
 
           this.destroyRef.onDestroy(() => clearTimeout(timerId));
@@ -92,6 +123,4 @@ export class ConfirmEmailPageComponent implements OnInit {
     }
     return 'Nie udało się potwierdzić adresu e-mail.';
   }
-
-  protected readonly status = status;
 }

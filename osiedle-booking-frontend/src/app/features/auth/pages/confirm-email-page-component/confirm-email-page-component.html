@@ -1,12 +1,5 @@
 <div class="confirm-card">
   @switch (state()) {
-    @case ('loading') {
-      <div class="confirm-card__icon confirm-card__icon--loading">
-        <div class="spinner"></div>
-      </div>
-      <h1 class="confirm-card__title">Potwierdzanie adresu e-mail</h1>
-      <p class="confirm-card__text">Trwa weryfikacja Twojego linku aktywacyjnego, proszę czekać...</p>
-    }
 
     @case ('success') {
       <div class="confirm-card__icon confirm-card__icon--success">
