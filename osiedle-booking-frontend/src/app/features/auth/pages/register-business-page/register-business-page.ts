@@ -54,7 +54,6 @@ export class RegisterBusinessPage {
       return;
     }
 
-    //валидация
     const raw = this.form.getRawValue();
     const payload = {
       name: raw.name.trim(),
@@ -69,7 +68,6 @@ export class RegisterBusinessPage {
     this.error.set(null);
 
 
-    //redirect to login page
     this.authService
       .businessRegister(payload)
       .pipe(finalize(() => this.loading.set(false)))
